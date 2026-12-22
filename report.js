@@ -8,8 +8,8 @@ function content(m,full){let r=[];const heading=x=>r.push({type:'h',text:x}),lin
  heading(m.meta.competition);line('Fecha: '+date(m.created));line('Equipo A: '+m.teams.A.name);line('Equipo B: '+m.teams.B.name);heading('Resultado final: '+m.sets.A+' – '+m.sets.B);line('Parciales (A–B): '+m.completed.map(s=>s.score.A+'–'+s.score.B).join(' · '));line('Duración del encuentro: '+duration(m.created,m.ended));heading('Equipo arbitral');line('Primer/a árbitro/a: '+(m.meta.ref1||'—'));line('Segundo/a árbitro/a: '+(m.meta.ref2||'—'));line('Anotador/a: '+(m.meta.scorer||'—'));
  for(let t of ['A','B']){let p=m.teams[t];heading('Equipo '+t+' · '+p.name);line('Convocados: '+p.roster.join(', '));line('Capitán/a: '+p.captain+' · Líberos: '+(p.liberos.join(', ')||'—'))}
  for(let s of m.completed){heading('Set '+s.number+' · '+s.score.A+'–'+s.score.B+' · '+duration(s.start,s.end));line('Saque inicial: '+s.initialServe+' · Campo izquierdo inicial: '+s.initialLeft);
- for(let t of ['A','B']){line('Equipo '+t+' · Rotación inicial Z1–Z6: '+s[t].initial.join(' / '));line('Sustituciones: '+s[t].subs+'/8 · Tiempos muertos: '+s[t].tos+'/2');}
- const events=s.events.filter(e=>full||e.type!=='point'||e.change);if(events.length){line(full?'Historial del set (tanteo A–B):':'Acciones destacadas (tanteo A–B):');for(let e of events)line(e.score.join('–')+' · '+E.describe(e))}
+ for(let t of ['A','B']){line('Equipo '+t+' · Rotación inicial Z1–Z6: '+s[t].initial.join(' / '));line('Sustituciones ordinarias: '+s[t].subs+'/8 · Excepcionales registradas: '+s.events.filter(e=>e.type==='exceptional'&&e.team===t).length+' · Tiempos muertos: '+s[t].tos+'/2');line('Rotación final Z1–Z6: '+s[t].line.join(' / '));}
+ const events=s.events.filter(e=>full||e.type!=='point'||e.change||e.source==='sanction');if(events.length){line(full?'Historial del set (tanteo A–B):':'Acciones destacadas (tanteo A–B):');for(let e of events)line(e.score.join('–')+' · '+E.describe(e))}
  }
  return r;
 }
@@ -28,3 +28,4 @@ function makePDF(pages){let chunks=[],offsets=[0],pos=0;function add(b){if(typeo
  let xref=pos;add('xref\n0 '+offsets.length+'\n0000000000 65535 f \n'+offsets.slice(1).map(n=>String(n).padStart(10,'0')+' 00000 n \n').join('')+'trailer\n<< /Size '+offsets.length+' /Root 1 0 R >>\nstartxref\n'+xref+'\n%%EOF\n');return new Blob(chunks,{type:'application/pdf'})}
 g.RotaReport={pdf:async m=>makePDF(await pages(m,true)),png:async m=>{let p=await pages(m,false),out=document.createElement('canvas');let scale=Math.min(1,14000/(p.length*H));out.width=Math.round(W*scale);out.height=Math.round(p.length*H*scale);let c=out.getContext('2d');p.forEach((cv,i)=>c.drawImage(cv,0,i*H*scale,out.width,H*scale));return new Promise((res,rej)=>out.toBlob(b=>b?res(b):rej(Error('No se pudo generar la imagen.')),'image/png'))}};
 })(globalThis);
+
