@@ -303,3 +303,7 @@ dialog::backdrop{background:#13293dbb}
   .coach-formation-panel{position:static}
 }
 @media(prefers-reduced-motion:reduce){button{transition:none}}
+
+/* V48 · Escáner de cámara sin vías alternativas de importación. */
+.scan-camera{display:block;width:100%;aspect-ratio:4/3;max-height:min(45dvh,340px);object-fit:contain;background:#142b39;border-radius:12px;margin:12px 0}
+#camera{min-height:50px}
