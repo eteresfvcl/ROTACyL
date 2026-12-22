@@ -307,3 +307,9 @@ dialog::backdrop{background:#13293dbb}
 /* V48 · Escáner de cámara sin vías alternativas de importación. */
 .scan-camera{display:block;width:100%;aspect-ratio:4/3;max-height:min(45dvh,340px);object-fit:contain;background:#142b39;border-radius:12px;margin:12px 0}
 #camera{min-height:50px}
+
+/* V49 · Rotación de la alineación inicial y avance de set. */
+.coach-rotation-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:10px}
+.coach-rotation-actions button{min-height:44px;background:var(--accent-soft);border-color:#a9c7d7;color:#17546c;padding:9px 5px}
+.coach-rotation-actions button:not(:disabled):hover{background:#d6eaf4}
+.coach-formation-actions #nextCoachSet{grid-column:1/-1;color:#075b74;border-color:#a9c7d7;background:#f2f8fb;min-height:44px}

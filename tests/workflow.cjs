@@ -1,6 +1,6 @@
 const fs=require('node:fs'),vm=require('node:vm'),path=require('node:path'),assert=require('node:assert/strict');
 const elements=new Map(),storage=new Map();let seq=0,modalHTML='';
-const el=()=>({style:{setProperty(){}},addEventListener(){},classList:{toggle(){},add(){},remove(){}},textContent:'',value:'',open:false,readyState:2,videoWidth:640,videoHeight:480,play:async()=>{},close(){},focus(){},scrollIntoView(){},checkValidity(){return true},querySelector(){return el()}});
+const el=()=>({style:{setProperty(){}},addEventListener(){},classList:{toggle(){},add(){},remove(){}},textContent:'',value:'',open:false,readyState:2,videoWidth:640,videoHeight:480,play:async()=>{},close(){},focus(){},scrollIntoView(){},checkValidity(){return true},querySelector(){return el()},querySelectorAll(){return[]}});
 let decoded=null,cameraError=null,stopped=0;
 const context=vm.createContext({console,document:{createElement(){return {getContext(){return {drawImage(){},getImageData(){return {data:[],width:640,height:480}}}}}},querySelector(s){if(!elements.has(s))elements.set(s,el());return elements.get(s)},documentElement:el(),addEventListener(){},querySelectorAll(){return[]},body:el()},window:{addEventListener(){},scrollTo(){}},localStorage:{getItem:k=>storage.get(k)||null,setItem:(k,v)=>storage.set(k,v),removeItem:k=>storage.delete(k)},navigator:{mediaDevices:{async getUserMedia(){if(cameraError)throw cameraError;return {getTracks:()=>[{stop(){stopped++}}]}}}},jsQR:()=>decoded===null?null:{data:decoded},setDecoded:v=>decoded=v,setCameraError:v=>cameraError=v,stoppedCount:()=>stopped,location:{protocol:'file:'},FVCL_LOGO:'',setInterval(){},clearInterval(){},setTimeout(){},clearTimeout(){},confirm:()=>true,assert});
 vm.runInContext(fs.readFileSync(path.join(__dirname,'../engine.js'),'utf8'),context);
@@ -24,6 +24,29 @@ await t('Competition teams present in selection, plus manual fallback',async()=>
 await t('Scanner only has camera activation; no file or code inputs',async()=>{init();scanDialog('A');assert(html.includes('id="video"'));assert(html.includes('id="camera"'));assert(!/qrText|qrFile|readText|scanRetry/.test(html));});
 await t('Permission denial allows camera retry',async()=>{setCameraError(Object.assign(new Error('denied'),{name:'NotAllowedError'}));await $('#camera').onclick();assert.equal($('#camera').disabled,false);assert.equal($('#camera').textContent,'Volver a escanear');assert.match($('#scanErrorDetail').textContent,/permiso/);setCameraError(null);setDecoded(E.encode(payload()));const old=stoppedCount();await $('#camera').onclick();assert.equal(match.draft.A.name,'Equipo A');assert(stoppedCount()>old)});
 await t('Wrong-team QR is rejected and camera can retry',async()=>{init();await scan('A',payload('B'));assert.equal(match.draft.A,null);assert.equal($('#scanErrorTitle').textContent,'Equipo incorrecto');assert.equal($('#camera').disabled,false)});
+await t('Coach set advance copies previous lineup and restores each set independently',async()=>{
+ coach={...coachDraft(null),name:'Equipo prueba',called:[1,2,3,4,5,6,7,8],liberos:[8],captain:1,line:[1,2,3,4,5,6]};
+ delete coach.setLines;coachLine();assert(app.innerHTML.includes('id="nextCoachSet"'));assert.equal($('#nextCoachSet').textContent,'Preparar set 2 →');
+ $('#nextCoachSet').onclick();assert.equal(coach.set,2);assert.equal(coach.line.join(','),'1,2,3,4,5,6');
+ $('#rotateCoachForward').onclick();assert.equal(coach.line.join(','),'2,3,4,5,6,1');assert.equal(coach.setLines[1].join(','),'1,2,3,4,5,6');
+ $('#coachSet').onchange({target:{value:'1'}});assert.equal(coach.line.join(','),'1,2,3,4,5,6');
+ $('#coachSet').onchange({target:{value:'2'}});assert.equal(coach.line.join(','),'2,3,4,5,6,1');
+ $('#rotateCoachBack').onclick();assert.equal(coach.line.join(','),'1,2,3,4,5,6');assert.equal(JSON.parse(localStorage.getItem('rotacyl:v1:coach')).set,2);
+});
+await t('Coach QR uses current rotation and set, retains roster and libero',async()=>{
+ let result;generateQR=p=>{result=E.decode(E.encode(p))};$('#rotateCoachForward').onclick();$('#genQR').onclick();
+ assert.equal(result.set,2);assert.equal(result.line.join(','),'2,3,4,5,6,1');assert.equal(result.roster.length,8);assert.equal(result.liberos[0],8);assert.equal(result.captain,1);
+});
+await t('Coach 4x4 rotation in both directions and full cycle',async()=>{
+ coach={...coachDraft({format:'4x4',roster:[1,2,3,4]}),line:[1,2,3,4]};coachLine();$('#rotateCoachForward').onclick();assert.equal(coach.line.join(','),'2,3,4,1');$('#rotateCoachBack').onclick();assert.equal(coach.line.join(','),'1,2,3,4');
+ for(let i=0;i<4;i++)$('#rotateCoachForward').onclick();assert.equal(coach.line.join(','),'1,2,3,4');$('#nextCoachSet').onclick();assert.equal(coach.set,2);assert.equal(coach.line.join(','),'1,2,3,4');
+});
+await t('Incomplete rotation cannot rotate, no set beyond 5, stale dorsals filtered',async()=>{
+ coach.line=[1,2,3,null];coachLine();assert.equal($('#rotateCoachForward').disabled,true);assert.equal(rotateCoachLine(coach,true),false);
+ coach.setLines={1:[1,2,3,4]};coach.called=[1,2,3];assert(coachSetLine(coach,1));assert.equal(coach.line[3],null);
+ assert(coachSetLine(coach,5));coachLine();assert.equal($('#nextCoachSet').disabled,true);assert.equal(coachSetLine(coach,6),false);
+ $('#coachFormat').onchange({target:{value:'6x6'}});assert.equal(Object.keys(coach.setLines).length,0);assert.equal(coach.line.length,6);
+});
 console.log('TOTAL',count);
 })().catch(e=>{console.error(e);throw e});
 `,context);

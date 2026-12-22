@@ -1,5 +1,5 @@
-const CACHE='rotacyl-pilot-48';
-const ASSETS=['./','index.html','style.css?v=48','app.js?v=48','engine.js?v=46','report.js?v=11','logo.js','vendor/qr.js','vendor/jsQR.js','icon.svg','manifest.webmanifest'];
+const CACHE='rotacyl-pilot-49';
+const ASSETS=['./','index.html','style.css?v=49','app.js?v=49','engine.js?v=46','report.js?v=11','logo.js','vendor/qr.js','vendor/jsQR.js','icon.svg','manifest.webmanifest'];
 self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(ASSETS.map(a=>new Request(a,{cache:"reload"})))).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith('rotacyl-pilot-')&&k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
 self.addEventListener('fetch',e=>{if(e.request.method!=='GET'||new URL(e.request.url).origin!==location.origin)return;e.respondWith(fetch(e.request).then(r=>{if(r.ok){let copy=r.clone();caches.open(CACHE).then(c=>c.put(e.request,copy))}return r}).catch(()=>caches.match(e.request).then(r=>r||(e.request.mode==='navigate'?caches.match('./'):Response.error()))))});
