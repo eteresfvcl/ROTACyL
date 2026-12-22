@@ -1,4 +1,4 @@
-const CACHE='rotacyl-pilot-1';
+const CACHE='rotacyl-pilot-2';
 const ASSETS=['./','index.html','style.css','app.js','engine.js','report.js','logo.js','vendor/qr.js','vendor/jsQR.js','icon.svg','manifest.webmanifest'];
 self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(ASSETS)).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
