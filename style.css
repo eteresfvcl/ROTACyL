@@ -313,3 +313,23 @@ dialog::backdrop{background:#13293dbb}
 .coach-rotation-actions button{min-height:44px;background:var(--accent-soft);border-color:#a9c7d7;color:#17546c;padding:9px 5px}
 .coach-rotation-actions button:not(:disabled):hover{background:#d6eaf4}
 .coach-formation-actions #nextCoachSet{grid-column:1/-1;color:#075b74;border-color:#a9c7d7;background:#f2f8fb;min-height:44px}
+
+/* V1.51 · Marca ROTACyL visible dentro de la aplicación. */
+.brand-lockup{display:inline-flex;align-items:center;gap:7px;flex-shrink:0}
+.app-brand-icon{display:block;width:34px;height:34px;object-fit:contain;flex:none}
+.hero-wordmark{display:flex;align-items:center;gap:clamp(10px,2.1vw,20px)}
+.hero-wordmark>span{color:var(--ink)}
+.hero-app-icon{width:clamp(54px,8vw,88px);height:auto;object-fit:contain;flex:none;display:block}
+.coach-rotation-actions button{font-size:32px;line-height:1;min-height:48px;padding:4px 10px}
+@media(max-width:599px){
+ .brand-lockup{gap:4px}
+ .app-brand-icon{width:29px;height:29px}
+ .brand-logo{width:92px;max-width:38%}
+}
+@media(max-width:360px){
+ .app-brand-icon{width:25px;height:25px}
+ .brand-logo{width:77px}
+}
+@media(orientation:landscape) and (max-height:500px){
+ .app-brand-icon{width:27px;height:27px}
+}
