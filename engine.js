@@ -328,7 +328,7 @@ const ev=(s,data)=>s.events.push({time:Date.now(),score:[s.score.A,s.score.B],..
 const active=m=>{assert(m.set&&!m.finished&&!m.set.winner,'Set no activo.');return m.set};
 const linksText=p=>Object.entries(p).map(([k,v])=>k+'↔'+v).join(', ')||'—';
 E.cup=m=>m.meta.competition==='Copa de España';
-E.target=(m,n=m.number)=>E.cup(m)?(n===Number(m.meta.maxSets||5)?Number(m.meta.lastSetPoints||15):Number(m.meta.setPoints||25)):(n===5?15:25);
+E.target=(m,n=m.number)=>E.cup(m)?(n===Number(m.meta.maxSets||5)?Number(m.meta.lastSetPoints||15):Number(m.meta.setPoints||25)):(m.meta.format==='4x4'?25:n===5?15:25);
 E.willFinish=m=>E.cup(m)?m.number>=Number(m.meta.maxSets||5):m.meta.format==='4x4'?m.number===3:m.sets[m.set.winner]===2;
 E.finishCup=m=>{assert(E.cup(m)&&!m.finished&&m.teams.A&&m.teams.B,'No hay un partido de Copa iniciado.');if(m.set){const s=m.set;if(s.winner)m.sets[s.winner]++;else{s.end=Date.now();s.partial=true;}m.completed.push(clone(s));m.set=null;}m.finished=true;m.ended=Date.now();m.manualFinish=true;return m};
 const pointWinner=s=>['A','B'].find(t=>s.score[t]>=(s.target??(s.number===5?15:25))&&s.score[t]-s.score[other(t)]>=2)||null;
@@ -344,8 +344,10 @@ E.point=(m,t,source='rally')=>{
  if(s.score[t]>=target&&s.score[t]-s.score[other(t)]>=2){s.winner=t;s.end=Date.now();ev(s,{type:'end',team:t})}
  return m;
 };
+E.subLimit=(m,t)=>m.meta.format==='4x4'?Math.min(8,Math.max(0,2*((m.teams[t]?.roster.length||4)-4))):8;
+E.timeLimit=m=>m.meta.format==='4x4'?1:2;
 E.available=(m,t,out)=>{
- const s=m.set;if(!s||s.winner||!teamKey(t)||!s[t].line.includes(out)||s[t].subs>=8)return [];
+ const s=m.set;if(!s||s.winner||!teamKey(t)||!s[t].line.includes(out)||s[t].subs>=E.subLimit(m,t))return [];
  const x=s[t],p=m.teams[t],i=x.initial.includes(out);
  if(x.exceptional?.includes(out))return [];
  if(i){
@@ -365,7 +367,7 @@ E.sub=(m,t,out,into)=>{
  ev(s,{type:'sub',team:t,out,into});return m;
 };
 E.time=(m,t)=>{
- const s=m.set;assert(s&&!s.winner&&teamKey(t)&&s[t].tos<2,'No hay tiempos muertos disponibles.');
+ const s=m.set;assert(s&&!s.winner&&teamKey(t)&&s[t].tos<E.timeLimit(m),'No hay tiempos muertos disponibles.');
  s[t].tos++;ev(s,{type:'timeout',team:t});return m;
 };
 E.gameCaptain=(m,t,n)=>{const s=m.set;assert(s&&!s.winner&&teamKey(t)&&!E.blocked(m,t,n)&&(s[t].line.includes(n)||m.teams[t].liberos.includes(n)),'Capitán en juego no válido.');s[t].captain=n;ev(s,{type:'captain',team:t,n});return m};
@@ -432,7 +434,7 @@ E.correctTeam=(m,t,values)=>{
  const x=s[t],p=m.teams[t],{line,subs,tos,captain,pairs,exceptional,reason}=values;
  assert(typeof reason==='string'&&reason.trim(),'Indica el motivo de la corrección.');
  assert(Array.isArray(line)&&line.length===(m.meta.format==='4x4'?4:6)&&unique(line)&&line.every(n=>p.roster.includes(n)&&!p.liberos.includes(n)&&!E.blocked(m,t,n)&&!x.exceptionalOut?.includes(n)),'La rotación necesita los dorsales correspondientes a la modalidad, diferentes, convocados, no líberos y habilitados.');
- assert(Number.isInteger(subs)&&subs>=0&&subs<=8&&Number.isInteger(tos)&&tos>=0&&tos<=2,'Revisa el número de cambios (0–8) y tiempos (0–2).');
+ assert(Number.isInteger(subs)&&subs>=0&&subs<=E.subLimit(m,t)&&Number.isInteger(tos)&&tos>=0&&tos<=E.timeLimit(m),'Revisa los límites de cambios y tiempos de esta modalidad.');
  assert(captain===null||((line.includes(captain)||p.liberos.includes(captain))&&!E.blocked(m,t,captain)),'El capitán en juego no está habilitado.');
  const nextPairs=pairs||{},extras=exceptional||[];
  const keys=Object.keys(nextPairs).map(Number),vs=Object.values(nextPairs);
