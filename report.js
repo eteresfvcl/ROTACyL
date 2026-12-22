@@ -1,6 +1,7 @@
 /* Exportación local de informe, sin dependencias externas. */
 (function(g){
 const E=RotaEngine,W=1240,H=1754,margin=70;
+const FONT='"Segoe UI",system-ui,-apple-system,BlinkMacSystemFont,Roboto,"Helvetica Neue",Arial,sans-serif';
 const date=t=>new Date(t).toLocaleString('es-ES');
 const duration=(start,end)=>E.formatDuration(E.elapsed(start,end))+' (min:s)';
 function createImage(src=FVCL_LOGO){return new Promise((resolve,reject)=>{let im=new Image();im.onload=()=>resolve(im);im.onerror=reject;im.src=src})}
@@ -16,10 +17,10 @@ function content(m,full){let r=[];const heading=x=>r.push({type:'h',text:x}),lin
 }
 function wrap(ctx,text,width){let lines=[],l='';for(let word of String(text).split(/\s+/)){let n=l?l+' '+word:word;if(ctx.measureText(n).width>width&&l){lines.push(l);l=word}else l=n;while(ctx.measureText(l).width>width&&l.length>1){let i=1;while(i<l.length&&ctx.measureText(l.slice(0,i+1)).width<=width)i++;lines.push(l.slice(0,i));l=l.slice(i)}}if(l)lines.push(l);return lines}
 async function pages(m,full){let [im,brand]=await Promise.all([createImage(),appLogo()]),pages=[],canvas,ctx,y,page=0;
- function newPage(){canvas=document.createElement('canvas');canvas.width=W;canvas.height=H;ctx=canvas.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,W,H);ctx.fillStyle='#079ac8';ctx.fillRect(0,0,W,16);let iw=370,ih=iw*im.height/im.width;ctx.drawImage(im,W-margin-iw,50,iw,ih);ctx.drawImage(brand,margin,38,102,102);ctx.font='bold 54px Arial';ctx.fillStyle='#10212a';ctx.textAlign='left';ctx.fillText('ROTACyL',margin+122,106);ctx.textAlign='left';ctx.font='24px Arial';ctx.fillStyle='#647582';ctx.fillText('Informe de control del partido',margin,220);ctx.strokeStyle='#dbe5e9';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(margin,239);ctx.lineTo(W-margin,239);ctx.stroke();y=282;pages.push(canvas);page++;ctx.fillStyle='#647582';ctx.font='21px Arial';ctx.fillText('Dirección Técnica · FVCL | No sustituye al acta oficial.',margin,H-42);ctx.textAlign='right';ctx.fillText(String(page),W-margin,H-42);ctx.textAlign='left'}
+ function newPage(){canvas=document.createElement('canvas');canvas.width=W;canvas.height=H;ctx=canvas.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,W,H);ctx.fillStyle='#079ac8';ctx.fillRect(0,0,W,16);let iw=370,ih=iw*im.height/im.width;ctx.drawImage(im,W-margin-iw,50,iw,ih);ctx.drawImage(brand,margin,38,102,102);ctx.font='bold 54px '+FONT;ctx.fillStyle='#102b4e';ctx.textAlign='left';ctx.fillText('ROTACyL',margin+122,106);ctx.textAlign='left';ctx.font='24px '+FONT;ctx.fillStyle='#52687c';ctx.fillText('Informe de control del partido',margin,220);ctx.strokeStyle='#dbe4ec';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(margin,239);ctx.lineTo(W-margin,239);ctx.stroke();y=282;pages.push(canvas);page++;ctx.fillStyle='#52687c';ctx.font='21px '+FONT;ctx.fillText('Dirección Técnica · FVCL | No sustituye al acta oficial.',margin,H-42);ctx.textAlign='right';ctx.fillText(String(page),W-margin,H-42);ctx.textAlign='left'}
  newPage();
  for(let row of content(m,full)){
- let head=row.type==='h',font=head?'bold 32px Arial':'26px Arial',step=head?43:36;ctx.font=font;let wrapped=wrap(ctx,row.text,W-margin*2);if(y+wrapped.length*step+15>H-100)newPage();ctx.font=font;ctx.fillStyle=head?'#087ca0':'#172a35';if(head)y+=10;for(let l of wrapped){if(y>H-100){newPage();ctx.font=font;ctx.fillStyle=head?'#087ca0':'#172a35'}ctx.fillText(l,margin,y);y+=step}y+=head?7:2}
+ let head=row.type==='h',font=(head?'bold 32px ':'26px ')+FONT,step=head?43:36;ctx.font=font;let wrapped=wrap(ctx,row.text,W-margin*2);if(y+wrapped.length*step+15>H-100)newPage();ctx.font=font;ctx.fillStyle=head?'#04799e':'#102b4e';if(head)y+=10;for(let l of wrapped){if(y>H-100){newPage();ctx.font=font;ctx.fillStyle=head?'#04799e':'#102b4e'}ctx.fillText(l,margin,y);y+=step}y+=head?7:2}
  return pages;
 }
 const bytes=s=>new TextEncoder().encode(s);const dataUrl=c=>Uint8Array.from(atob(c.toDataURL('image/jpeg',.91).split(',')[1]),x=>x.charCodeAt(0));
@@ -59,7 +60,7 @@ function summaryText(m){
 async function summaryCanvas(m,print=false){
  const d=summaryData(m),[logo,brand]=await Promise.all([createImage(),appLogo()]);
  const cv=document.createElement('canvas'),sw=1080,left=34,inner=1012,gap=16;
- const ink='#102938',muted='#526875',cyan='#04799e',line='#dbe6eb',green='#176b45';
+ const ink='#102b4e',muted='#52687c',cyan='#04799e',line='#dbe4ec',green='#176b45';
  const blockW=print?(inner-gap)/2:inner;
  const cards=[...d.rows.map(r=>({r,total:false})),{r:d.totals,total:true}];
  const cardHeight=({r,total})=> (print?77:104)+statsFor(r,total).length*(print?34:53)+(print?13:18);
@@ -69,7 +70,7 @@ async function summaryCanvas(m,print=false){
  const ctx=cv.getContext('2d');
  function rect(x,y,w,h,fill){ctx.fillStyle=fill;ctx.fillRect(x,y,w,h)}
  function rule(x,y,w){rect(x,y,w,2,line)}
- function font(size,weight='normal'){ctx.font=weight+' '+size+'px Arial'}
+ function font(size,weight='normal'){ctx.font=weight+' '+size+'px '+FONT}
  function txt(value,x,y,size,color=ink,weight='normal',align='left'){font(size,weight);ctx.fillStyle=color;ctx.textAlign=align;ctx.textBaseline='middle';ctx.fillText(String(value),x,y)}
  function fit(value,x,y,w,h,size=34,weight='normal',color=ink,align='left',maxLines=2,minSize=18){
   value=String(value??'—');let lines=[],f=size;
