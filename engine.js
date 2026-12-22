@@ -259,7 +259,7 @@ E.competitionTeams={
 E.isCompetition=name=>E.competitionGroups.some(([,names])=>names.includes(name));
  // Perfiles reglamentarios: base de la futura integración 4x4.
  // FVCL 2026/27, normas específicas, páginas 18 y 21.
- // No activar todavía en el partido: faltan interfaz, QR y validaciones.
+ // Perfil activo para las competiciones FVCL de iniciación.
  E.rulesForCompetition=name=>/^CRE (Alevín|Benjamín) /.test(name)
   ? {format:'4x4',players:4,maxSets:3,mandatorySets:3,pointsPerSet:25,decidingSetPoints:25,liberos:0,classificationWin:2,classificationLoss:1}
   : {format:'6x6',players:6,maxSets:5,setsToWin:3,pointsPerSet:25,decidingSetPoints:15};
@@ -284,7 +284,7 @@ E.formatDuration=seconds=>Number.isFinite(seconds)&&seconds>=0?Math.floor(second
 E.validate=p=>{
  const format=p?.format??'6x6';assert(['4x4','6x6'].includes(format),'Modalidad no válida.');const players=format==='4x4'?4:6;
  assert(p&&p.v===1&&p.app==='ROTACyL','QR no reconocido.');
- assert(teamKey(p.side)&&Number.isInteger(p.set)&&p.set>=1&&p.set<=(format==='4x4'?3:5),'Equipo o set incorrecto.');
+ assert(teamKey(p.side)&&Number.isInteger(p.set)&&p.set>=1&&p.set<=5,'Equipo o set incorrecto.');
  assert(typeof p.name==='string'&&p.name.trim()&&p.name.length<=100,'Nombre de equipo incorrecto.');
  assert(Array.isArray(p.roster)&&p.roster.length>=players&&p.roster.length<=30&&p.roster.every(validNum)&&unique(p.roster),'Convocatoria no válida (dorsales únicos de 1 a 99).');
  assert(Array.isArray(p.liberos)&&p.liberos.length<=(format==='4x4'?0:2)&&unique(p.liberos)&&p.liberos.every(n=>p.roster.includes(n)),'Líberos no válidos.');
@@ -323,12 +323,13 @@ E.start=(m,serve,left)=>{
  return m;
 };
 E.rotate=a=>a.slice(1).concat(a[0]);
-E.swapFields=m=>{const s=active(m);s.left=other(s.left);if(s.number===5)s.switched=!s.switched;ev(s,{type:'swapFields',team:s.left});return m};
+E.swapFields=m=>{const s=active(m);s.left=other(s.left);if(E.switchAt(m)!==null)s.switched=!s.switched;ev(s,{type:'swapFields',team:s.left});return m};
 const ev=(s,data)=>s.events.push({time:Date.now(),score:[s.score.A,s.score.B],...data});
 const active=m=>{assert(m.set&&!m.finished&&!m.set.winner,'Set no activo.');return m.set};
 const linksText=p=>Object.entries(p).map(([k,v])=>k+'↔'+v).join(', ')||'—';
 E.cup=m=>m.meta.competition==='Copa de España';
 E.target=(m,n=m.number)=>E.cup(m)?(n===Number(m.meta.maxSets||5)?Number(m.meta.lastSetPoints||15):Number(m.meta.setPoints||25)):(m.meta.format==='4x4'?25:n===5?15:25);
+E.switchAt=m=>!E.cup(m)&&m.meta.format!=='4x4'&&m.number===5?8:null;
 E.willFinish=m=>E.cup(m)?m.number>=Number(m.meta.maxSets||5):m.meta.format==='4x4'?m.number===3:m.sets[m.set.winner]===2;
 E.finishCup=m=>{assert(E.cup(m)&&!m.finished&&m.teams.A&&m.teams.B,'No hay un partido de Copa iniciado.');if(m.set){const s=m.set;if(s.winner)m.sets[s.winner]++;else{s.end=Date.now();s.partial=true;}m.completed.push(clone(s));m.set=null;}m.finished=true;m.ended=Date.now();m.manualFinish=true;return m};
 const pointWinner=s=>['A','B'].find(t=>s.score[t]>=(s.target??(s.number===5?15:25))&&s.score[t]-s.score[other(t)]>=2)||null;
@@ -338,7 +339,7 @@ E.point=(m,t,source='rally')=>{
  s.score[t]++;
  let rotation=false,change=false;
  if(s.serve!==t){s[t].line=E.rotate(s[t].line);s[t].rotations++;s.serve=t;rotation=true}
- if(s.number===5&&!s.switched&&s.score[t]===8){s.left=other(s.left);s.switched=true;change=true}
+ if(E.switchAt(m)!==null&&!s.switched&&s.score[t]===E.switchAt(m)){s.left=other(s.left);s.switched=true;change=true}
  ev(s,{type:'point',team:t,rotation,change,server:s[t].line[0],source});
  const target=E.target(m);
  if(s.score[t]>=target&&s.score[t]-s.score[other(t)]>=2){s.winner=t;s.end=Date.now();ev(s,{type:'end',team:t})}
