@@ -319,7 +319,7 @@ E.start=(m,serve,left)=>{
  if(m.number===1){m.firstServe=serve;m.firstLeft=left}
  m.teams={A:clone(m.draft.A),B:clone(m.draft.B)};
  const side=p=>({initial:[...p.line],line:[...p.line],subs:0,tos:0,pairs:{},returned:[],rotations:0,exceptional:[],exceptionalOut:[],captain:p.line.includes(p.captain)?p.captain:null});
- m.set={number:m.number,score:{A:0,B:0},serve,initialServe:serve,left,initialLeft:left,switched:false,A:side(m.teams.A),B:side(m.teams.B),events:[],start:Date.now(),end:null,winner:null};
+ m.set={number:m.number,target:E.target(m),score:{A:0,B:0},serve,initialServe:serve,left,initialLeft:left,switched:false,A:side(m.teams.A),B:side(m.teams.B),events:[],start:Date.now(),end:null,winner:null};
  return m;
 };
 E.rotate=a=>a.slice(1).concat(a[0]);
@@ -327,7 +327,11 @@ E.swapFields=m=>{const s=active(m);s.left=other(s.left);if(s.number===5)s.switch
 const ev=(s,data)=>s.events.push({time:Date.now(),score:[s.score.A,s.score.B],...data});
 const active=m=>{assert(m.set&&!m.finished&&!m.set.winner,'Set no activo.');return m.set};
 const linksText=p=>Object.entries(p).map(([k,v])=>k+'↔'+v).join(', ')||'—';
-const pointWinner=s=>['A','B'].find(t=>s.score[t]>=(s.number===5?15:25)&&s.score[t]-s.score[other(t)]>=2)||null;
+E.cup=m=>m.meta.competition==='Copa de España';
+E.target=(m,n=m.number)=>E.cup(m)?(n===Number(m.meta.maxSets||5)?Number(m.meta.lastSetPoints||15):Number(m.meta.setPoints||25)):(n===5?15:25);
+E.willFinish=m=>E.cup(m)?m.number>=Number(m.meta.maxSets||5):m.meta.format==='4x4'?m.number===3:m.sets[m.set.winner]===2;
+E.finishCup=m=>{assert(E.cup(m)&&!m.finished&&m.teams.A&&m.teams.B,'No hay un partido de Copa iniciado.');if(m.set){const s=m.set;if(s.winner)m.sets[s.winner]++;else{s.end=Date.now();s.partial=true;}m.completed.push(clone(s));m.set=null;}m.finished=true;m.ended=Date.now();m.manualFinish=true;return m};
+const pointWinner=s=>['A','B'].find(t=>s.score[t]>=(s.target??(s.number===5?15:25))&&s.score[t]-s.score[other(t)]>=2)||null;
 E.point=(m,t,source='rally')=>{
  const s=m.set;assert(s&&!s.winner&&!m.finished&&teamKey(t),'Set no activo.');
  assert(!E.pending(m).length,'Resuelve primero la sustitución del jugador expulsado o descalificado.');
@@ -336,7 +340,7 @@ E.point=(m,t,source='rally')=>{
  if(s.serve!==t){s[t].line=E.rotate(s[t].line);s[t].rotations++;s.serve=t;rotation=true}
  if(s.number===5&&!s.switched&&s.score[t]===8){s.left=other(s.left);s.switched=true;change=true}
  ev(s,{type:'point',team:t,rotation,change,server:s[t].line[0],source});
- const target=s.number===5?15:25;
+ const target=E.target(m);
  if(s.score[t]>=target&&s.score[t]-s.score[other(t)]>=2){s.winner=t;s.end=Date.now();ev(s,{type:'end',team:t})}
  return m;
 };
@@ -368,7 +372,7 @@ E.gameCaptain=(m,t,n)=>{const s=m.set;assert(s&&!s.winner&&teamKey(t)&&!E.blocke
 E.closeSet=m=>{
  const s=m.set;assert(s&&s.winner,'El set todavía no ha terminado.');
  m.sets[s.winner]++;m.completed.push(clone(s));m.set=null;m.draft={A:null,B:null};
- if(m.meta.format==='4x4'?m.completed.length===3:m.sets[s.winner]===3){m.finished=true;m.ended=s.end??Date.now()}else m.number++;
+ if(E.cup(m)?m.completed.length>=Number(m.meta.maxSets||5):m.meta.format==='4x4'?m.completed.length===3:m.sets[s.winner]===3){m.finished=true;m.ended=s.end??Date.now()}else m.number++;
  return m;
 };
 /* Disciplina y correcciones deliberadas: compatibles con partidos guardados anteriores. */
@@ -442,7 +446,7 @@ E.correctTeam=(m,t,values)=>{
 };
 E.incomplete=(m,t,reason)=>{
  const s=active(m);assert(teamKey(t)&&typeof reason==='string'&&reason.trim(),'Indica equipo y motivo.');
- const winner=other(t),before=[s.score.A,s.score.B];s.score[winner]=Math.max(s.score[winner],s.number===5?15:25,s.score[t]+2);s.winner=winner;s.end=Date.now();
+ const winner=other(t),before=[s.score.A,s.score.B];s.score[winner]=Math.max(s.score[winner],E.target(m),s.score[t]+2);s.winner=winner;s.end=Date.now();
  ev(s,{type:'incomplete',team:t,before,reason:reason.trim()});return m;
 };
 E.defaults=m=>({serve:m.number===5?null:m.number%2===1?m.firstServe:other(m.firstServe),left:m.number===5?null:m.number%2===1?m.firstLeft:other(m.firstLeft)});
