@@ -7,6 +7,46 @@ const color=c=>typeof c==='string'&&/^#[a-f0-9]{6}$/i.test(c);
 const teamKey=t=>['A','B'].includes(t);
 const unique=a=>new Set(a).size===a.length;
 E.other=other;E.clone=clone;
+// Catálogo FVCL, temporada 2026/27 (nombres oficiales facilitados por Dirección Técnica).
+E.competitionGroups=[
+ ['Sénior',[
+  'Liga de Segunda División Femenina Oro',
+  'Liga de Segunda División Femenina Plata',
+  'Liga de Segunda División Masculina'
+ ]],
+ ['Junior',[
+  'Campeonato Junior Femenino de Castilla y León',
+  'Campeonato Junior Masculino de Castilla y León'
+ ]],
+ ['Juvenil',[
+  'CRE Juvenil Femenino Liga Oro',
+  'CRE Juvenil Femenino Liga Plata',
+  'CRE Juvenil Masculino'
+ ]],
+ ['Cadete',[
+  'CRE Cadete Femenino Liga Oro',
+  'CRE Cadete Femenino Liga Plata',
+  'CRE Cadete Femenino Liga Bronce',
+  'CRE Cadete Masculino'
+ ]],
+ ['Infantil',[
+  'CRE Infantil Femenino Liga Oro',
+  'CRE Infantil Femenino Liga Plata',
+  'CRE Infantil Femenino Liga Bronce',
+  'CRE Infantil Masculino'
+ ]],
+ ['Alevín',[
+  'CRE Alevín Femenino Liga Oro',
+  'CRE Alevín Femenino Liga Plata',
+  'CRE Alevín Masculino'
+ ]],
+ ['Benjamín',[
+  'CRE Benjamín Femenino',
+  'CRE Benjamín Masculino'
+ ]],
+ ['Otros',['Amistoso']]
+];
+E.isCompetition=name=>E.competitionGroups.some(([,names])=>names.includes(name));
 E.staffLabels={coach:'Entrenador/a',assistant:'Asistente(s)',delegate:'Delegado/a(s)'};
 E.staff=values=>{
  if(values==null)return {};

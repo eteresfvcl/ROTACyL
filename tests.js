@@ -73,3 +73,15 @@ assert.throws(()=>E.sanction(multiple,{team:'A',target:'assistant',kind:'warning
 E.sanction(multiple,{team:'A',target:'assistant',kind:'warning',person:'Luis Díaz'});
 assert.equal(multiple.set.events.at(-1).person,'Luis Díaz');
 console.log('OK: sanción identificada individualmente cuando hay varios asistentes.');
+
+// Catálogo completo FVCL 2026/27 y amistosos.
+const competitionNames=E.competitionGroups.flatMap(([,names])=>names);
+assert.equal(competitionNames.length,22);
+assert.equal(new Set(competitionNames).size,22);
+assert.deepEqual(E.competitionGroups.map(([label,names])=>[label,names.length]),[['Sénior',3],['Junior',2],['Juvenil',3],['Cadete',4],['Infantil',4],['Alevín',3],['Benjamín',2],['Otros',1]]);
+assert(E.isCompetition('Amistoso'));
+assert(E.isCompetition('CRE Cadete Femenino Liga Bronce'));
+assert(E.isCompetition('Campeonato Junior Masculino de Castilla y León'));
+assert(!E.isCompetition(''));
+assert(!E.isCompetition('Prueba piloto ROTACyL'));
+console.log('OK: 21 competiciones FVCL 2026/27 y Amistoso, sin duplicados.');
