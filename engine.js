@@ -257,6 +257,13 @@ E.competitionTeams={
   ]
 };
 E.isCompetition=name=>E.competitionGroups.some(([,names])=>names.includes(name));
+ // Perfiles reglamentarios: base de la futura integración 4x4.
+ // FVCL 2026/27, normas específicas, páginas 18 y 21.
+ // No activar todavía en el partido: faltan interfaz, QR y validaciones.
+ E.rulesForCompetition=name=>/^CRE (Alevín|Benjamín) /.test(name)
+  ? {format:'4x4',players:4,maxSets:3,mandatorySets:3,pointsPerSet:25,decidingSetPoints:25,liberos:0,classificationWin:2,classificationLoss:1}
+  : {format:'6x6',players:6,maxSets:5,setsToWin:3,pointsPerSet:25,decidingSetPoints:15};
+
 E.staffLabels={coach:'Entrenador/a',assistant:'Asistente(s)',delegate:'Delegado/a(s)'};
 E.staff=values=>{
  if(values==null)return {};
