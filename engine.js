@@ -19,6 +19,7 @@ E.staff=values=>{
  }
  return result;
 };
+E.staffPeople=(p,role)=>String(E.staff(p?.staff)[role]||'').split(',').map(n=>n.trim()).filter(Boolean);
 E.elapsed=(start,end)=>Number.isFinite(start)&&Number.isFinite(end)&&end>=start?Math.floor((end-start)/1000):null;
 E.setDuration=s=>E.elapsed(s?.start,s?.end);
 E.matchDuration=m=>E.elapsed(m.completed?.[0]?.start,m.completed?.at(-1)?.end);
@@ -49,7 +50,8 @@ E.accept=(m,p)=>{
   assert(sort(old.roster)===sort(p.roster)&&sort(old.liberos)===sort(p.liberos)&&old.captain===p.captain,'La convocatoria, líberos o capitán no coinciden con el primer set.');
  }
  // Older QR codes did not include staff. Do not lose previously registered names when importing them.
- if(!Object.hasOwn(p,'staff')&&old?.staff)p.staff=clone(old.staff);
+ const previousStaff=m.draft[p.side]?.staff??old?.staff;
+ if(!Object.hasOwn(p,'staff')&&previousStaff)p.staff=clone(previousStaff);
  m.draft[p.side]=p;return m;
 };
 E.start=(m,serve,left)=>{
@@ -130,11 +132,14 @@ E.exceptionalSub=(m,t,out,into,reason)=>{
  ev(s,{type:'exceptional',team:t,out,into,reason:String(reason).trim()});return m;
 };
 E.sanction=(m,data)=>{
- const s=active(m),{team:t,kind,target,dorsal,detail='',replacement=null}=data;
+ const s=active(m),{team:t,kind,target,dorsal,detail='',replacement=null,person=null}=data;
  assert(teamKey(t)&&Object.hasOwn(E.sanctionLabels,kind),'Selecciona equipo y sanción.');
  const delay=kind==='delayWarning'||kind==='delayPenalty';
  assert(delay?target==='team':['player','coach','assistant','delegate','staff'].includes(target),'Selecciona a quién se sanciona.');
  if(target==='player'){assert(m.teams[t].roster.includes(dorsal),'Dorsal no convocado.');assert(!E.blocked(m,t,dorsal)||(kind==='disqualification'&&!E.sanctions(m).some(e=>e.team===t&&e.target==='player'&&e.dorsal===dorsal&&e.kind==='disqualification')),'Este dorsal ya está expulsado o descalificado.')}
+ const people=E.staffPeople(m.teams[t],target);
+ assert(person==null||people.includes(person),'La persona seleccionada no consta en el cuerpo técnico.');
+ if(people.length>1)assert(person,'Selecciona la persona del cuerpo técnico sancionada.');
  const removes=kind==='expulsion'||kind==='disqualification';
  const onCourt=removes&&target==='player'&&s[t].line.includes(dorsal);
  if(replacement!==null){
@@ -142,7 +147,7 @@ E.sanction=(m,data)=>{
   assert(E.available(m,t,dorsal).includes(replacement)||(E.available(m,t,dorsal).length===0&&E.exceptionalAvailable(m,t,dorsal).includes(replacement)),'Sustituto no disponible.');
  }
  if(kind==='penalty'||kind==='delayPenalty')assert(!E.pending(m).length,'Resuelve primero la sustitución pendiente.');
- ev(s,{type:'sanction',team:t,kind,target,dorsal:target==='player'?dorsal:null,detail:String(detail).trim().slice(0,300),person:E.staff(m.teams[t].staff)[target]||null});
+ ev(s,{type:'sanction',team:t,kind,target,dorsal:target==='player'?dorsal:null,detail:String(detail).trim().slice(0,300),person:person||(people.length===1?people[0]:null)});
  if(removes&&target==='player'&&s[t].captain===dorsal)s[t].captain=null;
  if(replacement!==null){if(E.available(m,t,dorsal).includes(replacement))E.sub(m,t,dorsal,replacement);else E.exceptionalSub(m,t,dorsal,replacement,'Expulsión o descalificación');}
  if(kind==='penalty'||kind==='delayPenalty')E.point(m,other(t),'sanction');

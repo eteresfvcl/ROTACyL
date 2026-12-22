@@ -66,3 +66,10 @@ try{
  assert.equal(E.elapsed(100,50),null);
 }finally{Date.now=oldNow}
 console.log('OK: cuerpo técnico QR, retrocompatibilidad, sanción a delegado, duración de sets y encuentro sin preparación ni confirmación final.');
+
+const multiple=fresh();
+multiple.teams.A.staff={assistant:'Iván Núñez, Luis Díaz'};
+assert.throws(()=>E.sanction(multiple,{team:'A',target:'assistant',kind:'warning'}),/Selecciona la persona/);
+E.sanction(multiple,{team:'A',target:'assistant',kind:'warning',person:'Luis Díaz'});
+assert.equal(multiple.set.events.at(-1).person,'Luis Díaz');
+console.log('OK: sanción identificada individualmente cuando hay varios asistentes.');
