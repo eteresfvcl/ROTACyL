@@ -256,11 +256,261 @@ E.competitionTeams={
     "Sporting Río Duero"
   ]
 };
+const copaTeams={
+  "Copa de España 2026 · Benjamín masculino A": [],
+  "Copa de España 2026 · Benjamín masculino Única": [],
+  "Copa de España 2026 · Benjamín femenino A": [],
+  "Copa de España 2026 · Alevín masculino A": [
+    "Club Voleibol Paterna-Liceo Escorpiones",
+    "CV LEGANÉS",
+    "CV Textil Santanderina",
+    "RIO DUERO SPORTING",
+    "SPORTING RÍO DUERO",
+    "VCV DUERO",
+    "Wefferent Mintonette Almería"
+  ],
+  "Copa de España 2026 · Alevín femenino A": [
+    "A. D. VOLEIBOL RIVAS VERDE",
+    "ALARÓ VÒLEI JAIME NAVARRO",
+    "ALARÓ VÒLEI JAIME NAVARRO 2",
+    "CLUB VOLEIBOL ALCOBENDAS (1)",
+    "CLUB VOLEIBOL TORRELAVEGA A",
+    "CV Astillero A",
+    "CV LEGANÉS A",
+    "DSV SANT CUGAT A 1",
+    "DSV SANT CUGAT NEGRE (2)",
+    "EDM CARTES",
+    "HEIDELBERG Alevín A Femenino",
+    "HELEN DORON AL-BAYYANA",
+    "Hukla CV Esplugues A",
+    "INDESCAR ZARAGOZA",
+    "La Cistérniga 015",
+    "MARISTAS LA INMACULADA A",
+    "Metrikamedia EECCVB",
+    "RGC COVADONGA A",
+    "RIO DUERO SORIA",
+    "SAD RECUERDO",
+    "SPORTING SANTO DOMINGO A",
+    "VCV CERVANTES",
+    "Voleibol Sant Just",
+    "VP MADRID AMARILLO A C.E."
+  ],
+  "Copa de España 2026 · Alevín femenino B": [
+    "A. D. VOLEIBOL RIVAS BLANCO",
+    "AD PLAYAS DE LLANES",
+    "APOSTOLADO",
+    "C.D. PISUERGA VENTA DE BAÑOS VOLEYBOL",
+    "CLUB VOLEIBOL ALCOBENDAS (2)",
+    "CLUB VOLEIBOL MELILLA CIUDAD DEL DEPORTE",
+    "Club Voleibol Paterna-Liceo Escorpionas",
+    "CLUB VOLEIBOL TORRELAVEGA B",
+    "CV EOLO`S LA MUELA",
+    "CV INIESTA",
+    "CV LA CALZADA",
+    "CV LEGANÉS B",
+    "CV LEGANÉS C",
+    "CV Textil Santanderina Azul",
+    "CV Textil Santanderina Blanco",
+    "ESCUELA MUNICIPAL DE DEPORTES DE MOTILLA",
+    "Hukla CV Esplugues Blau",
+    "Hukla CV Esplugues Groc",
+    "INTERVOLEY FUENLABRADA",
+    "MARISTAS BURGOS",
+    "Maristas la Inmaculada B",
+    "Maristas la Inmaculada C",
+    "Metlen Licenciados Reunidos",
+    "MUSIC CAFE AL-BAYYANA",
+    "NOBE ENERGIA VOLEIBOL ANCARES",
+    "RGC COVADONGA B",
+    "SPORTING SANTO DOMINGO B",
+    "Ulemu Ejido Induser",
+    "V-VALLEY C.V. ALCALÁ",
+    "VCV ANSUREZ",
+    "Voleibol Polanco",
+    "Voleibol Polanco (2)"
+  ],
+  "Copa de España 2026 · Infantil masculino A": [
+    "ALCOCEBA I ESTRANY DESPATX D'ADVOCATS CV.PÒRTOL NEGRO",
+    "C.V.PATERNA-LICEO OSOS",
+    "CEV L'HOSPITALET",
+    "CN SABADELL INF M COPA",
+    "CONQUERIDOR VALENCIA",
+    "CUV ALCORCÓN A",
+    "CV COLLADO VILLALBA",
+    "CV LEGANÉS A",
+    "LAS VIÑAS",
+    "Metrikamedia EECCVB",
+    "OPTICA SOCRATES AL-BAYYANA",
+    "RIO DUERO SPORTING",
+    "SA FUSTERIA ALGAIDA VC",
+    "V-VALLEY C.V. ALCALÁ"
+  ],
+  "Copa de España 2026 · Infantil masculino B": [
+    "A. D. VOLEIBOL RIVAS",
+    "CV LEGANÉS B",
+    "CV SANSE",
+    "FCBARCELONA",
+    "HOTEL MEDINA BENIDORM",
+    "MANZANARES VOLEY",
+    "REST. PALYA II FABRAQUER",
+    "RGC COVADONGA",
+    "SPORTING RÍO DUERO",
+    "VCV ZORRILLA",
+    "Voleibol Plaza Castilla",
+    "VP MADRID AMARILLO A C.E."
+  ],
+  "Copa de España 2026 · Infantil femenino A": [
+    "C.V. VALL D'HEBRON SIGMA",
+    "CD COLEGIO CLARET",
+    "CECELL INFANTIL BLAU",
+    "CEU SAN PABLO",
+    "CLARET AZUL",
+    "CLUB VOLEIBOL ALCOBENDAS (1)",
+    "CLUB VOLEIBOL PALENCIA",
+    "Club voleibol Torrelavega",
+    "CUV ALCORCÓN AZUL",
+    "CV Astillero A",
+    "CV COLLADO VILLALBA A",
+    "CV LEGANÉS A",
+    "CVB Barça",
+    "DRAGONS VOLEIBOL MORALZARZAL A",
+    "DSV SANT CUGAT A",
+    "HEIDELBERG A",
+    "Hukla CV Esplugues A",
+    "INSTALACIONES ELECTRICAS J.RAYO CV. PÒRTOL NEGRO",
+    "JMJ CONSTRUCCIONS ALGAIDA V.C.",
+    "RIO DUERO SORIA",
+    "SAN AGUSTÍN",
+    "SD Espanyol",
+    "Vallbona Protegim Infantil A",
+    "VP MADRID AMARILLO A C.E."
+  ],
+  "Copa de España 2026 · Infantil femenino B": [
+    "ACADEMIA VC GRUPO PACC",
+    "Arenal Emevé IF",
+    "C.V. L´ILLA GRAU",
+    "C.V. Ribeira Sacra",
+    "CECELL INFANTIL BLANC",
+    "CLUB VOLEIBOL ALCOBENDAS (2)",
+    "CV Barberà INFANTIL A FEMENÍ",
+    "CV BULLDOGS",
+    "CV LEGANÉS B",
+    "CV LEGANÉS C",
+    "CV SANSE",
+    "CVB Barça Blau",
+    "CVB Barça U13 Blau",
+    "DSV SANT CUGAT NEGRE (1)",
+    "DSV SANT CUGAT VERMELL (2)",
+    "Las Flores Torre del Oro",
+    "MARISTAS BURGOS A",
+    "MARISTAS INMACULADA A",
+    "RGC COVADONGA A",
+    "TABITEC AL-BAYYANA",
+    "V-VALLEY C.V. ALCALÁ",
+    "Voleibol Plaza Castilla",
+    "Voleibol Sant Just",
+    "VP MADRID NEGRO B C.E."
+  ],
+  "Copa de España 2026 · Infantil femenino C": [
+    "A. D. VOLEIBOL RIVAS BLANCO",
+    "AD PLAYAS DE LLANES",
+    "CD. CRISTO REY SEVILLA",
+    "CLUB DEPORTIVO JESUITAS SERRA GROSSA",
+    "CLUB VOLEIBOL ALCOBENDAS",
+    "CV LA CALZADA",
+    "DATE EL GUSTO LACIMURGA",
+    "DRAGONS VOLEIBOL MORALZARZAL B",
+    "DRAGONS VOLEIBOL MORALZARZAL C",
+    "DSV SANT CUGAT G",
+    "HOTEL PRESIDENTE BENIDORM",
+    "Hukla CV Esplugues B",
+    "INDESCAR ZARAGOZA",
+    "Infantil Don Bosco",
+    "INFANTIL FEMENINO CNTERRASSA",
+    "LAS VIÑAS",
+    "MANZANARES VOLEY A",
+    "Metlen Licenciados Reunidos A",
+    "NOBE ENERGIA VOLEIBOL ANCARES",
+    "Racing Playa",
+    "SPORTING SANTO DOMINGO",
+    "VILLANAS PINK",
+    "VP MADRID ROJO D C.E.",
+    "Vóley Doñana Almonte"
+  ],
+  "Copa de España 2026 · Infantil femenino D": [
+    "AD Perales",
+    "AD VOLEIBOL RIBERA",
+    "Agustinas Valladolid",
+    "C.V. VALL D'HEBRON DELTA",
+    "CEV L'HOSPITALET",
+    "Club Voleibol Burgos",
+    "CLUB VOLEIBOL LAS ROZAS A",
+    "CV COLLADO VILLALBA B",
+    "CV DAYA NUEVA",
+    "CV EOLO`S LA MUELA",
+    "CV MADRID",
+    "CV X-ELIO VILLENA",
+    "CVB Barça U13 Groc",
+    "Hukla CV Esplugues Groc",
+    "INTERVOLEY FUENLABRADA",
+    "Las Flores Archivo de Indias",
+    "Las Flores Real Alcázar",
+    "MANZANARES VOLEY B",
+    "MARISTAS BURGOS B",
+    "Metlen Licenciados B",
+    "Metrikamedia EECCVB",
+    "SD Ayto Lucena del Pto",
+    "VCV CASTILLA",
+    "VOLEIBOL EL ESCORIAL"
+  ],
+  "Copa de España 2026 · Infantil femenino E": [
+    "APOSTOLADO",
+    "BLU VOLLEY VALENCIA",
+    "C.D. INICIA",
+    "CLUB VOLEIBOL LAS ROZAS B",
+    "CV GUADARRAMA",
+    "CV ROCHELAMBERT",
+    "D'ELHUYAR LOGROÑO",
+    "Las Flores Alameda de Hércules",
+    "OCISA CVC LOGROÑO ROJO",
+    "RGC COVADONGA B",
+    "SIERRA ELVIRA LAS GABIAS",
+    "Ulemu Ejido Semillas Ramiro Arnedo",
+    "VCV COLON",
+    "VOLEIBOL A7",
+    "VOLEIBOL ARROYO ATENEA",
+    "VP MADRID BLANCO C C.E."
+  ],
+  "Copa de España 2026 · Infantil femenino F": [
+    "BLU VOLLEY VLC",
+    "C.D Voley Mutxamel",
+    "CD SAN JOSÉ",
+    "CDB AVP POZO RED",
+    "CLUB DEPORTIVO VOLEIBOL ODIEL",
+    "CV Astillero B",
+    "CV Haris",
+    "CVFUENLABRADA",
+    "Huelgas",
+    "La Cistérniga 014",
+    "LOURDES STELLA",
+    "MARISTAS INFANTIL B",
+    "Metlen Licenciados Reunidos C",
+    "OCISA CVC LOGROÑO VERDE",
+    "ULEMU EJIDO LUXEAPERS",
+    "V-VALLEY C.V.ALCALÁ G2"
+  ]
+};
+E.competitionGroups.splice(-1,0,["Copa de España · Valladolid 2026",Object.keys(copaTeams)]);
+Object.assign(E.competitionTeams,copaTeams);
 E.isCompetition=name=>E.competitionGroups.some(([,names])=>names.includes(name));
  // Perfiles reglamentarios: base de la futura integración 4x4.
  // FVCL 2026/27, normas específicas, páginas 18 y 21.
  // Perfil activo para las competiciones FVCL de iniciación.
- E.rulesForCompetition=name=>/^CRE (Alevín|Benjamín) /.test(name)
+ E.isCupCompetition=name=>name==='Copa de España'||Object.hasOwn(copaTeams,name);
+E.isCupMini=name=>E.isCupCompetition(name)&&/^Copa de España 2026 · (Alevín|Benjamín)/.test(name);
+E.rulesForCompetition=name=>E.isCupCompetition(name)
+  ? {format:E.isCupMini(name)?'4x4':'6x6',players:E.isCupMini(name)?4:6,maxSets:3,setsToWin:2,pointsPerSet:25,decidingSetPoints:15,decidingSwitch:8}
+  : /^CRE (Alevín|Benjamín) /.test(name)
   ? {format:'4x4',players:4,maxSets:3,mandatorySets:3,pointsPerSet:25,decidingSetPoints:25,liberos:0,classificationWin:2,classificationLoss:1}
   : {format:'6x6',players:6,maxSets:5,setsToWin:3,pointsPerSet:25,decidingSetPoints:15};
 
@@ -291,6 +541,7 @@ E.validate=p=>{
  assert(p.roster.includes(p.captain),'Falta capitán/a.');
  assert(Array.isArray(p.line)&&p.line.length===players&&unique(p.line)&&p.line.every(n=>p.roster.includes(n)&&!p.liberos.includes(n)),'Alineación: '+players+' dorsales diferentes, convocados y no líberos.');
  assert(color(p.color)&&color(p.libColor),'Color no válido.');
+ assert(!p.liberos.length||p.color.toLowerCase()!==p.libColor.toLowerCase(),'La equipación de los líberos debe tener un color diferente.');
  const staff=E.staff(p.staff);
  return {...(Object.keys(staff).length||p.staff!=null?{staff}:{}),app:'ROTACyL',v:1,...(format==='4x4'?{format}:{}),side:p.side,set:p.set,name:p.name.trim(),roster:[...p.roster],liberos:[...p.liberos],captain:p.captain,line:[...p.line],color:p.color,libColor:p.libColor};
 };
@@ -301,6 +552,9 @@ E.accept=(m,p)=>{
  assert(!m.finished&&!m.set,'No se puede cambiar una alineación de un set iniciado.');
  p=E.validate(p);assert((p.format??'6x6')===(m.meta.format??'6x6'),'La modalidad de la alineación no coincide con el partido.');assert(p.set===m.number,'QR del set '+p.set+'; se espera el set '+m.number+'.');
  assert(!p.line.some(n=>E.blocked(m,p.side,n)),'La alineación incluye un dorsal descalificado para el partido.');
+ const rival=m.draft[other(p.side)]||m.teams[other(p.side)];
+ assert(!rival||rival.name.trim().toLocaleLowerCase('es')!==p.name.toLocaleLowerCase('es'),'Selecciona dos equipos distintos.');
+ if(E.cup(m)&&m.meta.format==='4x4')assert(p.roster.length<=12,'Minivoley de Copa: máximo 12 convocados.');
  const old=m.teams[p.side];
  if(old){
   assert(old.name===p.name,'El nombre del equipo no coincide.');
@@ -314,7 +568,9 @@ E.accept=(m,p)=>{
 };
 E.start=(m,serve,left)=>{
  assert(!m.finished&&!m.set&&m.draft.A&&m.draft.B,'Recibe ambas alineaciones antes de iniciar.');
+ assert(!E.cup(m)||Math.max(m.sets.A,m.sets.B)<2,'El partido de Copa ya está decidido.');
  assert(teamKey(serve)&&teamKey(left),'Selecciona saque y campo.');
+ assert(m.draft.A.name.trim().toLocaleLowerCase('es')!==m.draft.B.name.trim().toLocaleLowerCase('es'),'Selecciona dos equipos distintos.');
  for(const t of ['A','B'])assert(!m.draft[t].line.some(n=>E.blocked(m,t,n)),'Equipo '+t+': hay un dorsal descalificado en la alineación.');
  if(m.number===1){m.firstServe=serve;m.firstLeft=left}
  m.teams={A:clone(m.draft.A),B:clone(m.draft.B)};
@@ -327,10 +583,12 @@ E.swapFields=m=>{const s=active(m);s.left=other(s.left);if(E.switchAt(m)!==null)
 const ev=(s,data)=>s.events.push({time:Date.now(),score:[s.score.A,s.score.B],...data});
 const active=m=>{assert(m.set&&!m.finished&&!m.set.winner,'Set no activo.');return m.set};
 const linksText=p=>Object.entries(p).map(([k,v])=>k+'↔'+v).join(', ')||'—';
-E.cup=m=>m.meta.competition==='Copa de España';
-E.target=(m,n=m.number)=>E.cup(m)?(n===Number(m.meta.maxSets||5)?Number(m.meta.lastSetPoints||15):Number(m.meta.setPoints||25)):(m.meta.format==='4x4'?25:n===5?15:25);
-E.switchAt=m=>!E.cup(m)&&m.meta.format!=='4x4'&&m.number===5?8:null;
-E.willFinish=m=>E.cup(m)?m.number>=Number(m.meta.maxSets||5):m.meta.format==='4x4'?m.number===3:m.sets[m.set.winner]===2;
+E.cup=m=>E.isCupCompetition(m.meta.competition);
+E.decidingSet=m=>E.cup(m)?m.number===3:m.meta.format!=='4x4'&&m.number===5;
+E.target=(m,n=m.number)=>E.cup(m)?(n===3?Number(m.meta.lastSetPoints||15):Number(m.meta.setPoints||25)):(m.meta.format==='4x4'?25:n===5?15:25);
+E.switchAt=m=>E.decidingSet(m)?8:null;
+E.resultComplete=(m,winner,projected=false)=>E.cup(m)?m.sets[winner]+(projected?1:0)>=2:m.meta.format==='4x4'?m.number>=3:m.sets[winner]+(projected?1:0)>=3;
+E.willFinish=m=>!!m.set?.winner&&E.resultComplete(m,m.set.winner,true);
 E.finishCup=m=>{assert(E.cup(m)&&!m.finished&&m.teams.A&&m.teams.B,'No hay un partido de Copa iniciado.');if(m.set){const s=m.set;if(s.winner)m.sets[s.winner]++;else{s.end=Date.now();s.partial=true;}m.completed.push(clone(s));m.set=null;}m.finished=true;m.ended=Date.now();m.manualFinish=true;return m};
 const pointWinner=s=>['A','B'].find(t=>s.score[t]>=(s.target??(s.number===5?15:25))&&s.score[t]-s.score[other(t)]>=2)||null;
 E.point=(m,t,source='rally')=>{
@@ -341,12 +599,12 @@ E.point=(m,t,source='rally')=>{
  if(s.serve!==t){s[t].line=E.rotate(s[t].line);s[t].rotations++;s.serve=t;rotation=true}
  if(E.switchAt(m)!==null&&!s.switched&&s.score[t]===E.switchAt(m)){s.left=other(s.left);s.switched=true;change=true}
  ev(s,{type:'point',team:t,rotation,change,server:s[t].line[0],source});
- const target=E.target(m);
+ const target=s.target??E.target(m);
  if(s.score[t]>=target&&s.score[t]-s.score[other(t)]>=2){s.winner=t;s.end=Date.now();ev(s,{type:'end',team:t})}
  return m;
 };
 E.subLimit=(m,t)=>m.meta.format==='4x4'?Math.min(8,Math.max(0,2*((m.teams[t]?.roster.length||4)-4))):8;
-E.timeLimit=m=>m.meta.format==='4x4'?1:2;
+E.timeLimit=m=>m.meta.format==='4x4'&&!E.cup(m)?1:2;
 E.available=(m,t,out)=>{
  const s=m.set;if(!s||s.winner||!teamKey(t)||!s[t].line.includes(out)||s[t].subs>=E.subLimit(m,t))return [];
  const x=s[t],p=m.teams[t],i=x.initial.includes(out);
@@ -375,7 +633,7 @@ E.gameCaptain=(m,t,n)=>{const s=m.set;assert(s&&!s.winner&&teamKey(t)&&!E.blocke
 E.closeSet=m=>{
  const s=m.set;assert(s&&s.winner,'El set todavía no ha terminado.');
  m.sets[s.winner]++;m.completed.push(clone(s));m.set=null;m.draft={A:null,B:null};
- if(E.cup(m)?m.completed.length>=Number(m.meta.maxSets||5):m.meta.format==='4x4'?m.completed.length===3:m.sets[s.winner]===3){m.finished=true;m.ended=s.end??Date.now()}else m.number++;
+ if(E.resultComplete(m,s.winner)){m.finished=true;m.ended=s.end??Date.now()}else m.number++;
  return m;
 };
 /* Disciplina y correcciones deliberadas: compatibles con partidos guardados anteriores. */
@@ -424,9 +682,10 @@ E.correctScore=(m,values)=>{
  const {A,B,serve,left,switched,reason}=values;
  assert([A,B].every(n=>Number.isSafeInteger(n)&&n>=0&&n<=9999),'Introduce dos tanteos enteros entre 0 y 9999.');
  assert(teamKey(serve)&&teamKey(left),'Selecciona saque y campo.');
+ assert(m.draft.A.name.trim().toLocaleLowerCase('es')!==m.draft.B.name.trim().toLocaleLowerCase('es'),'Selecciona dos equipos distintos.');
  assert(typeof reason==='string'&&reason.trim(),'Indica el motivo de la corrección.');
  const before={score:[s.score.A,s.score.B],serve:s.serve,left:s.left,switched:s.switched};
- s.score={A,B};s.serve=serve;s.left=left;if(s.number===5)s.switched=!!switched;
+ s.score={A,B};s.serve=serve;s.left=left;if(E.decidingSet(m))s.switched=!!switched;
  const winner=pointWinner(s);s.end=winner?(s.winner===winner?s.end||Date.now():Date.now()):null;s.winner=winner;
  ev(s,{type:'correctScore',before,after:{score:[A,B],serve,left,switched:s.switched},reason:reason.trim()});return m;
 };
@@ -449,13 +708,14 @@ E.correctTeam=(m,t,values)=>{
 };
 E.incomplete=(m,t,reason)=>{
  const s=active(m);assert(teamKey(t)&&typeof reason==='string'&&reason.trim(),'Indica equipo y motivo.');
- const winner=other(t),before=[s.score.A,s.score.B];s.score[winner]=Math.max(s.score[winner],E.target(m),s.score[t]+2);s.winner=winner;s.end=Date.now();
+ const winner=other(t),before=[s.score.A,s.score.B];s.score[winner]=Math.max(s.score[winner],s.target??E.target(m),s.score[t]+2);s.winner=winner;s.end=Date.now();
  ev(s,{type:'incomplete',team:t,before,reason:reason.trim()});return m;
 };
-E.defaults=m=>({serve:m.number===5?null:m.number%2===1?m.firstServe:other(m.firstServe),left:m.number===5?null:m.number%2===1?m.firstLeft:other(m.firstLeft)});
+E.defaults=m=>({serve:E.decidingSet(m)?null:m.number%2===1?m.firstServe:other(m.firstServe),left:E.decidingSet(m)?null:m.number%2===1?m.firstLeft:other(m.firstLeft)});
 E.incident=(m,kind,team,note)=>{assert(m.set&&!m.finished,'No hay set en curso.');ev(m.set,{type:'incident',kind,team,note:String(note||'').trim().slice(0,500)});return m};
 E.describe=e=>{const t='Equipo '+e.team;switch(e.type){case 'incident':return 'Incidencia · '+e.kind+(e.team?' · Equipo '+e.team:'')+(e.note?' · '+e.note:'');case 'swapFields':return 'Cambio manual de campo · izquierda: '+e.team;case 'point':return t+' · punto'+(e.source==='sanction'?' por sanción':'')+(e.rotation?' y rotación':'')+(e.change?' · cambio de campo':'')+' · saque '+e.server;case 'sub':return t+' · sale '+e.out+', entra '+e.into;case 'timeout':return t+' · tiempo muerto';case 'captain':return t+' · capitán en juego '+e.n;case 'end':return t+' gana el set';case 'sanction':return t+' · '+E.sanctionLabels[e.kind]+' · '+({player:'Dorsal '+e.dorsal,coach:'Entrenador/a',assistant:'Asistente',delegate:'Delegado/a',staff:'Otro miembro',team:'Equipo'})[e.target]+(e.person?' · '+e.person:'')+(e.detail?' · '+e.detail:'');case 'exceptional':return t+' · sustitución excepcional: sale '+e.out+', entra '+e.into+' · '+e.reason;case 'correctScore':return 'Corrección de marcador: '+e.before.score.join('–')+' → '+e.after.score.join('–')+' · Saque '+e.before.serve+' → '+e.after.serve+' · Izquierda '+e.before.left+' → '+e.after.left+(e.before.switched===e.after.switched?'':' · cambio de campo: '+(e.after.switched?'sí':'no'))+' · '+e.reason;case 'correctTeam':return t+' · corrección Z1–Z6: '+e.before.line.join('/')+' → '+e.after.line.join('/')+' · Cambios '+e.before.subs+' → '+e.after.subs+' · Tiempos '+e.before.tos+' → '+e.after.tos+' · Capitán '+(e.before.captain??'—')+' → '+(e.after.captain??'—')+' · Vínculos '+linksText(e.before.pairs)+' → '+linksText(e.after.pairs)+' · Excepcionales '+(e.before.exceptional.join(', ')||'—')+' → '+(e.after.exceptional.join(', ')||'—')+' · '+e.reason;case 'incomplete':return t+' · equipo incompleto: set para el rival · '+e.before.join('–')+' → '+e.score.join('–')+' · '+e.reason;default:return e.type}};
 g.RotaEngine=E;if(typeof module!=='undefined')module.exports=E;
 })(globalThis);
+
 
 
