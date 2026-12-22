@@ -27,3 +27,6 @@ body[data-role="coach"]{background:#dceff8}body[data-role="referee"]{background:
 
 /* Minivoley: sin líneas de ataque. */
 .mini-court .half::before,.mini-court .half::after{display:none}
+
+/* Campo 4x4: zona de saque centrada, tres delanteros junto a la red. */
+.mini-court .half{grid-template-columns:1fr 1fr;grid-template-rows:repeat(3,minmax(0,1fr));padding:6px 10px}.mini-court .player{min-width:0;width:clamp(36px,9vw,66px);height:clamp(36px,9vw,66px);padding:0;font-size:clamp(17px,4vw,30px)}
