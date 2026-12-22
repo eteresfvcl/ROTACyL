@@ -5,7 +5,7 @@ const date=t=>new Date(t).toLocaleString('es-ES');
 const duration=(start,end)=>E.formatDuration(E.elapsed(start,end))+' (min:s)';
 function createImage(){return new Promise((resolve,reject)=>{let im=new Image();im.onload=()=>resolve(im);im.onerror=reject;im.src=FVCL_LOGO})}
 function content(m,full){let r=[];const heading=x=>r.push({type:'h',text:x}),line=x=>r.push({type:'p',text:x});
- heading(m.meta.competition);line('Fecha: '+date(m.created));line('Equipo A: '+m.teams.A.name);line('Equipo B: '+m.teams.B.name);heading('Resultado final: '+m.sets.A+' – '+m.sets.B);line('Parciales (A–B): '+m.completed.map(s=>s.score.A+'–'+s.score.B).join(' · '));line('Duración del encuentro: '+E.formatDuration(E.matchDuration(m))+' (min:s, incluye intervalos)');heading('Equipo arbitral');line('Primer/a árbitro/a: '+(m.meta.ref1||'—'));line('Segundo/a árbitro/a: '+(m.meta.ref2||'—'));line('Anotador/a: '+(m.meta.scorer||'—'));
+ heading(m.meta.competition);line('Fecha: '+(m.meta.matchDate?m.meta.matchDate.split('-').reverse().join('/'):date(m.created)));line('Hora de inicio: '+(m.meta.startTime||'—'));line('Instalación deportiva: '+(m.meta.venue||'—'));line('Localidad: '+(m.meta.locality||'—'));line('Equipo A: '+m.teams.A.name);line('Equipo B: '+m.teams.B.name);heading('Resultado final: '+m.sets.A+' – '+m.sets.B);line('Parciales (A–B): '+m.completed.map(s=>s.score.A+'–'+s.score.B).join(' · '));line('Duración del encuentro: '+E.formatDuration(E.matchDuration(m))+' (min:s, incluye intervalos)');heading('Equipo arbitral');line('Primer/a árbitro/a: '+(m.meta.ref1||'—'));line('Segundo/a árbitro/a: '+(m.meta.ref2||'—'));line('Anotador/a: '+(m.meta.scorer||'—'));
  for(let t of ['A','B']){let p=m.teams[t];heading('Equipo '+t+' · '+p.name);line('Convocados: '+p.roster.join(', '));line('Capitán/a: '+p.captain+' · Líberos: '+(p.liberos.join(', ')||'—'));const staff=E.staff(p.staff);for(const [k,label] of Object.entries(E.staffLabels))line(label+': '+(staff[k]||'—'))}
  for(let s of m.completed){heading('Set '+s.number+' · '+s.score.A+'–'+s.score.B+' · '+duration(s.start,s.end));line('Saque inicial: '+s.initialServe+' · Campo izquierdo inicial: '+s.initialLeft);
  for(let t of ['A','B']){line('Equipo '+t+' · Rotación inicial Z1–Z6: '+s[t].initial.join(' / '));line('Sustituciones ordinarias: '+s[t].subs+'/8 · Excepcionales registradas: '+s.events.filter(e=>e.type==='exceptional'&&e.team===t).length+' · Tiempos muertos: '+s[t].tos+'/2');line('Rotación final Z1–Z6: '+s[t].line.join(' / '));}
@@ -42,16 +42,16 @@ function summaryData(m){
   return r;
  });
  totals.duration=rows.length&&rows.every(r=>r.duration!==null)?rows.reduce((sum,r)=>sum+r.duration,0):null;
- return {matchDuration:E.matchDuration(m),competition:m.meta.competition||'Partido',date:new Date(m.created).toLocaleDateString('es-ES'),teams:{A:m.teams.A.name,B:m.teams.B.name},colors:{A:m.teams.A.color,B:m.teams.B.color},sets:{...m.sets},winner,rows,totals,officials:[['1.º árbitro/a',m.meta.ref1||'—'],['2.º árbitro/a',m.meta.ref2||'—'],['Anotador/a',m.meta.scorer||'—']]};
+ return {matchDuration:E.matchDuration(m),competition:m.meta.competition||'Partido',date:m.meta.matchDate?m.meta.matchDate.split('-').reverse().join('/'):new Date(m.created).toLocaleDateString('es-ES'),startTime:m.meta.startTime||'—',venue:m.meta.venue||'—',locality:m.meta.locality||'—',teams:{A:m.teams.A.name,B:m.teams.B.name},colors:{A:m.teams.A.color,B:m.teams.B.color},sets:{...m.sets},winner,rows,totals,officials:[['1.º árbitro/a',m.meta.ref1||'—'],['2.º árbitro/a',m.meta.ref2||'—'],['Anotador/a',m.meta.scorer||'—']]};
 }
 const changeValue=(r,t)=>String(r.subs[t])+(r.exceptional[t]?'+'+r.exceptional[t]:'');
 const valuesFor=r=>[r.number??'TOTAL',r.points.A+'–'+r.points.B,E.formatDuration(r.duration),changeValue(r,'A')+'–'+changeValue(r,'B'),r.timeouts.A+'–'+r.timeouts.B,r.warnings.A+'–'+r.warnings.B,r.other.A+'–'+r.other.B];
 function summaryText(m){
  const d=summaryData(m),fmt=r=>valuesFor(r).join(' | ');
- return [d.competition,d.teams.A+' (A) '+d.sets.A+'–'+d.sets.B+' '+d.teams.B+' (B)','Ganador: '+d.teams[d.winner],'Duración del encuentro (incluye intervalos): '+E.formatDuration(d.matchDuration)+' min:s','Set | Puntos A–B | Duración (min:s) | Cambios A–B | Tiempos A–B | Amonestaciones A–B | Otras sanciones A–B',...d.rows.map(fmt),fmt(d.totals),'La duración TOTAL de los sets no incluye los intervalos entre sets. Cambios = ordinarios + excepcionales. Amonestaciones: conducta y demora. Otras: castigos, expulsiones y descalificaciones.',...d.officials.map(([name,value])=>name+': '+value)].join('\n');
+ return [d.competition,'Fecha: '+d.date,'Hora de inicio: '+d.startTime,'Instalación deportiva: '+d.venue,'Localidad: '+d.locality,d.teams.A+' (A) '+d.sets.A+'–'+d.sets.B+' '+d.teams.B+' (B)','Ganador: '+d.teams[d.winner],'Duración del encuentro (incluye intervalos): '+E.formatDuration(d.matchDuration)+' min:s','Set | Puntos A–B | Duración (min:s) | Cambios A–B | Tiempos A–B | Amonestaciones A–B | Otras sanciones A–B',...d.rows.map(fmt),fmt(d.totals),'La duración TOTAL de los sets no incluye los intervalos entre sets. Cambios = ordinarios + excepcionales. Amonestaciones: conducta y demora. Otras: castigos, expulsiones y descalificaciones.',...d.officials.map(([name,value])=>name+': '+value)].join('\n');
 }
 async function summaryCanvas(m){
- const d=summaryData(m),logo=await createImage(),cv=document.createElement('canvas'),sw=1080,rowHeight=64,tableY=500,headerH=76,tableBottom=tableY+headerH+rowHeight*(d.rows.length+1),footY=tableBottom+20,refsY=footY+110,sh=refsY+252;
+ const d=summaryData(m),logo=await createImage(),cv=document.createElement('canvas'),sw=1080,rowHeight=64,tableY=620,headerH=76,tableBottom=tableY+headerH+rowHeight*(d.rows.length+1),footY=tableBottom+20,refsY=footY+110,sh=refsY+252;
  cv.width=sw;cv.height=sh;const ctx=cv.getContext('2d'),ink='#102938',muted='#526875',cyan='#04799e',line='#dbe6eb',left=30,right=1050,inner=1020;
  function rect(x,y,w,h,fill){ctx.fillStyle=fill;ctx.fillRect(x,y,w,h)}
  function rule(x,y,w,stroke=line){rect(x,y,w,2,stroke)}
@@ -74,12 +74,12 @@ async function summaryCanvas(m){
  rule(left,155,inner);
  fit(d.competition,left,162,inner,64,33,'bold',ink,'left',2,23);
  // Scoreboard: names, teams, wins and winner. Team colours mark identity without relying on colour for text contrast.
- const cardY=239,cardH=168,half=(inner-12)/2;for(const [i,t] of ['A','B'].entries()){
+ fit('Hora de inicio: '+d.startTime,left,229,inner,32,25,'normal',muted,'left',1,19);fit('Instalación: '+d.venue,left,262,inner,44,25,'normal',muted,'left',2,18);fit('Localidad: '+d.locality,left,308,inner,42,25,'normal',muted,'left',2,18);const cardY=359,cardH=168,half=(inner-12)/2;for(const [i,t] of ['A','B'].entries()){
   const x=left+i*(half+12);rect(x,cardY,half,cardH,'#edf5f8');rect(x,cardY,half,8,teamColor(t));rect(x+15,cardY+19,40,40,ink);txt(t,x+35,cardY+39,27,'#fff','bold','center');
   fit(d.teams[t],x+66,cardY+16,half-82,66,34,'bold',ink,'left',2,20);
   txt(d.sets[t],x+half/2,cardY+119,82,ink,'bold','center');
  }
- const winY=419;rect(left,winY,inner,61,'#def3e9');rect(left,winY,8,61,'#268254');
+ const winY=539;rect(left,winY,inner,61,'#def3e9');rect(left,winY,8,61,'#268254');
  txt('GANADOR',left+22,winY+30,29,'#19683e','bold');fit(d.teams[d.winner],left+184,winY+5,inner-207,51,33,'bold','#154f34','left',2,20);
  // Columns all use A–B order. The totals row sums points and each action category.
  const widths=[82,151,123,164,154,156,190],heads=['SET','PUNTOS','DUR.','CAMBIOS','T. MUERTOS','AMONEST.','OTRAS SANC.'];
