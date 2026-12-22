@@ -44,7 +44,7 @@ E.competitionGroups=[
   'CRE Benjamín Femenino',
   'CRE Benjamín Masculino'
  ]],
- ['Otros',['Amistoso']]
+ ['Otros',['Copa de España','Amistoso']]
 ];
 E.competitionTeams={
   "Liga de Segunda División Femenina Oro": [
