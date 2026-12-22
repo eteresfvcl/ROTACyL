@@ -61,10 +61,12 @@ async function summaryCanvas(m,print=false){
  const d=summaryData(m),[logo,brand]=await Promise.all([createImage(),appLogo()]);
  const cv=document.createElement('canvas'),sw=1080,left=34,inner=1012,gap=16;
  const ink='#102b4e',muted='#52687c',cyan='#04799e',line='#dbe4ec',green='#176b45';
- const blockW=print?(inner-gap)/2:inner;
+ const cols=print&&d.rows.length>=2?2:1,roomy=print&&d.rows.length<=3;
+ const blockW=cols===2?(inner-gap)/2:inner;
+ const headH=print?(roomy?90:77):104,rh=print?(roomy?43:34):53;
  const cards=[...d.rows.map(r=>({r,total:false})),{r:d.totals,total:true}];
- const cardHeight=({r,total})=> (print?77:104)+statsFor(r,total).length*(print?34:53)+(print?13:18);
- const bands=[];for(let i=0;i<cards.length;i+=print?2:1){let band=cards.slice(i,i+(print?2:1));bands.push({cards:band,h:Math.max(...band.map(cardHeight))})}
+ const cardHeight=({r,total})=> headH+statsFor(r,total).length*rh+(print?13:18);
+ const bands=[];for(let i=0;i<cards.length;i+=cols){let band=cards.slice(i,i+cols);bands.push({cards:band,h:Math.max(...band.map(cardHeight))})}
  const cardY=print?365:415,detailH=bands.reduce((a,b)=>a+b.h+gap,0),refsY=cardY+detailH+12;
  cv.width=sw;cv.height=print?Math.max(1528,refsY+148):refsY+190;
  const ctx=cv.getContext('2d');
@@ -97,20 +99,20 @@ async function summaryCanvas(m,print=false){
  txt('–',sw/2,scoreY+scoreH*.69,40,muted,'bold','center');
  fit((d.manualFinish?'Finalización manual · ':'')+'Duración total: '+timeLabel(d.matchDuration),sw/2,scoreY+scoreH+3,inner,cardY-scoreY-scoreH-4,print?23:29,'bold',ink,'center',2,19);
  function card({r,total},x,y,w,h){
-  const small=print,headH=small?77:104,rh=small?34:53,ca=x+w*.15,cb=x+w*.85,cx=x+w/2;
+  const small=print,ca=x+w*.15,cb=x+w*.85,cx=x+w/2;
   rect(x,y,w,h,'#f5f8fa');rect(x,y,w,headH,total?'#dceef5':'#eaf1f5');rect(x,y,5,headH,total?cyan:'#c9dce4');
-  if(total){txt('TOTALES DEL PARTIDO',cx,y+(small?23:32),small?25:34,cyan,'bold','center');fit('Tiempo de juego: '+timeLabel(r.duration),cx,y+(small?40:56),w-14,small?30:38,small?21:28,'normal',muted,'center',1,17)}
+  if(total){txt('TOTALES DEL PARTIDO',cx,y+(small?(roomy?28:23):32),small?25:34,cyan,'bold','center');fit('Tiempo de juego: '+timeLabel(r.duration),cx,y+(small?(roomy?48:40):56),w-14,small?30:38,small?21:28,'normal',muted,'center',1,17)}
   else{
    txt(r.points.A,ca,y+headH/2,small?47:66,r.winner==='A'?green:ink,'bold','center');txt(r.points.B,cb,y+headH/2,small?47:66,r.winner==='B'?green:ink,'bold','center');
-   txt('SET '+r.number+(r.partial?' · INCOMPLETO':''),cx,y+(small?23:30),small?25:35,ink,'bold','center');txt(timeLabel(r.duration),cx,y+(small?53:72),small?23:30,muted,'normal','center');
+   txt('SET '+r.number+(r.partial?' · INCOMPLETO':''),cx,y+(small?(roomy?27:23):30),small?25:35,ink,'bold','center');txt(timeLabel(r.duration),cx,y+(small?(roomy?62:53):72),small?23:30,muted,'normal','center');
   }
   statsFor(r,total).forEach(([label,key],i)=>{
    const ry=y+headH+i*rh;if(i%2===0)rect(x+5,ry,w-5,rh,'#fff');
-   txt(r[key].A,ca,ry+rh/2,small?26:37,ink,'bold','center');txt(r[key].B,cb,ry+rh/2,small?26:37,ink,'bold','center');
-   fit(label,cx,ry,w*.58,rh,small?24:34,'normal',muted,'center',1,17);
+   txt(r[key].A,ca,ry+rh/2,small?(roomy?30:26):37,ink,'bold','center');txt(r[key].B,cb,ry+rh/2,small?(roomy?30:26):37,ink,'bold','center');
+   fit(label,cx,ry,w*.58,rh,small?(roomy?28:24):34,'normal',muted,'center',1,17);
   });
  }
- let y=cardY;for(const band of bands){band.cards.forEach((c,i)=>card(c,left+i*(blockW+gap),y,blockW,band.h));y+=band.h+gap}
+ let y=cardY;for(const band of bands){band.cards.forEach((c,i)=>card(c,left+i*(blockW+gap),y,band.cards.length===1?inner:blockW,band.h));y+=band.h+gap}
  rule(left,refsY,inner);txt('EQUIPO ARBITRAL',left,refsY+24,print?23:29,cyan,'bold');
  d.officials.forEach(([label,value],i)=>{const yy=refsY+42+i*(print?27:38);txt(label,left,yy+(print?12:18),print?21:27,muted,'bold');fit(value,left+(print?220:260),yy,inner-(print?220:260),print?27:38,print?24:30,'normal',ink,'left',1,18)});
  txt('Dirección Técnica · FVCL | No sustituye al acta oficial.',left,cv.height-17,21,muted);

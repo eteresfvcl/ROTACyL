@@ -345,3 +345,9 @@ dialog::backdrop{background:#13293dbb}
 
 /* Informe vertical: lectura a ancho de pantalla, con barra de opciones fija. */
 .summary-viewport{display:block;overflow:auto;overscroll-behavior:contain}.summary-viewport canvas{display:block;width:min(100%,760px);height:auto;max-height:none;object-fit:initial;margin:0 auto}.summary-viewport .summary-fallback{margin:auto;max-height:none}
+
+/* Acceso directo al manual oficial desde Inicio. */
+.home-tools .guide-link{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px 16px;min-height:50px;border-radius:12px;text-align:left;text-decoration:none;font-weight:700;color:var(--ink);background:#fff}
+.home-tools .guide-link span{font-size:.77rem;white-space:nowrap;color:var(--deep);font-weight:750}
+.home-tools .guide-link:focus-visible{outline:3px solid var(--focus);outline-offset:3px}
+@media(hover:hover){.home-tools .guide-link:hover{background:#edf5f9;border-color:#96b6c7}}
