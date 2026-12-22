@@ -34,3 +34,35 @@ E.correctTeam(ex,'A',{line:E.rotate(ex.set.A.line),subs:8,tos:2,captain:2,pairs:
 const inc=fresh();E.correctScore(inc,{A:17,B:9,serve:'A',left:'A',reason:'Prueba'});E.incomplete(inc,'A','Sin sustituto elegible');assert.equal(inc.set.winner,'B');assert.deepEqual(inc.set.score,{A:17,B:25});
 const fin=fresh();E.correctScore(fin,{A:9,B:24,serve:'A',left:'A',reason:'Prueba'});E.sanction(fin,{team:'A',kind:'penalty',target:'coach'});assert.equal(fin.set.winner,'B');assert.deepEqual(fin.set.score,{A:9,B:25});
 console.log('OK: amarilla, roja/saque/rotación, expulsión, descalificación entre sets, reemplazo excepcional, bloqueo, corrección manual, reapertura del set y equipo incompleto.');
+
+// Identidades del cuerpo técnico y medición automática de duración.
+const staff={coach:' Ana García ',assistant:'Iván Núñez, Luis Díaz',delegate:'María Álvarez'};
+const withStaff={...p('A'),staff};
+assert.deepEqual(E.decode(E.encode(withStaff)).staff,{...staff,coach:'Ana García'});
+assert.throws(()=>E.validate({...withStaff,staff:{coach:'x'.repeat(81)}}),/80 caracteres/);
+assert.throws(()=>E.validate({...withStaff,staff:{assistant:123}}),/80 caracteres/);
+assert.equal(Object.hasOwn(E.decode(E.encode(p('A'))),'staff'),false);
+const oldNow=Date.now;
+try{
+ let clock=1700000000000;Date.now=()=>clock;
+ const timed=E.newMatch({competition:'Prueba de duración',serve:'A',left:'A'});
+ clock+=60*60000; // Preparation before first whistle must not count.
+ const lengths=[26*60+17,21*60+3,34*60+45];
+ for(let i=0;i<3;i++){
+  E.accept(timed,i===0?withStaff:p('A',i+1));E.accept(timed,p('B',i+1));E.start(timed,'A','A');
+  assert.equal(timed.teams.A.staff.coach,'Ana García');assert.equal(E.setDuration(timed.set),null);
+  if(i===0){E.sanction(timed,{team:'A',target:'delegate',kind:'warning'});assert.equal(timed.set.events.at(-1).person,'María Álvarez')}
+  clock+=lengths[i]*1000;
+  E.correctScore(timed,{A:25,B:20,serve:'A',left:'A',reason:'Simulación'});
+  assert.equal(E.setDuration(timed.set),lengths[i]);
+  clock+=30000;E.closeSet(timed); // The confirmation is not part of the set.
+  assert.equal(E.setDuration(timed.completed.at(-1)),lengths[i]);
+  clock+=150000; // 3-minute between-sets gap incl. confirmation delay.
+ }
+ assert.equal(E.matchDuration(timed),lengths.reduce((a,b)=>a+b,0)+360);
+ assert.equal(timed.ended,timed.completed.at(-1).end);
+ assert.equal(E.formatDuration(E.setDuration(timed.completed[0])),'26:17');
+ assert.equal(E.formatDuration(E.setDuration({})),'—');
+ assert.equal(E.elapsed(100,50),null);
+}finally{Date.now=oldNow}
+console.log('OK: cuerpo técnico QR, retrocompatibilidad, sanción a delegado, duración de sets y encuentro sin preparación ni confirmación final.');

@@ -2,11 +2,11 @@
 (function(g){
 const E=RotaEngine,W=1240,H=1754,margin=70;
 const date=t=>new Date(t).toLocaleString('es-ES');
-const duration=(start,end)=>{let n=Math.max(0,Math.floor(((end||Date.now())-start)/1000));return Math.floor(n/60)+' min '+n%60+' s'};
+const duration=(start,end)=>E.formatDuration(E.elapsed(start,end))+' (min:s)';
 function createImage(){return new Promise((resolve,reject)=>{let im=new Image();im.onload=()=>resolve(im);im.onerror=reject;im.src=FVCL_LOGO})}
 function content(m,full){let r=[];const heading=x=>r.push({type:'h',text:x}),line=x=>r.push({type:'p',text:x});
- heading(m.meta.competition);line('Fecha: '+date(m.created));line('Equipo A: '+m.teams.A.name);line('Equipo B: '+m.teams.B.name);heading('Resultado final: '+m.sets.A+' – '+m.sets.B);line('Parciales (A–B): '+m.completed.map(s=>s.score.A+'–'+s.score.B).join(' · '));line('Duración del encuentro: '+duration(m.created,m.ended));heading('Equipo arbitral');line('Primer/a árbitro/a: '+(m.meta.ref1||'—'));line('Segundo/a árbitro/a: '+(m.meta.ref2||'—'));line('Anotador/a: '+(m.meta.scorer||'—'));
- for(let t of ['A','B']){let p=m.teams[t];heading('Equipo '+t+' · '+p.name);line('Convocados: '+p.roster.join(', '));line('Capitán/a: '+p.captain+' · Líberos: '+(p.liberos.join(', ')||'—'))}
+ heading(m.meta.competition);line('Fecha: '+date(m.created));line('Equipo A: '+m.teams.A.name);line('Equipo B: '+m.teams.B.name);heading('Resultado final: '+m.sets.A+' – '+m.sets.B);line('Parciales (A–B): '+m.completed.map(s=>s.score.A+'–'+s.score.B).join(' · '));line('Duración del encuentro: '+E.formatDuration(E.matchDuration(m))+' (min:s, incluye intervalos)');heading('Equipo arbitral');line('Primer/a árbitro/a: '+(m.meta.ref1||'—'));line('Segundo/a árbitro/a: '+(m.meta.ref2||'—'));line('Anotador/a: '+(m.meta.scorer||'—'));
+ for(let t of ['A','B']){let p=m.teams[t];heading('Equipo '+t+' · '+p.name);line('Convocados: '+p.roster.join(', '));line('Capitán/a: '+p.captain+' · Líberos: '+(p.liberos.join(', ')||'—'));const staff=E.staff(p.staff);for(const [k,label] of Object.entries(E.staffLabels))line(label+': '+(staff[k]||'—'))}
  for(let s of m.completed){heading('Set '+s.number+' · '+s.score.A+'–'+s.score.B+' · '+duration(s.start,s.end));line('Saque inicial: '+s.initialServe+' · Campo izquierdo inicial: '+s.initialLeft);
  for(let t of ['A','B']){line('Equipo '+t+' · Rotación inicial Z1–Z6: '+s[t].initial.join(' / '));line('Sustituciones ordinarias: '+s[t].subs+'/8 · Excepcionales registradas: '+s.events.filter(e=>e.type==='exceptional'&&e.team===t).length+' · Tiempos muertos: '+s[t].tos+'/2');line('Rotación final Z1–Z6: '+s[t].line.join(' / '));}
  const events=s.events.filter(e=>full||e.type!=='point'||e.change||e.source==='sanction');if(events.length){line(full?'Historial del set (tanteo A–B):':'Acciones destacadas (tanteo A–B):');for(let e of events)line(e.score.join('–')+' · '+E.describe(e))}
@@ -31,7 +31,7 @@ function summaryData(m){
  const sides=['A','B'],winner=m.sets.A>m.sets.B?'A':'B',metrics=['points','subs','exceptional','timeouts','warnings','other'];
  const totals=Object.fromEntries(metrics.map(k=>[k,{A:0,B:0}]));
  const rows=m.completed.map(s=>{
-  const events=s.events||[],r={number:s.number,winner:s.winner|| (s.score.A>s.score.B?'A':'B')};
+  const events=s.events||[],r={number:s.number,duration:E.setDuration(s),winner:s.winner|| (s.score.A>s.score.B?'A':'B')};
   for(const k of metrics)r[k]={};
   for(const t of sides){
    const sanctions=events.filter(e=>e.type==='sanction'&&e.team===t);
@@ -41,16 +41,17 @@ function summaryData(m){
   }
   return r;
  });
- return {competition:m.meta.competition||'Partido',date:new Date(m.created).toLocaleDateString('es-ES'),teams:{A:m.teams.A.name,B:m.teams.B.name},colors:{A:m.teams.A.color,B:m.teams.B.color},sets:{...m.sets},winner,rows,totals,officials:[['1.º árbitro/a',m.meta.ref1||'—'],['2.º árbitro/a',m.meta.ref2||'—'],['Anotador/a',m.meta.scorer||'—']]};
+ totals.duration=rows.length&&rows.every(r=>r.duration!==null)?rows.reduce((sum,r)=>sum+r.duration,0):null;
+ return {matchDuration:E.matchDuration(m),competition:m.meta.competition||'Partido',date:new Date(m.created).toLocaleDateString('es-ES'),teams:{A:m.teams.A.name,B:m.teams.B.name},colors:{A:m.teams.A.color,B:m.teams.B.color},sets:{...m.sets},winner,rows,totals,officials:[['1.º árbitro/a',m.meta.ref1||'—'],['2.º árbitro/a',m.meta.ref2||'—'],['Anotador/a',m.meta.scorer||'—']]};
 }
 const changeValue=(r,t)=>String(r.subs[t])+(r.exceptional[t]?'+'+r.exceptional[t]:'');
-const valuesFor=r=>[r.number??'TOTAL',r.points.A+'–'+r.points.B,changeValue(r,'A')+'–'+changeValue(r,'B'),r.timeouts.A+'–'+r.timeouts.B,r.warnings.A+'–'+r.warnings.B,r.other.A+'–'+r.other.B];
+const valuesFor=r=>[r.number??'TOTAL',r.points.A+'–'+r.points.B,E.formatDuration(r.duration),changeValue(r,'A')+'–'+changeValue(r,'B'),r.timeouts.A+'–'+r.timeouts.B,r.warnings.A+'–'+r.warnings.B,r.other.A+'–'+r.other.B];
 function summaryText(m){
  const d=summaryData(m),fmt=r=>valuesFor(r).join(' | ');
- return [d.competition,d.teams.A+' (A) '+d.sets.A+'–'+d.sets.B+' '+d.teams.B+' (B)','Ganador: '+d.teams[d.winner],'Set | Puntos A–B | Cambios A–B | Tiempos A–B | Amonestaciones A–B | Otras sanciones A–B',...d.rows.map(fmt),fmt(d.totals),'Cambios = ordinarios + excepcionales. Amonestaciones: conducta y demora. Otras: castigos, expulsiones y descalificaciones.',...d.officials.map(([name,value])=>name+': '+value)].join('\n');
+ return [d.competition,d.teams.A+' (A) '+d.sets.A+'–'+d.sets.B+' '+d.teams.B+' (B)','Ganador: '+d.teams[d.winner],'Duración del encuentro (incluye intervalos): '+E.formatDuration(d.matchDuration)+' min:s','Set | Puntos A–B | Duración (min:s) | Cambios A–B | Tiempos A–B | Amonestaciones A–B | Otras sanciones A–B',...d.rows.map(fmt),fmt(d.totals),'La duración TOTAL de los sets no incluye los intervalos entre sets. Cambios = ordinarios + excepcionales. Amonestaciones: conducta y demora. Otras: castigos, expulsiones y descalificaciones.',...d.officials.map(([name,value])=>name+': '+value)].join('\n');
 }
 async function summaryCanvas(m){
- const d=summaryData(m),logo=await createImage(),cv=document.createElement('canvas'),sw=1080,rowHeight=64,tableY=500,headerH=76,tableBottom=tableY+headerH+rowHeight*(d.rows.length+1),footY=tableBottom+20,refsY=footY+94,sh=refsY+252;
+ const d=summaryData(m),logo=await createImage(),cv=document.createElement('canvas'),sw=1080,rowHeight=64,tableY=500,headerH=76,tableBottom=tableY+headerH+rowHeight*(d.rows.length+1),footY=tableBottom+20,refsY=footY+110,sh=refsY+252;
  cv.width=sw;cv.height=sh;const ctx=cv.getContext('2d'),ink='#102938',muted='#526875',cyan='#04799e',line='#dbe6eb',left=30,right=1050,inner=1020;
  function rect(x,y,w,h,fill){ctx.fillStyle=fill;ctx.fillRect(x,y,w,h)}
  function rule(x,y,w,stroke=line){rect(x,y,w,2,stroke)}
@@ -81,10 +82,10 @@ async function summaryCanvas(m){
  const winY=419;rect(left,winY,inner,61,'#def3e9');rect(left,winY,8,61,'#268254');
  txt('GANADOR',left+22,winY+30,29,'#19683e','bold');fit(d.teams[d.winner],left+184,winY+5,inner-207,51,33,'bold','#154f34','left',2,20);
  // Columns all use A–B order. The totals row sums points and each action category.
- const widths=[102,159,191,169,170,229],heads=['SET','PUNTOS','CAMBIOS','T. MUERTOS','AMONEST.','OTRAS SANC.'];
+ const widths=[82,151,123,164,154,156,190],heads=['SET','PUNTOS','DUR.','CAMBIOS','T. MUERTOS','AMONEST.','OTRAS SANC.'];
  let pos=[left];for(const w of widths)pos.push(pos.at(-1)+w);
  rect(left,tableY,inner,headerH,ink);
- heads.forEach((label,i)=>{const cx=(pos[i]+pos[i+1])/2;txt(label,cx,tableY+25,25,'#ffffff','bold','center');if(i>0)txt('A – B',cx,tableY+55,22,'#bbdbe5','normal','center')});
+ heads.forEach((label,i)=>{const cx=(pos[i]+pos[i+1])/2;fit(label,cx,tableY+6,widths[i]-8,35,25,'bold','#ffffff','center',1,20);if(i>0)txt(i===2?'min:s':'A – B',cx,tableY+55,22,'#bbdbe5','normal','center')});
  const allRows=[...d.rows,d.totals];
  for(let i=0;i<allRows.length;i++){
   const r=allRows[i],total=i===d.rows.length,y=tableY+headerH+i*rowHeight;
@@ -92,14 +93,15 @@ async function summaryCanvas(m){
   const values=valuesFor(r);
   values.forEach((value,j)=>{
    const cx=(pos[j]+pos[j+1])/2;
-   if(j===0){txt(total?'TOTAL':r.number,cx,y+rowHeight/2,total?24:33,total?cyan:ink,'bold','center');return}
+   if(j===0){txt(total?'TOTAL':r.number,cx,y+rowHeight/2,total?21:33,total?cyan:ink,'bold','center');return}
    if(j===1&&!total){const a=String(r.points.A),b=String(r.points.B);txt(a,cx-15,y+rowHeight/2,34,r.winner==='A'?cyan:ink,r.winner==='A'?'bold':'normal','right');txt('–',cx,y+rowHeight/2,27,muted,'normal','center');txt(b,cx+15,y+rowHeight/2,34,r.winner==='B'?cyan:ink,r.winner==='B'?'bold':'normal','left');return}
    fit(value,cx,y+4,widths[j]-14,rowHeight-8,total?33:34,total?'bold':'normal',total?cyan:ink,'center',1,21);
   });
  }
  // Brief legend: exceptional changes stay separate; yellow cards and delay warnings count as warnings.
- fit('Cambios: ordinarios + excepcionales, si los hay.',left,footY,inner,31,25,'normal',muted,'left',1,19);
- fit('Amonest. = advertencias por conducta o demora. Otras = castigos, expulsiones y descalificaciones.',left,footY+32,inner,53,24,'normal',muted,'left',2,19);
+ fit('Partido con intervalos: '+E.formatDuration(d.matchDuration)+' (min:s) · Total de sets, sin intervalos.',left,footY,inner,31,25,'bold',ink,'left',1,19);
+ fit('Cambios: ordinarios + excepcionales, si los hay.',left,footY+33,inner,27,24,'normal',muted,'left',1,19);
+ fit('Amonest.: conducta o demora. Otras: castigos, expulsiones y descalificaciones.',left,footY+60,inner,41,23,'normal',muted,'left',2,19);
  rule(left,refsY-9,inner);txt('EQUIPO ARBITRAL',left,refsY+18,28,cyan,'bold');
  d.officials.forEach(([label,value],i)=>{const y=refsY+40+i*58;txt(label,left,y+29,28,muted,'bold');fit(value,left+228,y,inner-228,58,32,'normal',ink,'left',2,19);if(i<2)rule(left,y+57,inner)});
  txt('Dirección Técnica · FVCL | No sustituye al acta oficial.',left,sh-17,21,muted);

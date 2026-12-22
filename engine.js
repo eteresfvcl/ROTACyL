@@ -7,6 +7,22 @@ const color=c=>typeof c==='string'&&/^#[a-f0-9]{6}$/i.test(c);
 const teamKey=t=>['A','B'].includes(t);
 const unique=a=>new Set(a).size===a.length;
 E.other=other;E.clone=clone;
+E.staffLabels={coach:'Entrenador/a',assistant:'Asistente(s)',delegate:'Delegado/a(s)'};
+E.staff=values=>{
+ if(values==null)return {};
+ assert(typeof values==='object'&&!Array.isArray(values),'Cuerpo técnico no válido.');
+ const result={};
+ for(const k of Object.keys(E.staffLabels)){
+  const value=values[k];
+  assert(value==null||(typeof value==='string'&&value.length<=80),'El campo '+E.staffLabels[k]+' debe tener como máximo 80 caracteres.');
+  if(value?.trim())result[k]=value.trim();
+ }
+ return result;
+};
+E.elapsed=(start,end)=>Number.isFinite(start)&&Number.isFinite(end)&&end>=start?Math.floor((end-start)/1000):null;
+E.setDuration=s=>E.elapsed(s?.start,s?.end);
+E.matchDuration=m=>E.elapsed(m.completed?.[0]?.start,m.completed?.at(-1)?.end);
+E.formatDuration=seconds=>Number.isFinite(seconds)&&seconds>=0?Math.floor(seconds/60)+':'+String(seconds%60).padStart(2,'0'):'—';
 E.validate=p=>{
  assert(p&&p.v===1&&p.app==='ROTACyL','QR no reconocido.');
  assert(teamKey(p.side)&&Number.isInteger(p.set)&&p.set>=1&&p.set<=5,'Equipo o set incorrecto.');
@@ -16,7 +32,8 @@ E.validate=p=>{
  assert(p.roster.includes(p.captain),'Falta capitán/a.');
  assert(Array.isArray(p.line)&&p.line.length===6&&unique(p.line)&&p.line.every(n=>p.roster.includes(n)&&!p.liberos.includes(n)),'Alineación: seis dorsales diferentes, convocados y no líberos.');
  assert(color(p.color)&&color(p.libColor),'Color no válido.');
- return {app:'ROTACyL',v:1,side:p.side,set:p.set,name:p.name.trim(),roster:[...p.roster],liberos:[...p.liberos],captain:p.captain,line:[...p.line],color:p.color,libColor:p.libColor};
+ const staff=E.staff(p.staff);
+ return {...(Object.keys(staff).length||p.staff!=null?{staff}:{}),app:'ROTACyL',v:1,side:p.side,set:p.set,name:p.name.trim(),roster:[...p.roster],liberos:[...p.liberos],captain:p.captain,line:[...p.line],color:p.color,libColor:p.libColor};
 };
 E.encode=p=>JSON.stringify(E.validate(p)).replace(/[^\x20-\x7e]/g,c=>'\\u'+c.charCodeAt(0).toString(16).padStart(4,'0'));
 E.decode=s=>E.validate(JSON.parse(s));
@@ -31,6 +48,8 @@ E.accept=(m,p)=>{
   const sort=a=>[...a].sort((a,b)=>a-b).join(',');
   assert(sort(old.roster)===sort(p.roster)&&sort(old.liberos)===sort(p.liberos)&&old.captain===p.captain,'La convocatoria, líberos o capitán no coinciden con el primer set.');
  }
+ // Older QR codes did not include staff. Do not lose previously registered names when importing them.
+ if(!Object.hasOwn(p,'staff')&&old?.staff)p.staff=clone(old.staff);
  m.draft[p.side]=p;return m;
 };
 E.start=(m,serve,left)=>{
@@ -88,7 +107,7 @@ E.gameCaptain=(m,t,n)=>{const s=m.set;assert(s&&!s.winner&&teamKey(t)&&!E.blocke
 E.closeSet=m=>{
  const s=m.set;assert(s&&s.winner,'El set todavía no ha terminado.');
  m.sets[s.winner]++;m.completed.push(clone(s));m.set=null;m.draft={A:null,B:null};
- if(m.sets[s.winner]===3){m.finished=true;m.ended=Date.now()}else m.number++;
+ if(m.sets[s.winner]===3){m.finished=true;m.ended=s.end??Date.now()}else m.number++;
  return m;
 };
 /* Disciplina y correcciones deliberadas: compatibles con partidos guardados anteriores. */
@@ -114,7 +133,7 @@ E.sanction=(m,data)=>{
  const s=active(m),{team:t,kind,target,dorsal,detail='',replacement=null}=data;
  assert(teamKey(t)&&Object.hasOwn(E.sanctionLabels,kind),'Selecciona equipo y sanción.');
  const delay=kind==='delayWarning'||kind==='delayPenalty';
- assert(delay?target==='team':['player','coach','assistant','staff'].includes(target),'Selecciona a quién se sanciona.');
+ assert(delay?target==='team':['player','coach','assistant','delegate','staff'].includes(target),'Selecciona a quién se sanciona.');
  if(target==='player'){assert(m.teams[t].roster.includes(dorsal),'Dorsal no convocado.');assert(!E.blocked(m,t,dorsal)||(kind==='disqualification'&&!E.sanctions(m).some(e=>e.team===t&&e.target==='player'&&e.dorsal===dorsal&&e.kind==='disqualification')),'Este dorsal ya está expulsado o descalificado.')}
  const removes=kind==='expulsion'||kind==='disqualification';
  const onCourt=removes&&target==='player'&&s[t].line.includes(dorsal);
@@ -123,7 +142,7 @@ E.sanction=(m,data)=>{
   assert(E.available(m,t,dorsal).includes(replacement)||(E.available(m,t,dorsal).length===0&&E.exceptionalAvailable(m,t,dorsal).includes(replacement)),'Sustituto no disponible.');
  }
  if(kind==='penalty'||kind==='delayPenalty')assert(!E.pending(m).length,'Resuelve primero la sustitución pendiente.');
- ev(s,{type:'sanction',team:t,kind,target,dorsal:target==='player'?dorsal:null,detail:String(detail).trim().slice(0,300)});
+ ev(s,{type:'sanction',team:t,kind,target,dorsal:target==='player'?dorsal:null,detail:String(detail).trim().slice(0,300),person:E.staff(m.teams[t].staff)[target]||null});
  if(removes&&target==='player'&&s[t].captain===dorsal)s[t].captain=null;
  if(replacement!==null){if(E.available(m,t,dorsal).includes(replacement))E.sub(m,t,dorsal,replacement);else E.exceptionalSub(m,t,dorsal,replacement,'Expulsión o descalificación');}
  if(kind==='penalty'||kind==='delayPenalty')E.point(m,other(t),'sanction');
@@ -163,7 +182,8 @@ E.incomplete=(m,t,reason)=>{
  ev(s,{type:'incomplete',team:t,before,reason:reason.trim()});return m;
 };
 E.defaults=m=>({serve:m.number===5?null:m.number%2===1?m.firstServe:other(m.firstServe),left:m.number===5?null:m.number%2===1?m.firstLeft:other(m.firstLeft)});
-E.describe=e=>{const t='Equipo '+e.team;switch(e.type){case 'point':return t+' · punto'+(e.source==='sanction'?' por sanción':'')+(e.rotation?' y rotación':'')+(e.change?' · cambio de campo':'')+' · saque '+e.server;case 'sub':return t+' · sale '+e.out+', entra '+e.into;case 'timeout':return t+' · tiempo muerto';case 'captain':return t+' · capitán en juego '+e.n;case 'end':return t+' gana el set';case 'sanction':return t+' · '+E.sanctionLabels[e.kind]+' · '+({player:'Dorsal '+e.dorsal,coach:'Entrenador/a',assistant:'Ayudante',staff:'Otro miembro',team:'Equipo'})[e.target]+(e.detail?' · '+e.detail:'');case 'exceptional':return t+' · sustitución excepcional: sale '+e.out+', entra '+e.into+' · '+e.reason;case 'correctScore':return 'Corrección de marcador: '+e.before.score.join('–')+' → '+e.after.score.join('–')+' · Saque '+e.before.serve+' → '+e.after.serve+' · Izquierda '+e.before.left+' → '+e.after.left+(e.before.switched===e.after.switched?'':' · cambio de campo: '+(e.after.switched?'sí':'no'))+' · '+e.reason;case 'correctTeam':return t+' · corrección Z1–Z6: '+e.before.line.join('/')+' → '+e.after.line.join('/')+' · Cambios '+e.before.subs+' → '+e.after.subs+' · Tiempos '+e.before.tos+' → '+e.after.tos+' · Capitán '+(e.before.captain??'—')+' → '+(e.after.captain??'—')+' · Vínculos '+linksText(e.before.pairs)+' → '+linksText(e.after.pairs)+' · Excepcionales '+(e.before.exceptional.join(', ')||'—')+' → '+(e.after.exceptional.join(', ')||'—')+' · '+e.reason;case 'incomplete':return t+' · equipo incompleto: set para el rival · '+e.before.join('–')+' → '+e.score.join('–')+' · '+e.reason;default:return e.type}};
+E.describe=e=>{const t='Equipo '+e.team;switch(e.type){case 'point':return t+' · punto'+(e.source==='sanction'?' por sanción':'')+(e.rotation?' y rotación':'')+(e.change?' · cambio de campo':'')+' · saque '+e.server;case 'sub':return t+' · sale '+e.out+', entra '+e.into;case 'timeout':return t+' · tiempo muerto';case 'captain':return t+' · capitán en juego '+e.n;case 'end':return t+' gana el set';case 'sanction':return t+' · '+E.sanctionLabels[e.kind]+' · '+({player:'Dorsal '+e.dorsal,coach:'Entrenador/a',assistant:'Asistente',delegate:'Delegado/a',staff:'Otro miembro',team:'Equipo'})[e.target]+(e.person?' · '+e.person:'')+(e.detail?' · '+e.detail:'');case 'exceptional':return t+' · sustitución excepcional: sale '+e.out+', entra '+e.into+' · '+e.reason;case 'correctScore':return 'Corrección de marcador: '+e.before.score.join('–')+' → '+e.after.score.join('–')+' · Saque '+e.before.serve+' → '+e.after.serve+' · Izquierda '+e.before.left+' → '+e.after.left+(e.before.switched===e.after.switched?'':' · cambio de campo: '+(e.after.switched?'sí':'no'))+' · '+e.reason;case 'correctTeam':return t+' · corrección Z1–Z6: '+e.before.line.join('/')+' → '+e.after.line.join('/')+' · Cambios '+e.before.subs+' → '+e.after.subs+' · Tiempos '+e.before.tos+' → '+e.after.tos+' · Capitán '+(e.before.captain??'—')+' → '+(e.after.captain??'—')+' · Vínculos '+linksText(e.before.pairs)+' → '+linksText(e.after.pairs)+' · Excepcionales '+(e.before.exceptional.join(', ')||'—')+' → '+(e.after.exceptional.join(', ')||'—')+' · '+e.reason;case 'incomplete':return t+' · equipo incompleto: set para el rival · '+e.before.join('–')+' → '+e.score.join('–')+' · '+e.reason;default:return e.type}};
 g.RotaEngine=E;if(typeof module!=='undefined')module.exports=E;
 })(globalThis);
+
 
