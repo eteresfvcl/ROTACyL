@@ -46,6 +46,216 @@ E.competitionGroups=[
  ]],
  ['Otros',['Amistoso']]
 ];
+E.competitionTeams={
+  "Liga de Segunda División Femenina Oro": [
+    "AULE",
+    "C.V. Palencia",
+    "Cañada Real Sporting Santo Domingo",
+    "Club Voleibol Burgos - Universidad de Burgos",
+    "CV Muralla de Ávila",
+    "Maristas Inmaculada",
+    "Río Duero Soria",
+    "VCV Maria Molina"
+  ],
+  "Liga de Segunda División Femenina Plata": [
+    "Agustinas Valladolid",
+    "Apostolado",
+    "C.D. San José",
+    "C.D. Segovoley",
+    "C.V. Salamanca",
+    "Lourdes Stella",
+    "Pegamo Abanto",
+    "USAL Voley Ávila"
+  ],
+  "Liga de Segunda División Masculina": [
+    "AULE",
+    "C. D. Segovoley",
+    "Club Deportivo Voleibol Salamanca",
+    "Club Voleibol Burgos - Universidad de Burgos",
+    "CV Muralla de Ávila",
+    "Pegamo Abanto",
+    "Río Duero Soria",
+    "VCV Meseta"
+  ],
+  "Campeonato Junior Femenino de Castilla y León": [
+    "C. D. San José",
+    "Club Voleibol Burgos",
+    "VCV"
+  ],
+  "Campeonato Junior Masculino de Castilla y León": [
+    "Club Voleibol Burgos",
+    "Río Duero Soria",
+    "VCV Pucela"
+  ],
+  "CRE Juvenil Femenino Liga Oro": [
+    "Agustinas Valladolid",
+    "AULE",
+    "C.D. San José Rojo",
+    "C.D. Segovoley",
+    "CDF Voleibol Ancares UVa",
+    "Fundación Círculo Burgos",
+    "Sporting Santo Domingo",
+    "VCV Poniente"
+  ],
+  "CRE Juvenil Femenino Liga Plata": [
+    "Apostolado",
+    "Borja Moreno Electro Voley Ávila",
+    "C.D. San José Blanco",
+    "C.V. Palencia",
+    "Club Deportivo Voleibol Salamanca",
+    "Club Deportivol Abulense",
+    "Club Voleibol Aranda",
+    "CV Muralla de Ávila",
+    "Maristas Burgos"
+  ],
+  "CRE Juvenil Masculino": [
+    "AULE",
+    "C.D. Segovoley",
+    "C.V. Palencia",
+    "Club Deportivo Voleibol Salamanca",
+    "CV Muralla de Ávila",
+    "Fundación Círculo Burgos",
+    "Rio Duero Soria",
+    "VCV Campo Grande"
+  ],
+  "CRE Cadete Femenino Liga Oro": [
+    "AULE",
+    "C.D. San Jose Rojo",
+    "C.D. Segovoley",
+    "CDF Voleibol Ancares UVa",
+    "Ingeniería Fraile VCV Pisuerga",
+    "Linecar Voleibol Ponferrada",
+    "Maristas Burgos A",
+    "Maristas Inmaculada A",
+    "Rio Duero Soria",
+    "Sporting Santo Domingo A"
+  ],
+  "CRE Cadete Femenino Liga Plata": [
+    "C.D. Apostolado",
+    "C.D. San Jose Blanco",
+    "C.V. Palencia",
+    "Club Voleibol Burgos",
+    "CV Muralla de Ávila",
+    "Lourdes Stella",
+    "Maristas Burgos B",
+    "Maristas Inmaculada B",
+    "VCV Ferrari"
+  ],
+  "CRE Cadete Femenino Liga Bronce": [
+    "Agustinas Valladolid Azul",
+    "Agustinas Valladolid Blanco",
+    "Grupo Andrés Voleibol Carbajosa",
+    "Kerbest - C.D. Voleibol Abulense",
+    "Lourdes Castella",
+    "Opticalia Cuanda Voleibol Carbajosa",
+    "Rubberb-Vulk - C.D. Voleibol Abulense",
+    "Sporting Santo Domingo B",
+    "Venta de Baños Voleibol A",
+    "Venta de Baños Voleibol B"
+  ],
+  "CRE Cadete Masculino": [
+    "AULe",
+    "C.D. Palencia",
+    "Club Voleibol Burgos",
+    "CV Muralla de Ávila",
+    "Rio Duero Sporting",
+    "VCV Moreras",
+    "VCV Rosaleda"
+  ],
+  "CRE Infantil Femenino Liga Oro": [
+    "Agustinas Valladolid",
+    "C.D. San José",
+    "CDF Voleibol Ancares UVa",
+    "La tetera azul voleibol Ponferrada",
+    "Maristas Burgos A",
+    "Maristas Inmaculada A",
+    "Rio Duero Soria A",
+    "Sporting Santo Domingo A",
+    "VCV Castilla",
+    "VCV Colón"
+  ],
+  "CRE Infantil Femenino Liga Plata": [
+    "Apostolado",
+    "AULE",
+    "C.V. Palencia",
+    "CV Muralla de Ávila Morado",
+    "Lourdes Stella",
+    "Maristas Burgos B",
+    "Maristas Inmaculada B",
+    "Sporting Santo Domingo C"
+  ],
+  "CRE Infantil Femenino Liga Bronce": [
+    "C.D. Segovoley",
+    "C.D. Voleibol Abulense",
+    "CDV Rio Duero Soria B",
+    "CDV Rio Duero Soria C",
+    "Club Voleibol Burgos",
+    "CV Muralla de Ávila Amarillo",
+    "Óptica Damián - C.D. Voleibol Abulense",
+    "Sporting Santo Domingo B",
+    "Venta de Baños Voleibol"
+  ],
+  "CRE Infantil Masculino": [
+    "Club Voleibol Burgos",
+    "Rio Duero Sporting",
+    "Sporting Río Duero A",
+    "Sporting Río Duero B",
+    "VCV Zorrilla"
+  ],
+  "CRE Alevín Femenino Liga Oro": [
+    "Apostolado",
+    "C. D. San José Rojo",
+    "CDF Voleibol Ancares UVa",
+    "Maristas Burgos",
+    "Maristas Inmaculada A",
+    "Río Duero Soria A",
+    "Sporting Santo Domingo A",
+    "Sporting Santo Domingo C",
+    "VCV Ansúrez",
+    "VCV Cervantes"
+  ],
+  "CRE Alevín Femenino Liga Plata": [
+    "AULE Rojo",
+    "AULE Verde",
+    "C. D. San José Blanco",
+    "C. D. San José Negro",
+    "C. D. Voleibol Abulense",
+    "CV Muralla de Ávila Amarillo",
+    "CV Muralla de Ávila Morado",
+    "Maristas Inmaculada B",
+    "Maristas Inmaculada C",
+    "Maristas Inmaculada D",
+    "Óptica Damián - C. D. Voleibol Abulense",
+    "Rio Duero Soria B",
+    "Rio Duero Soria C",
+    "Sporting Santo Domingo B",
+    "Voleibol Venta de Baños A",
+    "Voleibol Venta de Baños B",
+    "Voleibol Venta de Baños C"
+  ],
+  "CRE Alevín Masculino": [
+    "Club Voleibol Burgos",
+    "CV Muralla de Ávila",
+    "Rio Duero Sporting A",
+    "Rio Duero Sporting B",
+    "Sporting Río Duero A",
+    "Sporting Río Duero B",
+    "VCV Duero"
+  ],
+  "CRE Benjamín Femenino": [
+    "Maristas Inmaculada A",
+    "Maristas Inmaculada B",
+    "Rio Duero Soria",
+    "Sporting Santo Domingo A",
+    "Sporting Santo Domingo B",
+    "Sporting Santo Domingo C",
+    "Voleibol Venta de Baños"
+  ],
+  "CRE Benjamín Masculino": [
+    "Rio Duero Sporting",
+    "Sporting Río Duero"
+  ]
+};
 E.isCompetition=name=>E.competitionGroups.some(([,names])=>names.includes(name));
 E.staffLabels={coach:'Entrenador/a',assistant:'Asistente(s)',delegate:'Delegado/a(s)'};
 E.staff=values=>{
