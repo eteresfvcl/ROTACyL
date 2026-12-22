@@ -1,2 +1,36 @@
-{"name":"ROTACyL · FVCL","short_name":"ROTACyL","start_url":"./","scope":"./","display":"standalone","background_color":"#f4f7fa","theme_color":"#f4f7fa","lang":"es","icons":[{"src":"icon.svg","sizes":"any","type":"image/svg+xml","purpose":"any"}]}
-
+{
+  "name": "ROTACyL · FVCL",
+  "short_name": "ROTACyL",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f4f7fa",
+  "theme_color": "#f4f7fa",
+  "lang": "es",
+  "icons": [
+    {
+      "src": "icon-192-v150.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512-v150.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-maskable-v150.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "icon.svg?v=1.50",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}

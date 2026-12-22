@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+  <title>ROTACyL · balón de voleibol y rotación</title>
+  <rect width="512" height="512" fill="#142f46"/>
+  <g fill="#35c9ef" stroke="#35c9ef" stroke-width="20" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M108 310 A158 158 0 0 1 376 153" fill="none"/>
+    <path d="M351 154 L395 180 L387 130 Z" stroke-width="5"/>
+    <g transform="rotate(180 256 256)">
+      <path d="M108 310 A158 158 0 0 1 376 153" fill="none"/>
+      <path d="M351 154 L395 180 L387 130 Z" stroke-width="5"/>
+    </g>
+  </g>
+  <circle cx="256" cy="256" r="105" fill="#f7fcff"/>
+  <g fill="none" stroke="#142f46" stroke-width="10" stroke-linecap="round" stroke-linejoin="round">
+    <path id="panel" d="M256 256 C241 219 246 185 273 153 M249 222 C222 218 198 201 187 178"/>
+    <use href="#panel" transform="rotate(120 256 256)"/>
+    <use href="#panel" transform="rotate(240 256 256)"/>
+  </g>
+</svg>
