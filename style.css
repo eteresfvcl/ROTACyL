@@ -341,3 +341,6 @@ dialog::backdrop{background:#13293dbb}
 .archive-row [data-archive]{flex:1}
 .teams-list .archive-row .archive-delete{width:auto;flex:none;justify-content:center;text-align:center;color:#a62c35;border-color:#e4bfc2;font-size:.8rem;padding:9px 10px}
 @media(max-width:360px){.teams-list .archive-row button{padding:10px 8px}.teams-list .archive-row .archive-delete{font-size:.75rem}}
+
+/* Informe vertical: lectura a ancho de pantalla, con barra de opciones fija. */
+.summary-viewport{display:block;overflow:auto;overscroll-behavior:contain}.summary-viewport canvas{display:block;width:min(100%,760px);height:auto;max-height:none;object-fit:initial;margin:0 auto}.summary-viewport .summary-fallback{margin:auto;max-height:none}

@@ -3,7 +3,8 @@
 const E=RotaEngine,W=1240,H=1754,margin=70;
 const date=t=>new Date(t).toLocaleString('es-ES');
 const duration=(start,end)=>E.formatDuration(E.elapsed(start,end))+' (min:s)';
-function createImage(){return new Promise((resolve,reject)=>{let im=new Image();im.onload=()=>resolve(im);im.onerror=reject;im.src=FVCL_LOGO})}
+function createImage(src=FVCL_LOGO){return new Promise((resolve,reject)=>{let im=new Image();im.onload=()=>resolve(im);im.onerror=reject;im.src=src})}
+const appLogo=()=>createImage('icon-192-v150.png');
 function content(m,full){let r=[];const heading=x=>r.push({type:'h',text:x}),line=x=>r.push({type:'p',text:x});
  heading(m.meta.competition);line('Fecha: '+(m.meta.matchDate?m.meta.matchDate.split('-').reverse().join('/'):date(m.created)));line('Hora de inicio: '+(m.meta.startTime||'—'));line('Instalación deportiva: '+(m.meta.venue||'—'));line('Localidad: '+(m.meta.locality||'—'));line('Equipo A: '+m.teams.A.name);line('Equipo B: '+m.teams.B.name);heading('Resultado final: '+m.sets.A+' – '+m.sets.B);if(m.manualFinish)line('Finalización manual por el árbitro. Los sets incompletos no computan como ganados.');line('Parciales (A–B): '+m.completed.map(s=>s.score.A+'–'+s.score.B).join(' · '));line('Duración del encuentro: '+E.formatDuration(E.matchDuration(m))+' (min:s, incluye intervalos)');heading('Equipo arbitral');line('Primer/a árbitro/a: '+(m.meta.ref1||'—'));line('Segundo/a árbitro/a: '+(m.meta.ref2||'—'));line('Anotador/a: '+(m.meta.scorer||'—'));
  for(let t of ['A','B']){let p=m.teams[t];heading('Equipo '+t+' · '+p.name);line('Convocados: '+p.roster.join(', '));for(const n of p.roster){const surname=m.meta.surnames?.[t]?.[n];if(surname)line('Dorsal '+n+' · '+surname)}line('Capitán/a: '+p.captain+' · Líberos: '+(p.liberos.join(', ')||'—'));const staff=E.staff(p.staff);for(const [k,label] of Object.entries(E.staffLabels))line(label+': '+(staff[k]||'—'))}
@@ -14,8 +15,8 @@ function content(m,full){let r=[];const heading=x=>r.push({type:'h',text:x}),lin
  return r;
 }
 function wrap(ctx,text,width){let lines=[],l='';for(let word of String(text).split(/\s+/)){let n=l?l+' '+word:word;if(ctx.measureText(n).width>width&&l){lines.push(l);l=word}else l=n;while(ctx.measureText(l).width>width&&l.length>1){let i=1;while(i<l.length&&ctx.measureText(l.slice(0,i+1)).width<=width)i++;lines.push(l.slice(0,i));l=l.slice(i)}}if(l)lines.push(l);return lines}
-async function pages(m,full){let im=await createImage(),pages=[],canvas,ctx,y,page=0;
- function newPage(){canvas=document.createElement('canvas');canvas.width=W;canvas.height=H;ctx=canvas.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,W,H);ctx.fillStyle='#079ac8';ctx.fillRect(0,0,W,16);let iw=610,ih=iw*im.height/im.width;ctx.drawImage(im,margin,38,iw,ih);ctx.font='bold 54px Arial';ctx.fillStyle='#10212a';ctx.textAlign='right';ctx.fillText('ROTACyL',W-margin,106);ctx.textAlign='left';ctx.font='24px Arial';ctx.fillStyle='#647582';ctx.fillText('Informe de control del partido',margin,220);ctx.strokeStyle='#dbe5e9';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(margin,239);ctx.lineTo(W-margin,239);ctx.stroke();y=282;pages.push(canvas);page++;ctx.fillStyle='#647582';ctx.font='21px Arial';ctx.fillText('Dirección Técnica · FVCL | No sustituye al acta oficial.',margin,H-42);ctx.textAlign='right';ctx.fillText(String(page),W-margin,H-42);ctx.textAlign='left'}
+async function pages(m,full){let [im,brand]=await Promise.all([createImage(),appLogo()]),pages=[],canvas,ctx,y,page=0;
+ function newPage(){canvas=document.createElement('canvas');canvas.width=W;canvas.height=H;ctx=canvas.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,W,H);ctx.fillStyle='#079ac8';ctx.fillRect(0,0,W,16);let iw=370,ih=iw*im.height/im.width;ctx.drawImage(im,W-margin-iw,50,iw,ih);ctx.drawImage(brand,margin,38,102,102);ctx.font='bold 54px Arial';ctx.fillStyle='#10212a';ctx.textAlign='left';ctx.fillText('ROTACyL',margin+122,106);ctx.textAlign='left';ctx.font='24px Arial';ctx.fillStyle='#647582';ctx.fillText('Informe de control del partido',margin,220);ctx.strokeStyle='#dbe5e9';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(margin,239);ctx.lineTo(W-margin,239);ctx.stroke();y=282;pages.push(canvas);page++;ctx.fillStyle='#647582';ctx.font='21px Arial';ctx.fillText('Dirección Técnica · FVCL | No sustituye al acta oficial.',margin,H-42);ctx.textAlign='right';ctx.fillText(String(page),W-margin,H-42);ctx.textAlign='left'}
  newPage();
  for(let row of content(m,full)){
  let head=row.type==='h',font=head?'bold 32px Arial':'26px Arial',step=head?43:36;ctx.font=font;let wrapped=wrap(ctx,row.text,W-margin*2);if(y+wrapped.length*step+15>H-100)newPage();ctx.font=font;ctx.fillStyle=head?'#087ca0':'#172a35';if(head)y+=10;for(let l of wrapped){if(y>H-100){newPage();ctx.font=font;ctx.fillStyle=head?'#087ca0':'#172a35'}ctx.fillText(l,margin,y);y+=step}y+=head?7:2}
@@ -31,7 +32,7 @@ function summaryData(m){
  const sides=['A','B'],winner=m.sets.A===m.sets.B?null:m.sets.A>m.sets.B?'A':'B',metrics=['points','subs','exceptional','timeouts','warnings','other'];
  const totals=Object.fromEntries(metrics.map(k=>[k,{A:0,B:0}]));
  const rows=m.completed.map(s=>{
-  const events=s.events||[],r={number:s.number,duration:E.setDuration(s),winner:s.partial?null:s.winner|| (s.score.A>s.score.B?'A':'B')};
+  const events=s.events||[],r={number:s.number,partial:!!s.partial,duration:E.setDuration(s),winner:s.partial?null:s.winner|| (s.score.A===s.score.B?null:s.score.A>s.score.B?'A':'B')};
   for(const k of metrics)r[k]={};
   for(const t of sides){
    const sanctions=events.filter(e=>e.type==='sanction'&&e.team===t);
@@ -42,71 +43,79 @@ function summaryData(m){
   return r;
  });
  totals.duration=rows.length&&rows.every(r=>r.duration!==null)?rows.reduce((sum,r)=>sum+r.duration,0):null;
- return {matchDuration:E.matchDuration(m),competition:m.meta.competition||'Partido',date:m.meta.matchDate?m.meta.matchDate.split('-').reverse().join('/'):new Date(m.created).toLocaleDateString('es-ES'),startTime:m.meta.startTime||'—',venue:m.meta.venue||'—',locality:m.meta.locality||'—',teams:{A:m.teams.A.name,B:m.teams.B.name},colors:{A:m.teams.A.color,B:m.teams.B.color},sets:{...m.sets},winner,rows,totals,officials:[['1.º árbitro/a',m.meta.ref1||'—'],['2.º árbitro/a',m.meta.ref2||'—'],['Anotador/a',m.meta.scorer||'—']]};
+ return {manualFinish:!!m.manualFinish,matchDuration:E.matchDuration(m),competition:m.meta.competition||'Partido',date:m.meta.matchDate?m.meta.matchDate.split('-').reverse().join('/'):new Date(m.created).toLocaleDateString('es-ES'),startTime:m.meta.startTime||'—',venue:m.meta.venue||'—',locality:m.meta.locality||'—',teams:{A:m.teams.A.name,B:m.teams.B.name},colors:{A:m.teams.A.color,B:m.teams.B.color},sets:{...m.sets},winner,rows,totals,officials:[['1.º árbitro/a',m.meta.ref1||'—'],['2.º árbitro/a',m.meta.ref2||'—'],['Anotador/a',m.meta.scorer||'—']]};
 }
-const changeValue=(r,t)=>String(r.subs[t])+(r.exceptional[t]?'+'+r.exceptional[t]:'');
-const valuesFor=r=>[r.number??'TOTAL',r.points.A+'–'+r.points.B,E.formatDuration(r.duration),changeValue(r,'A')+'–'+changeValue(r,'B'),r.timeouts.A+'–'+r.timeouts.B,r.warnings.A+'–'+r.warnings.B,r.other.A+'–'+r.other.B];
+const timeLabel=seconds=>Number.isFinite(seconds)&&seconds>=0?(seconds>=3600?Math.floor(seconds/3600)+' h ':'')+Math.floor(seconds%3600/60)+' min '+String(seconds%60).padStart(2,'0')+' s':'—';
+const statsFor=(r,total=false)=>[
+ ...(total?[['Puntos','points']]:[]),['Cambios','subs'],
+ ...(r.exceptional.A||r.exceptional.B?[['Cambios excepcionales','exceptional']]:[]),
+ ['Tiempos muertos','timeouts'],['Amonestaciones','warnings'],
+ ...(r.other.A||r.other.B?[['Otras sanciones','other']]:[])
+];
 function summaryText(m){
- const d=summaryData(m),fmt=r=>valuesFor(r).join(' | ');
- return [d.competition,'Fecha: '+d.date,'Hora de inicio: '+d.startTime,'Instalación deportiva: '+d.venue,'Localidad: '+d.locality,d.teams.A+' (A) '+d.sets.A+'–'+d.sets.B+' '+d.teams.B+' (B)','Ganador: '+(d.teams[d.winner]||'Sin ganador por sets'),'Duración del encuentro (incluye intervalos): '+E.formatDuration(d.matchDuration)+' min:s','Set | Puntos A–B | Duración (min:s) | Cambios A–B | Tiempos A–B | Amonestaciones A–B | Otras sanciones A–B',...d.rows.map(fmt),fmt(d.totals),'La duración TOTAL de los sets no incluye los intervalos entre sets. Cambios = ordinarios + excepcionales. Amonestaciones: conducta y demora. Otras: castigos, expulsiones y descalificaciones.',...d.officials.map(([name,value])=>name+': '+value)].join('\n');
+ const d=summaryData(m),fmt=(r,total=false)=>[...(total?['TOTALES']:['Set '+r.number+(r.partial?' (incompleto)':'')+' · '+timeLabel(r.duration),'Puntos: '+r.points.A+' – '+r.points.B]),...statsFor(r,total).map(([label,key])=>label+': '+r[key].A+' – '+r[key].B)].join('\n');
+ return [d.competition,d.date+' · '+d.startTime,d.venue,d.locality,d.teams.A+' (A) '+d.sets.A+'–'+d.sets.B+' '+d.teams.B+' (B)',d.winner?'Ganador por sets: '+d.teams[d.winner]:'Sin ganador por sets',...(d.manualFinish?['Finalización manual']:[]),'Duración total con intervalos: '+timeLabel(d.matchDuration),...d.rows.map(r=>fmt(r)),fmt(d.totals,true),'Tiempo de juego (total de sets): '+timeLabel(d.totals.duration),...d.officials.map(([name,value])=>name+': '+value)].join('\n');
 }
-async function summaryCanvas(m){
- const d=summaryData(m),logo=await createImage(),cv=document.createElement('canvas'),sw=1080,rowHeight=64,tableY=620,headerH=76,tableBottom=tableY+headerH+rowHeight*(d.rows.length+1),footY=tableBottom+20,refsY=footY+110,sh=refsY+252;
- cv.width=sw;cv.height=sh;const ctx=cv.getContext('2d'),ink='#102938',muted='#526875',cyan='#04799e',line='#dbe6eb',left=30,right=1050,inner=1020;
+async function summaryCanvas(m,print=false){
+ const d=summaryData(m),[logo,brand]=await Promise.all([createImage(),appLogo()]);
+ const cv=document.createElement('canvas'),sw=1080,left=34,inner=1012,gap=16;
+ const ink='#102938',muted='#526875',cyan='#04799e',line='#dbe6eb',green='#176b45';
+ const blockW=print?(inner-gap)/2:inner;
+ const cards=[...d.rows.map(r=>({r,total:false})),{r:d.totals,total:true}];
+ const cardHeight=({r,total})=> (print?77:104)+statsFor(r,total).length*(print?34:53)+(print?13:18);
+ const bands=[];for(let i=0;i<cards.length;i+=print?2:1){let band=cards.slice(i,i+(print?2:1));bands.push({cards:band,h:Math.max(...band.map(cardHeight))})}
+ const cardY=print?365:415,detailH=bands.reduce((a,b)=>a+b.h+gap,0),refsY=cardY+detailH+12;
+ cv.width=sw;cv.height=print?Math.max(1528,refsY+148):refsY+190;
+ const ctx=cv.getContext('2d');
  function rect(x,y,w,h,fill){ctx.fillStyle=fill;ctx.fillRect(x,y,w,h)}
- function rule(x,y,w,stroke=line){rect(x,y,w,2,stroke)}
+ function rule(x,y,w){rect(x,y,w,2,line)}
  function font(size,weight='normal'){ctx.font=weight+' '+size+'px Arial'}
  function txt(value,x,y,size,color=ink,weight='normal',align='left'){font(size,weight);ctx.fillStyle=color;ctx.textAlign=align;ctx.textBaseline='middle';ctx.fillText(String(value),x,y)}
  function fit(value,x,y,w,h,size=34,weight='normal',color=ink,align='left',maxLines=2,minSize=18){
   value=String(value??'—');let lines=[],f=size;
   for(;f>=minSize;f--){font(f,weight);lines=wrap(ctx,value,w);if(lines.length<=maxLines&&lines.length*f*1.14<=h)break}
   if(f<minSize){f=minSize;font(f,weight);lines=wrap(ctx,value,w)}
-  // Full text still available in accessible summary and detailed report. Fit unusually long names to the card.
   if(lines.length>maxLines){lines=lines.slice(0,maxLines);let q=lines.at(-1);while(q&&ctx.measureText(q+'…').width>w)q=q.slice(0,-1);lines[lines.length-1]=q+'…'}
   const step=f*1.14,top=y+(h-lines.length*step)/2+step/2;
   lines.forEach((v,i)=>txt(v,x,top+i*step,f,color,weight,align));
  }
- function teamColor(t){const c=d.colors[t];return /^#[0-9a-f]{6}$/i.test(c||'')?c:cyan}
- rect(0,0,sw,sh,'#ffffff');rect(0,0,sw,13,'#079ac8');
- const logoW=390,logoH=logoW*logo.height/logo.width;ctx.drawImage(logo,left,29,logoW,logoH);
- txt('ROTACyL',right,55,49,ink,'bold','right');txt('RESUMEN FINAL',right,101,28,cyan,'bold','right');
- txt(d.date,right,136,25,muted,'normal','right');
- rule(left,155,inner);
- fit(d.competition,left,162,inner,64,33,'bold',ink,'left',2,23);
- // Scoreboard: names, teams, wins and winner. Team colours mark identity without relying on colour for text contrast.
- fit('Hora de inicio: '+d.startTime,left,229,inner,32,25,'normal',muted,'left',1,19);fit('Instalación: '+d.venue,left,262,inner,44,25,'normal',muted,'left',2,18);fit('Localidad: '+d.locality,left,308,inner,42,25,'normal',muted,'left',2,18);const cardY=359,cardH=168,half=(inner-12)/2;for(const [i,t] of ['A','B'].entries()){
-  const x=left+i*(half+12);rect(x,cardY,half,cardH,'#edf5f8');rect(x,cardY,half,8,teamColor(t));rect(x+15,cardY+19,40,40,ink);txt(t,x+35,cardY+39,27,'#fff','bold','center');
-  fit(d.teams[t],x+66,cardY+16,half-82,66,34,'bold',ink,'left',2,20);
-  txt(d.sets[t],x+half/2,cardY+119,82,ink,'bold','center');
+ const color=t=>/^#[0-9a-f]{6}$/i.test(d.colors[t]||'')?d.colors[t]:cyan;
+ rect(0,0,sw,cv.height,'#fff');rect(0,0,sw,12,'#079ac8');
+ ctx.drawImage(brand,left,24,76,76);txt('ROTACyL',left+92,49,42,ink,'bold');txt('INFORME FINAL',left+92,84,24,cyan,'bold');
+ const logoW=285;ctx.drawImage(logo,sw-left-logoW,29,logoW,logoW*logo.height/logo.width);
+ rule(left,113,inner);
+ fit(d.competition,sw/2,120,inner,51,34,'bold',ink,'center',2,23);
+ fit([d.date,d.startTime==='—'?null:d.startTime,d.locality==='—'?null:d.locality,d.venue==='—'?null:d.venue].filter(Boolean).join(' · '),sw/2,173,inner,43,26,'normal',muted,'center',2,19);
+ const scoreY=222,scoreH=print?104:146,sideW=(inner-100)/2;
+ for(const [i,t] of ['A','B'].entries()){
+  const x=i===0?left:left+inner-sideW;rect(x,scoreY,sideW,scoreH,'#edf5f8');rect(x,scoreY,sideW,7,color(t));
+  fit(t+' · '+d.teams[t],x+sideW/2,scoreY+9,sideW-24,51,31,'bold',ink,'center',2,19);
+  txt(d.sets[t],x+sideW/2,scoreY+(print?77:91),print?48:61,d.winner===t?green:ink,'bold','center');
+  if(!print&&d.winner===t)txt('GANADOR POR SETS',x+sideW/2,scoreY+131,21,green,'bold','center');
  }
- const winY=539;rect(left,winY,inner,61,'#def3e9');rect(left,winY,8,61,'#268254');
- txt('GANADOR',left+22,winY+30,29,'#19683e','bold');fit(d.teams[d.winner]||'Sin ganador por sets',left+184,winY+5,inner-207,51,33,'bold','#154f34','left',2,20);
- // Columns all use A–B order. The totals row sums points and each action category.
- const widths=[82,151,123,164,154,156,190],heads=['SET','PUNTOS','DUR.','CAMBIOS','T. MUERTOS','AMONEST.','OTRAS SANC.'];
- let pos=[left];for(const w of widths)pos.push(pos.at(-1)+w);
- rect(left,tableY,inner,headerH,ink);
- heads.forEach((label,i)=>{const cx=(pos[i]+pos[i+1])/2;fit(label,cx,tableY+6,widths[i]-8,35,25,'bold','#ffffff','center',1,20);if(i>0)txt(i===2?'min:s':'A – B',cx,tableY+55,22,'#bbdbe5','normal','center')});
- const allRows=[...d.rows,d.totals];
- for(let i=0;i<allRows.length;i++){
-  const r=allRows[i],total=i===d.rows.length,y=tableY+headerH+i*rowHeight;
-  rect(left,y,inner,rowHeight,total?'#dceef5':i%2===0?'#f7fafb':'#ffffff');rule(left,y+rowHeight-2,inner);
-  const values=valuesFor(r);
-  values.forEach((value,j)=>{
-   const cx=(pos[j]+pos[j+1])/2;
-   if(j===0){txt(total?'TOTAL':r.number,cx,y+rowHeight/2,total?21:33,total?cyan:ink,'bold','center');return}
-   if(j===1&&!total){const a=String(r.points.A),b=String(r.points.B);txt(a,cx-15,y+rowHeight/2,34,r.winner==='A'?cyan:ink,r.winner==='A'?'bold':'normal','right');txt('–',cx,y+rowHeight/2,27,muted,'normal','center');txt(b,cx+15,y+rowHeight/2,34,r.winner==='B'?cyan:ink,r.winner==='B'?'bold':'normal','left');return}
-   fit(value,cx,y+4,widths[j]-14,rowHeight-8,total?33:34,total?'bold':'normal',total?cyan:ink,'center',1,21);
+ txt('–',sw/2,scoreY+scoreH*.69,40,muted,'bold','center');
+ fit((d.manualFinish?'Finalización manual · ':'')+'Duración total: '+timeLabel(d.matchDuration),sw/2,scoreY+scoreH+3,inner,cardY-scoreY-scoreH-4,print?23:29,'bold',ink,'center',2,19);
+ function card({r,total},x,y,w,h){
+  const small=print,headH=small?77:104,rh=small?34:53,ca=x+w*.15,cb=x+w*.85,cx=x+w/2;
+  rect(x,y,w,h,'#f5f8fa');rect(x,y,w,headH,total?'#dceef5':'#eaf1f5');rect(x,y,5,headH,total?cyan:'#c9dce4');
+  if(total){txt('TOTALES DEL PARTIDO',cx,y+(small?23:32),small?25:34,cyan,'bold','center');fit('Tiempo de juego: '+timeLabel(r.duration),cx,y+(small?40:56),w-14,small?30:38,small?21:28,'normal',muted,'center',1,17)}
+  else{
+   txt(r.points.A,ca,y+headH/2,small?47:66,r.winner==='A'?green:ink,'bold','center');txt(r.points.B,cb,y+headH/2,small?47:66,r.winner==='B'?green:ink,'bold','center');
+   txt('SET '+r.number+(r.partial?' · INCOMPLETO':''),cx,y+(small?23:30),small?25:35,ink,'bold','center');txt(timeLabel(r.duration),cx,y+(small?53:72),small?23:30,muted,'normal','center');
+  }
+  statsFor(r,total).forEach(([label,key],i)=>{
+   const ry=y+headH+i*rh;if(i%2===0)rect(x+5,ry,w-5,rh,'#fff');
+   txt(r[key].A,ca,ry+rh/2,small?26:37,ink,'bold','center');txt(r[key].B,cb,ry+rh/2,small?26:37,ink,'bold','center');
+   fit(label,cx,ry,w*.58,rh,small?24:34,'normal',muted,'center',1,17);
   });
  }
- // Brief legend: exceptional changes stay separate; yellow cards and delay warnings count as warnings.
- fit('Partido con intervalos: '+E.formatDuration(d.matchDuration)+' (min:s) · Total de sets, sin intervalos.',left,footY,inner,31,25,'bold',ink,'left',1,19);
- fit('Cambios: ordinarios + excepcionales, si los hay.',left,footY+33,inner,27,24,'normal',muted,'left',1,19);
- fit('Amonest.: conducta o demora. Otras: castigos, expulsiones y descalificaciones.',left,footY+60,inner,41,23,'normal',muted,'left',2,19);
- rule(left,refsY-9,inner);txt('EQUIPO ARBITRAL',left,refsY+18,28,cyan,'bold');
- d.officials.forEach(([label,value],i)=>{const y=refsY+40+i*58;txt(label,left,y+29,28,muted,'bold');fit(value,left+228,y,inner-228,58,32,'normal',ink,'left',2,19);if(i<2)rule(left,y+57,inner)});
- txt('Dirección Técnica · FVCL | No sustituye al acta oficial.',left,sh-17,21,muted);
+ let y=cardY;for(const band of bands){band.cards.forEach((c,i)=>card(c,left+i*(blockW+gap),y,blockW,band.h));y+=band.h+gap}
+ rule(left,refsY,inner);txt('EQUIPO ARBITRAL',left,refsY+24,print?23:29,cyan,'bold');
+ d.officials.forEach(([label,value],i)=>{const yy=refsY+42+i*(print?27:38);txt(label,left,yy+(print?12:18),print?21:27,muted,'bold');fit(value,left+(print?220:260),yy,inner-(print?220:260),print?27:38,print?24:30,'normal',ink,'left',1,18)});
+ txt('Dirección Técnica · FVCL | No sustituye al acta oficial.',left,cv.height-17,21,muted);
  return cv;
 }
 const pngCanvas=cv=>new Promise((resolve,reject)=>cv.toBlob(b=>b?resolve(b):reject(Error('No se pudo generar la imagen.')),'image/png'));
-g.RotaReport={summaryData,summaryText,summaryCanvas,summaryPDF:async m=>makePDF([await summaryCanvas(m)]),pdf:async m=>makePDF(await pages(m,true)),png:async m=>pngCanvas(await summaryCanvas(m))};
+g.RotaReport={summaryData,summaryText,summaryCanvas,summaryPDF:async m=>makePDF([await summaryCanvas(m,true)]),pdf:async m=>makePDF(await pages(m,true)),png:async m=>pngCanvas(await summaryCanvas(m))};
 })(globalThis);
+
