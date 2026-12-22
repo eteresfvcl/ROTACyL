@@ -282,23 +282,24 @@ E.setDuration=s=>E.elapsed(s?.start,s?.end);
 E.matchDuration=m=>E.elapsed(m.completed?.[0]?.start,m.completed?.at(-1)?.end);
 E.formatDuration=seconds=>Number.isFinite(seconds)&&seconds>=0?Math.floor(seconds/60)+':'+String(seconds%60).padStart(2,'0'):'—';
 E.validate=p=>{
+ const format=p?.format??'6x6';assert(['4x4','6x6'].includes(format),'Modalidad no válida.');const players=format==='4x4'?4:6;
  assert(p&&p.v===1&&p.app==='ROTACyL','QR no reconocido.');
- assert(teamKey(p.side)&&Number.isInteger(p.set)&&p.set>=1&&p.set<=5,'Equipo o set incorrecto.');
+ assert(teamKey(p.side)&&Number.isInteger(p.set)&&p.set>=1&&p.set<=(format==='4x4'?3:5),'Equipo o set incorrecto.');
  assert(typeof p.name==='string'&&p.name.trim()&&p.name.length<=100,'Nombre de equipo incorrecto.');
- assert(Array.isArray(p.roster)&&p.roster.length>=6&&p.roster.length<=30&&p.roster.every(validNum)&&unique(p.roster),'Convocatoria no válida (dorsales únicos de 1 a 99).');
- assert(Array.isArray(p.liberos)&&p.liberos.length<=2&&unique(p.liberos)&&p.liberos.every(n=>p.roster.includes(n)),'Líberos no válidos.');
+ assert(Array.isArray(p.roster)&&p.roster.length>=players&&p.roster.length<=30&&p.roster.every(validNum)&&unique(p.roster),'Convocatoria no válida (dorsales únicos de 1 a 99).');
+ assert(Array.isArray(p.liberos)&&p.liberos.length<=(format==='4x4'?0:2)&&unique(p.liberos)&&p.liberos.every(n=>p.roster.includes(n)),'Líberos no válidos.');
  assert(p.roster.includes(p.captain),'Falta capitán/a.');
- assert(Array.isArray(p.line)&&p.line.length===6&&unique(p.line)&&p.line.every(n=>p.roster.includes(n)&&!p.liberos.includes(n)),'Alineación: seis dorsales diferentes, convocados y no líberos.');
+ assert(Array.isArray(p.line)&&p.line.length===players&&unique(p.line)&&p.line.every(n=>p.roster.includes(n)&&!p.liberos.includes(n)),'Alineación: '+players+' dorsales diferentes, convocados y no líberos.');
  assert(color(p.color)&&color(p.libColor),'Color no válido.');
  const staff=E.staff(p.staff);
- return {...(Object.keys(staff).length||p.staff!=null?{staff}:{}),app:'ROTACyL',v:1,side:p.side,set:p.set,name:p.name.trim(),roster:[...p.roster],liberos:[...p.liberos],captain:p.captain,line:[...p.line],color:p.color,libColor:p.libColor};
+ return {...(Object.keys(staff).length||p.staff!=null?{staff}:{}),app:'ROTACyL',v:1,...(format==='4x4'?{format}:{}),side:p.side,set:p.set,name:p.name.trim(),roster:[...p.roster],liberos:[...p.liberos],captain:p.captain,line:[...p.line],color:p.color,libColor:p.libColor};
 };
 E.encode=p=>JSON.stringify(E.validate(p)).replace(/[^\x20-\x7e]/g,c=>'\\u'+c.charCodeAt(0).toString(16).padStart(4,'0'));
 E.decode=s=>E.validate(JSON.parse(s));
 E.newMatch=meta=>({meta:clone(meta),number:1,sets:{A:0,B:0},completed:[],set:null,draft:{A:null,B:null},teams:{A:null,B:null},firstServe:meta.serve,firstLeft:meta.left,finished:false,created:Date.now(),ended:null});
 E.accept=(m,p)=>{
  assert(!m.finished&&!m.set,'No se puede cambiar una alineación de un set iniciado.');
- p=E.validate(p);assert(p.set===m.number,'QR del set '+p.set+'; se espera el set '+m.number+'.');
+ p=E.validate(p);assert((p.format??'6x6')===(m.meta.format??'6x6'),'La modalidad de la alineación no coincide con el partido.');assert(p.set===m.number,'QR del set '+p.set+'; se espera el set '+m.number+'.');
  assert(!p.line.some(n=>E.blocked(m,p.side,n)),'La alineación incluye un dorsal descalificado para el partido.');
  const old=m.teams[p.side];
  if(old){
@@ -366,7 +367,7 @@ E.gameCaptain=(m,t,n)=>{const s=m.set;assert(s&&!s.winner&&teamKey(t)&&!E.blocke
 E.closeSet=m=>{
  const s=m.set;assert(s&&s.winner,'El set todavía no ha terminado.');
  m.sets[s.winner]++;m.completed.push(clone(s));m.set=null;m.draft={A:null,B:null};
- if(m.sets[s.winner]===3){m.finished=true;m.ended=s.end??Date.now()}else m.number++;
+ if(m.meta.format==='4x4'?m.completed.length===3:m.sets[s.winner]===3){m.finished=true;m.ended=s.end??Date.now()}else m.number++;
  return m;
 };
 /* Disciplina y correcciones deliberadas: compatibles con partidos guardados anteriores. */
@@ -425,7 +426,7 @@ E.correctTeam=(m,t,values)=>{
  const s=m.set;assert(s&&!m.finished&&teamKey(t),'No hay un set para corregir.');
  const x=s[t],p=m.teams[t],{line,subs,tos,captain,pairs,exceptional,reason}=values;
  assert(typeof reason==='string'&&reason.trim(),'Indica el motivo de la corrección.');
- assert(Array.isArray(line)&&line.length===6&&unique(line)&&line.every(n=>p.roster.includes(n)&&!p.liberos.includes(n)&&!E.blocked(m,t,n)&&!x.exceptionalOut?.includes(n)),'La rotación necesita seis dorsales diferentes, convocados, no líberos y habilitados.');
+ assert(Array.isArray(line)&&line.length===(m.meta.format==='4x4'?4:6)&&unique(line)&&line.every(n=>p.roster.includes(n)&&!p.liberos.includes(n)&&!E.blocked(m,t,n)&&!x.exceptionalOut?.includes(n)),'La rotación necesita los dorsales correspondientes a la modalidad, diferentes, convocados, no líberos y habilitados.');
  assert(Number.isInteger(subs)&&subs>=0&&subs<=8&&Number.isInteger(tos)&&tos>=0&&tos<=2,'Revisa el número de cambios (0–8) y tiempos (0–2).');
  assert(captain===null||((line.includes(captain)||p.liberos.includes(captain))&&!E.blocked(m,t,captain)),'El capitán en juego no está habilitado.');
  const nextPairs=pairs||{},extras=exceptional||[];
