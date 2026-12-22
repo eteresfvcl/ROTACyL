@@ -47,6 +47,21 @@ await t('Incomplete rotation cannot rotate, no set beyond 5, stale dorsals filte
  assert(coachSetLine(coach,5));coachLine();assert.equal($('#nextCoachSet').disabled,true);assert.equal(coachSetLine(coach,6),false);
  $('#coachFormat').onchange({target:{value:'6x6'}});assert.equal(Object.keys(coach.setLines).length,0);assert.equal(coach.line.length,6);
 });
+await t('Delete one archived match retains ongoing match and other records',async()=>{
+ init();const current=match;const a={...E.clone(match),finished:true,created:101},b={...E.clone(match),finished:true,created:102};archived=[a,b];store('archive',archived);
+ assert(deleteArchivedMatch(101));assert.equal(archived.length,1);assert.equal(archived[0].created,102);assert.equal(match,current);assert.equal(JSON.parse(localStorage.getItem('rotacyl:v1:archive')).length,1);
+});
+await t('Delete currently displayed final clears the report but keeps backup',async()=>{
+ match=E.clone(archived[0]);match.finished=true;undo=[E.clone(match)];persist();store('previousMatch',{version:1,match,undo:[]});
+ assert(deleteArchivedMatch(102));assert.equal(match,null);assert.equal(undo.length,0);assert.equal(archived.length,0);assert.equal(JSON.parse(localStorage.getItem('rotacyl:v1:recovery')).match,null);assert(load('previousMatch',null));
+});
+await t('Deletion cancellation and storage failure preserve archive',async()=>{
+ init();const a={...E.clone(match),finished:true,created:103};archived=[a];match=E.clone(a);persist();store('archive',archived);const confirmOriginal=confirm;confirm=()=>false;
+ assert.equal(deleteArchivedMatch(103),false);assert.equal(archived.length,1);confirm=confirmOriginal;
+ const save=localStorage.setItem;localStorage.setItem=(k,v)=>{if(k.endsWith('archive'))throw Error('quota');save(k,v)};
+ assert.equal(deleteArchivedMatch(103),false);assert.equal(archived.length,1);assert.equal(match.created,103);localStorage.setItem=save;
+ match.finished=false;assert.equal(deleteArchivedMatch(103),false);assert.equal(archived.length,1);
+});
 console.log('TOTAL',count);
 })().catch(e=>{console.error(e);throw e});
 `,context);
