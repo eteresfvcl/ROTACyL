@@ -24,3 +24,6 @@ body.report-mode{display:flex;flex-direction:column;height:100dvh;min-height:0;o
 
 /* Identidad visual por modo; no altera los colores de equipos ni el terreno. */
 body[data-role="coach"]{background:#dceff8}body[data-role="referee"]{background:#f5e4d0}body[data-role="coach"] .header{border-bottom-color:#079ac8}body[data-role="referee"] .header{border-bottom-color:#a96b2c}body[data-role="coach"] .mode{color:#075b74}body[data-role="referee"] .mode{color:#784517}body[data-role="referee"].report-mode{background:#f5e4d0}
+
+/* Minivoley: sin líneas de ataque. */
+.mini-court .half::before,.mini-court .half::after{display:none}
