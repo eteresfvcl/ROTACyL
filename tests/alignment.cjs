@@ -1,0 +1,10 @@
+const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
+const css=fs.readFileSync(path.join(__dirname,'..','style.css'),'utf8');
+const left=[...css.matchAll(/([^{}]+)\{[^{}]*text-align\s*:\s*left[^{}]*\}/g)].map(m=>m[1].trim());
+assert(left.every(s=>['.home-link','.listtable td,.listtable th','.ref-score-heading','.ref-last-action'].includes(s)),left.join('\n'));
+assert(css.includes('button{cursor:pointer;text-align:center;'));
+assert(css.includes('.ref-more-menu button{min-height:44px;text-align:center}'));
+assert(css.includes('.coach-match-home .wide{text-align:center}'));
+assert(css.includes('justify-content:center;align-items:center;gap:10px;min-height:160px;padding:24px;'));
+assert(css.includes('position:relative;display:grid;grid-template-columns:minmax(0,1fr);justify-items:center;align-items:center;padding-inline:26px;'));
+console.log('PASS action labels centered; only branding, tables and status information retain left alignment');
