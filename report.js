@@ -30,7 +30,7 @@ function makePDF(pages){let chunks=[],offsets=[0],pos=0;function add(b){if(typeo
  let xref=pos;add('xref\n0 '+offsets.length+'\n0000000000 65535 f \n'+offsets.slice(1).map(n=>String(n).padStart(10,'0')+' 00000 n \n').join('')+'trailer\n<< /Size '+offsets.length+' /Root 1 0 R >>\nstartxref\n'+xref+'\n%%EOF\n');return new Blob(chunks,{type:'application/pdf'})}
 /* Resumen de un vistazo. Las mismas cifras se usan en pantalla, PDF, PNG y correo. */
 function summaryData(m){
- const sides=['A','B'],winner=m.sets.A===m.sets.B?null:m.sets.A>m.sets.B?'A':'B',metrics=['points','subs','exceptional','timeouts','warnings','other'];
+ const sides=['A','B'],leader=m.sets.A===m.sets.B?null:m.sets.A>m.sets.B?'A':'B',winner=m.manualFinish&&leader&&!E.resultComplete({...m,number:m.sets.A+m.sets.B},leader)?null:leader,metrics=['points','subs','exceptional','timeouts','warnings','other'];
  const totals=Object.fromEntries(metrics.map(k=>[k,{A:0,B:0}]));
  const rows=m.completed.map(s=>{
   const events=s.events||[],r={number:s.number,partial:!!s.partial,duration:E.setDuration(s),winner:s.partial?null:s.winner|| (s.score.A===s.score.B?null:s.score.A>s.score.B?'A':'B')};
@@ -55,7 +55,7 @@ const statsFor=(r,total=false)=>[
 ];
 function summaryText(m){
  const d=summaryData(m),fmt=(r,total=false)=>[...(total?['TOTALES']:['Set '+r.number+(r.partial?' (incompleto)':'')+' · '+timeLabel(r.duration),'Puntos: '+r.points.A+' – '+r.points.B]),...statsFor(r,total).map(([label,key])=>label+': '+r[key].A+' – '+r[key].B)].join('\n');
- return [d.competition,d.date+' · '+d.startTime,d.venue,d.locality,d.teams.A+' (A) '+d.sets.A+'–'+d.sets.B+' '+d.teams.B+' (B)',d.winner?'Ganador por sets: '+d.teams[d.winner]:'Sin ganador por sets',...(d.manualFinish?['Finalización manual']:[]),'Duración total con intervalos: '+timeLabel(d.matchDuration),...d.rows.map(r=>fmt(r)),fmt(d.totals,true),'Tiempo de juego (total de sets): '+timeLabel(d.totals.duration),...d.officials.map(([name,value])=>name+': '+value)].join('\n');
+ return [d.competition,d.date+' · '+d.startTime,d.venue,d.locality,d.teams.A+' (A) '+d.sets.A+'–'+d.sets.B+' '+d.teams.B+' (B)',d.winner?'Ganador por sets: '+d.teams[d.winner]:(d.manualFinish?'Sin ganador reglamentario':'Sin ganador por sets'),...(d.manualFinish?['Finalización manual']:[]),'Duración total con intervalos: '+timeLabel(d.matchDuration),...d.rows.map(r=>fmt(r)),fmt(d.totals,true),'Tiempo de juego (total de sets): '+timeLabel(d.totals.duration),...d.officials.map(([name,value])=>name+': '+value)].join('\n');
 }
 async function summaryCanvas(m,print=false){
  const d=summaryData(m),[logo,brand]=await Promise.all([createImage(),appLogo()]);

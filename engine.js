@@ -589,7 +589,8 @@ E.target=(m,n=m.number)=>E.cup(m)?(n===3?Number(m.meta.lastSetPoints||15):Number
 E.switchAt=m=>E.decidingSet(m)?8:null;
 E.resultComplete=(m,winner,projected=false)=>E.cup(m)?m.sets[winner]+(projected?1:0)>=2:m.meta.format==='4x4'?m.number>=3:m.sets[winner]+(projected?1:0)>=3;
 E.willFinish=m=>!!m.set?.winner&&E.resultComplete(m,m.set.winner,true);
-E.finishCup=m=>{assert(E.cup(m)&&!m.finished&&m.teams.A&&m.teams.B,'No hay un partido de Copa iniciado.');if(m.set){const s=m.set;if(s.winner)m.sets[s.winner]++;else{s.end=Date.now();s.partial=true;}m.completed.push(clone(s));m.set=null;}m.finished=true;m.ended=Date.now();m.manualFinish=true;return m};
+E.finishMatch=m=>{assert(!m.finished&&m.teams.A&&m.teams.B,'No hay un partido iniciado.');if(m.set){const s=m.set;if(s.winner)m.sets[s.winner]++;else{s.end=Date.now();s.partial=true;}m.completed.push(clone(s));m.set=null;}m.finished=true;m.ended=Date.now();m.manualFinish=true;return m};
+E.finishCup=m=>{assert(E.cup(m),'No hay un partido de Copa iniciado.');return E.finishMatch(m)};
 const pointWinner=s=>['A','B'].find(t=>s.score[t]>=(s.target??(s.number===5?15:25))&&s.score[t]-s.score[other(t)]>=2)||null;
 E.point=(m,t,source='rally')=>{
  const s=m.set;assert(s&&!s.winner&&!m.finished&&teamKey(t),'Set no activo.');
