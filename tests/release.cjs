@@ -9,4 +9,4 @@ for(const a of assets)assert(fs.existsSync(path.join(root,a.split('?')[0])),a);
 console.log('PASS offline checker matches service worker and real assets');
 for(const a of ['style.css?v=1.61','app.js?v=1.61','report.js?v=14']){assert(index.includes(a));assert(assets.includes(a))}
 assert(index.includes('versión 1.61'));console.log('PASS consistent release versions');
-assert(app.includes('href="guia-rotacyl.pdf"'));assert(assets.includes('guia-rotacyl.pdf'));assert(fs.readFileSync(path.join(root,'guia-rotacyl.pdf')).subarray(0,5).toString()==='%PDF-');console.log('PASS guide linked and cached');
+assert(app.includes('href="guia-rotacyl.pdf?v=1.61"'));assert(assets.includes('guia-rotacyl.pdf'));assert(assets.includes('guia-rotacyl.pdf?v=1.61'));assert(fs.readFileSync(path.join(root,'guia-rotacyl.pdf')).subarray(0,5).toString()==='%PDF-');console.log('PASS guide linked and cached');
