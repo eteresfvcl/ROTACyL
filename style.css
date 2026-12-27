@@ -526,3 +526,10 @@ body.ref-live-mode main{width:100%;max-width:1000px;padding:6px max(6px,env(safe
  .matchlive.ref-compact .team-actions .action{min-height:44px}
  .matchlive.ref-compact .ref-bottom{gap:4px}
 }
+
+/* Full team name in accessible labels; compact names in the live buttons. */
+.matchlive.ref-compact .ref-team-letter{width:9px;height:9px;border-radius:50%}
+.matchlive.ref-compact .pointbtn{min-width:0;padding:4px 6px}
+.matchlive.ref-compact .pointbtn strong{flex:none}
+.ref-point-label{min-width:0;max-width:100%;font-size:.77rem;line-height:1.15;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:anywhere;text-align:left}
+.match-preparation .team-actions button{overflow-wrap:anywhere}
