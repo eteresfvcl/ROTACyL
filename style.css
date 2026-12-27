@@ -378,3 +378,23 @@ dialog::backdrop{background:#13293dbb}
 .summary-backbar{width:min(100%,760px);display:flex;justify-content:flex-start;flex:none}
 .summary-backbar button{min-height:44px;padding:8px 14px;font-weight:700}
 .summary-toolbar{grid-template-columns:repeat(4,minmax(0,1fr))}
+
+/* V1.59 · Nevada de Navidad: solo Inicio, sin capturar pulsaciones. */
+.hero-app-icon[role="button"]{cursor:pointer;touch-action:manipulation}
+.hero-app-icon[role="button"]:focus-visible{outline:3px solid var(--blue);outline-offset:4px;border-radius:20%}
+.rota-snow{position:fixed;inset:0;z-index:30;overflow:hidden;pointer-events:none;user-select:none;contain:strict}
+.rota-snowflake{
+ position:absolute;top:-40px;left:var(--snow-x);font-size:var(--snow-size);line-height:1;
+ color:#079ac8;opacity:0;text-shadow:0 0 2px #fff,0 1px 3px #fff;
+ animation:rota-snowfall var(--snow-duration) var(--snow-delay) linear 1 both;
+}
+.rota-snowflake:nth-child(3n){color:#fff;text-shadow:0 0 2px #04799e,0 1px 4px #079ac8}
+.rota-snowflake:nth-child(4n){color:#75cce6}
+@keyframes rota-snowfall{
+ 0%{opacity:0;transform:translate3d(0,0,0) rotate(0deg)}
+ 10%{opacity:.83}
+ 78%{opacity:.78}
+ 100%{opacity:0;transform:translate3d(var(--snow-drift),calc(100dvh + 70px),0) rotate(var(--snow-spin))}
+}
+body:not([data-role="home"]) .rota-snow{display:none}
+@media(prefers-reduced-motion:reduce){.rota-snow{display:none!important}.rota-snowflake{animation:none!important}}
