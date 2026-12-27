@@ -351,3 +351,30 @@ dialog::backdrop{background:#13293dbb}
 .home-tools .guide-link span{font-size:.77rem;white-space:nowrap;color:var(--deep);font-weight:750}
 .home-tools .guide-link:focus-visible{outline:3px solid var(--focus);outline-offset:3px}
 @media(hover:hover){.home-tools .guide-link:hover{background:#edf5f9;border-color:#96b6c7}}
+
+/* V1.56 · Pistas ROTACyL: identidad FVCL, zonas de ataque y alto contraste. */
+:root{--court-defense:#102b4e;--court-attack:#04799e;--court-lines:#b7e3ef;--court-net:#fff}
+.court,.matchlive .court{
+ background:linear-gradient(to right,var(--court-defense) 0%,var(--court-defense) 33.333%,var(--court-attack) 33.333%,var(--court-attack) 66.667%,var(--court-defense) 66.667%,var(--court-defense) 100%);
+ border:2px solid var(--court-lines);outline:1px solid var(--court-defense);box-shadow:0 2px 6px #102b4e24
+}
+.court.mini-court,.matchlive .court.mini-court{background:var(--court-defense)}
+.court::before{opacity:0}
+.court::after,.matchlive .court::after{background:var(--court-net);width:4px}
+.half::before,.matchlive .half::before{border-left-color:var(--court-lines);border-left-width:2px}
+.court .player,.matchlive .player{border:2px solid #fff;box-shadow:0 2px 5px #071a3280}
+.court .player .zone,.matchlive .player .zone{color:#fff;text-shadow:0 1px 2px #102b4e;font-weight:750}
+.court .player.serving,.matchlive .player.serving{outline:3px solid #facc15;outline-offset:1px}
+.coach-court{background:linear-gradient(to bottom,var(--court-attack) 0%,var(--court-attack) calc(33.333% + 3.333px),var(--court-defense) calc(33.333% + 3.333px),var(--court-defense) 100%);box-shadow:inset 0 0 0 1px var(--court-defense)}
+.coach-court.mini-formation{background:var(--court-defense)}
+.coach-court::before{border-color:var(--court-lines)}
+.coach-court:not(.mini-formation)::after{top:calc(33.333% + 3.333px);border-top-color:var(--court-lines)}
+.coach-court .net{background:var(--court-net);height:4px}
+.coach-court label{color:#fff;text-shadow:none}
+.coach-court select{box-shadow:0 2px 6px #071a3233}
+.coach-court select.zone-filled{background:#e7f6eb;border-color:#a5d5b9;color:var(--success)}
+
+/* Volver es una acción visible, independiente del área desplazable del informe. */
+.summary-backbar{width:min(100%,760px);display:flex;justify-content:flex-start;flex:none}
+.summary-backbar button{min-height:44px;padding:8px 14px;font-weight:700}
+.summary-toolbar{grid-template-columns:repeat(4,minmax(0,1fr))}
