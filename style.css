@@ -699,3 +699,14 @@ select.team-color-select{
 @media(hover:hover){
  .stats-action-grid button[aria-pressed=true]:not(:disabled):hover,.stats-tabs button[aria-pressed=true]:not(:disabled):hover{background:var(--ink);color:#fff;border-color:var(--ink)}
 }
+/* Coach stats: sanctions distinct from technical errors. */
+.stats-penalty{display:grid;grid-template-columns:1fr}
+.stats-penalty .stats-red-card{background:#a62c35;color:white;border:1px solid #a62c35;min-height:44px;font-size:.81rem}
+.stats-penalty .stats-red-card[aria-pressed=true]{background:#102b4e;border-color:#102b4e;color:white}
+.stats-sanction-row{background:#fff1f1}
+.stats-sanction-row th[scope=row],.stats-sanction-row td{color:#982a35}
+.stats-player-table th,.stats-player-table td{font-size:clamp(.65rem,2.4vw,.77rem)}
+@media(hover:hover){
+ .stats-penalty .stats-red-card:not(:disabled):hover{background:#86222b;color:white;border-color:#86222b}
+ .stats-penalty .stats-red-card[aria-pressed=true]:not(:disabled):hover{background:#102b4e;color:white;border-color:#102b4e}
+}

@@ -33,3 +33,8 @@ console.log('PASS coach stats UI: setup, player action, storage, undo, next set 
 run("navigate('statslive');coachStatsLive();const beforeStats=JSON.stringify(statsActive());const savedWriter=localStorage.setItem;localStorage.setItem=()=>{throw Error('quota')};statsChange(x=>RotaCoachStats.point(x,'A'));assert.equal(JSON.stringify(statsActive()),beforeStats);localStorage.setItem=savedWriter");
 assert(!memory.has('rotacyl:v1:recovery'));assert(!memory.has('rotacyl:v1:match'));
 console.log('PASS coach stats storage failure rolls back; referee storage untouched');
+click('[data-stats-point]','statsPoint','A');assert(run("app.innerHTML.includes('Error de colocación')&&app.innerHTML.includes('Error de defensa')&&app.innerHTML.includes('Tarjeta roja')"));
+click('[data-stats-action]','statsAction','redCard');assert(run("app.innerHTML.includes('Responsable · Club Sur')&&app.innerHTML.includes('Cuerpo técnico')"));
+run("$('#statsStaff').onclick()");assert.equal(run("RotaCoachStats.counts(statsActive().sets,'B','staff').sanctions"),1);assert.equal(run("RotaCoachStats.counts(statsActive().sets,'B').negative"),0);
+click('[data-stats-tab]','statsTab','players');click('[data-stats-side]','statsSide','B');assert(run("app.innerHTML.includes('Rojas')&&app.innerHTML.includes('Cuerpo técnico')&&app.innerHTML.includes('>CT<')"));
+run("$('#statsUndo').onclick()");assert.equal(run("RotaCoachStats.counts(statsActive().sets,'B','staff').sanctions"),0);console.log('PASS expanded catalogue, sanction staff UI, separate statistics and undo');
