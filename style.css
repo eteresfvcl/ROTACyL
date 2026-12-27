@@ -404,3 +404,125 @@ body:not([data-role="home"]) .rota-snow{display:none}
 .app-back[hidden]{display:none}
 .header .home-link{margin-right:auto}
 @media(max-width:380px){.header:has(.app-back:not([hidden])){gap:5px}.header:has(.app-back:not([hidden])) .brand-logo{width:63px}.header:has(.app-back:not([hidden])) .brand{font-size:16px}.header:has(.app-back:not([hidden])) .app-brand-icon{width:23px;height:23px}}
+
+/* V1.61 — panel arbitral compacto. La preparación, el entrenador y los informes no cambian. */
+body.ref-live-mode{background:#edf3f7}
+body.ref-live-mode .header{min-height:44px;padding:3px max(8px,env(safe-area-inset-right)) 3px max(8px,env(safe-area-inset-left));box-shadow:inset 0 -3px var(--blue);gap:7px}
+body.ref-live-mode .header .brand-logo{width:90px;max-width:38%}
+body.ref-live-mode .header .brand{font-size:19px}
+body.ref-live-mode .header .app-brand-icon{width:25px;height:25px}
+body.ref-live-mode .header .app-back{width:40px;height:38px;min-height:38px}
+body.ref-live-mode footer{display:none}
+body.ref-live-mode main{width:100%;max-width:1000px;padding:6px max(6px,env(safe-area-inset-right)) max(6px,env(safe-area-inset-bottom)) max(6px,env(safe-area-inset-left));margin:0 auto}
+.matchlive.ref-compact{width:100%;max-width:1000px;display:grid;grid-template-columns:minmax(0,1fr);gap:5px;margin:0 auto;align-content:start}
+.matchlive.ref-compact .matchbar{padding:0 2px;gap:6px;flex-wrap:nowrap;grid-column:auto;grid-row:auto}
+.matchlive.ref-compact .matchbar h1{font-size:.77rem;line-height:1.2;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin:0}
+.matchlive.ref-compact .matchbar .pill{font-size:.72rem;padding:4px 7px;line-height:1.2;white-space:nowrap}
+.matchlive.ref-compact .scoreboard{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;grid-column:auto;grid-row:auto}
+.matchlive.ref-compact .score{display:flex;flex-direction:column;justify-content:center;gap:1px;border-radius:10px;border-top-width:3px;padding:4px 5px 3px;box-shadow:none;grid-column:auto;grid-row:auto}
+.ref-score-heading{display:flex;align-items:center;gap:5px;text-align:left;min-width:0}
+.ref-team-letter{display:grid;place-items:center;flex:none;width:19px;height:19px;background:var(--team);color:var(--text);border:1px solid #102b4e25;border-radius:4px;font-size:.7rem;font-weight:800}
+.matchlive.ref-compact .score .teamname{flex:1;min-width:0;font-weight:750;font-size:.79rem;line-height:1.1;margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ref-sets{flex:none;padding:3px 4px;background:#edf3f7;color:var(--ink);font-weight:650;font-size:.67rem;border-radius:4px;white-space:nowrap}
+.ref-points-line{position:relative;display:grid;place-items:center}
+.matchlive.ref-compact .score .points{font-size:clamp(39px,11vw,65px);font-weight:850;line-height:1;letter-spacing:-.05em;margin:0}
+.matchlive.ref-compact .score .serve{margin:0;background:#edf3f7;padding:2px 3px;border-radius:4px;font-size:.70rem;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.matchlive.ref-compact .score.is-serving .serve{background:#e5f5e9;color:#17613b}
+.matchlive.ref-compact .ref-discipline{position:absolute;right:2px;top:50%;transform:translateY(-50%);min-height:44px;min-width:44px;padding:4px;font-size:.72rem;background:#fff0d3;border-color:#e7c479;color:#7f3b15}
+.matchlive.ref-compact .court{grid-column:auto;grid-row:auto;min-height:142px;aspect-ratio:auto;height:clamp(142px,25vh,220px);border-radius:8px;outline:1px solid #102b4e;box-shadow:none}
+.matchlive.ref-compact .half,.matchlive.ref-compact .mini-court .half{padding:2px 6px;grid-template-rows:repeat(3,minmax(0,1fr));gap:0}
+.matchlive.ref-compact .player{width:clamp(33px,5.5vh,47px);height:clamp(33px,5.5vh,47px);min-height:0;font-size:1.05rem}
+.matchlive.ref-compact .player::after{content:"";position:absolute;inset:-5px;border-radius:50%}
+.matchlive.ref-compact .player .zone{bottom:0;right:-11px;left:auto;top:auto;font-size:.60rem}
+.matchlive.ref-compact .player .c{top:-3px;left:-4px}
+.matchlive.ref-compact .team-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;grid-row:auto;grid-column:auto}
+.matchlive.ref-compact .team-actions>div.ref-team-controls{border:0;background:transparent;padding:0;border-radius:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;align-content:start}
+.matchlive.ref-compact .team-actions .ref-captain{grid-column:1/-1;min-height:44px;display:flex;align-items:center;justify-content:center;gap:5px;padding:3px 4px;font-size:.72rem;line-height:1.15;background:#fff;border-radius:7px;border-color:#cad8e3;white-space:normal;flex-wrap:wrap}
+.ref-captain .ref-libero{display:inline-flex;align-items:center;gap:3px;flex-wrap:wrap;font-size:.68rem}
+.ref-captain .lib{padding:1px 3px;border-radius:4px;font-weight:700;line-height:1.2}
+.matchlive.ref-compact .ref-captain.ref-missing-captain{background:#fff0d3;border-color:#e7c479;color:#7f3b15}
+.matchlive.ref-compact .team-actions .pointbtn{grid-column:1/-1;min-height:50px;border-radius:9px;font-size:.95rem;display:flex;align-items:center;justify-content:center;gap:6px;background:var(--team);color:var(--text);border:1px solid #102b4e22;line-height:1}
+.matchlive.ref-compact .pointbtn strong{font-size:1.40rem;line-height:1}
+.matchlive.ref-compact .team-actions .ref-pending-point{background:#a62c35;color:white;border-color:#a62c35;line-height:1.2;padding:4px}
+.matchlive.ref-compact .team-actions .action{min-height:46px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:.73rem;font-weight:650;border-radius:8px;background:#fff;padding:3px;line-height:1}
+.matchlive.ref-compact .action b{font-size:.88rem;font-variant-numeric:tabular-nums}
+.ref-count-dots{display:flex;gap:2px;align-items:center;height:4px}
+.ref-count-dots i{width:5px;height:4px;border-radius:1px;background:#dfe8ee}
+.ref-count-dots i.used{background:var(--team);border:1px solid #102b4e22}
+.ref-match-alert{font-size:.72rem;line-height:1.25;color:#7f3b15;background:#fff0d3;border:1px solid #e7c479;border-radius:7px;padding:5px 7px;grid-column:1/-1}
+.matchlive.ref-compact .team-actions>.ref-next-set{grid-column:1/-1;background:transparent;border:0;padding:0}
+.ref-next-set button{min-height:48px;display:grid;gap:2px;justify-items:center;line-height:1.1;font-size:.82rem;padding:6px}
+.ref-next-set button span{font-size:.73rem;font-weight:600}
+.ref-undo-strip{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:6px;background:#fff;border:1px solid #c5d5e2;border-radius:9px;padding:3px 4px 3px 8px;min-height:50px}
+.ref-last-action{min-width:0;display:grid;gap:2px;text-align:left}
+.ref-last-action small{color:#52687c;font-size:.66rem;font-weight:650;line-height:1}
+.ref-last-action span{font-size:.75rem;font-weight:650;line-height:1.15;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
+.matchlive.ref-compact .ref-undo-strip #undo{min-height:44px;min-width:100px;border-radius:7px;padding:4px 8px;background:#102b4e;color:white;font-size:.78rem;font-weight:750;white-space:nowrap}
+.matchlive.ref-compact .ref-tools{grid-row:auto;grid-column:auto;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;padding:0;margin:0}
+.matchlive.ref-compact .ref-tools button{min-height:44px;display:flex;align-items:center;justify-content:center;gap:4px;line-height:1.1;font-size:.73rem;padding:3px;background:white;border-radius:8px}
+.ref-tool-icon{font-size:1.05rem;line-height:1;font-weight:800}
+.ref-card-icons{display:flex;gap:2px;align-items:center}
+.ref-card-icons i{display:block;width:8px;height:12px;border-radius:2px;background:#facc15;border:1px solid #b6a01b}
+.ref-card-icons i+i{background:#da3d42;border-color:#a92d32}
+.ref-more-menu button{min-height:44px;text-align:left}
+@media(min-height:700px) and (orientation:portrait){
+ .matchlive.ref-compact{gap:7px}
+ .matchlive.ref-compact .matchbar h1{font-size:.85rem}
+ .matchlive.ref-compact .score{padding:7px 8px}
+ .matchlive.ref-compact .team-actions .pointbtn{min-height:60px;font-size:1.1rem}
+ .matchlive.ref-compact .team-actions .action{min-height:50px}
+}
+@media(max-width:360px){
+ body.ref-live-mode .header{gap:4px}
+ body.ref-live-mode .header .brand-logo{width:63px}
+ body.ref-live-mode .header .brand{font-size:16px}
+ body.ref-live-mode .header .app-brand-icon{width:22px;height:22px}
+ .matchlive.ref-compact .score .teamname{font-size:.71rem}
+ .matchlive.ref-compact .ref-sets{font-size:.60rem}
+ .matchlive.ref-compact .ref-score-heading{gap:3px}
+ .matchlive.ref-compact .ref-tools button{font-size:.70rem}
+ .matchlive.ref-compact .team-actions .ref-captain{font-size:.68rem}
+}
+@media(min-width:600px) and (orientation:landscape){
+ .matchlive.ref-compact{grid-template-columns:minmax(0,1fr) minmax(0,2.1fr) minmax(0,1fr);gap:5px;max-width:1000px}
+ .matchlive.ref-compact .matchbar{grid-column:1/-1;grid-row:1}
+ .matchlive.ref-compact .scoreboard{display:contents}
+ .matchlive.ref-compact .score.left-score{grid-column:1;grid-row:2}
+ .matchlive.ref-compact .score.right-score{grid-column:3;grid-row:2}
+ .matchlive.ref-compact .court{grid-column:2;grid-row:2;height:clamp(138px,35vh,235px)}
+ .matchlive.ref-compact .score .points{font-size:clamp(42px,8vw,82px)}
+ .matchlive.ref-compact .team-actions{grid-column:1/-1}
+ .matchlive.ref-compact .team-actions>div.ref-team-controls{grid-template-columns:minmax(0,1.3fr) repeat(2,minmax(0,1fr))}
+ .matchlive.ref-compact .team-actions .ref-captain{grid-column:1/-1;min-height:44px}
+ .matchlive.ref-compact .team-actions .pointbtn{grid-column:auto;min-height:46px}
+ .matchlive.ref-compact .ref-undo-strip{grid-column:1/3}
+ .matchlive.ref-compact .ref-tools{grid-column:3;grid-template-columns:repeat(3,minmax(0,1fr))}
+ .matchlive.ref-compact .ref-tools button{flex-direction:column;gap:1px;font-size:.64rem;overflow-wrap:anywhere}
+}
+@media(min-width:900px) and (orientation:landscape){
+ .matchlive.ref-compact .ref-tools button{font-size:.78rem;flex-direction:row}
+}
+/* Two-line club names retain useful identification on narrow screens. */
+.matchlive.ref-compact .score .teamname{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow-wrap:anywhere}
+@media(min-width:600px) and (max-width:799px) and (orientation:landscape){
+ .matchlive.ref-compact .ref-undo-strip{grid-column:1/3}
+ .matchlive.ref-compact .ref-tools{grid-column:3}
+ .matchlive.ref-compact .ref-tools button{font-size:.61rem;letter-spacing:-.02em}
+}
+.ref-bottom{display:grid;grid-template-columns:minmax(0,1fr);gap:5px;grid-column:1/-1}
+@media(min-width:600px) and (orientation:landscape){
+ .matchlive.ref-compact .ref-bottom{grid-column:1/-1;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:6px}
+ .matchlive.ref-compact .ref-bottom .ref-undo-strip,.matchlive.ref-compact .ref-bottom .ref-tools{grid-column:auto}
+ .matchlive.ref-compact .ref-bottom .ref-tools button{font-size:.73rem;flex-direction:row}
+}
+@media(max-height:620px) and (orientation:portrait){
+ body.ref-live-mode main{padding-block:3px max(3px,env(safe-area-inset-bottom))}
+ .matchlive.ref-compact{gap:4px}
+ .matchlive.ref-compact .court{min-height:136px;height:136px}
+ .matchlive.ref-compact .half,.matchlive.ref-compact .mini-court .half{padding-block:0}
+ .matchlive.ref-compact .score .points{font-size:38px}
+ .matchlive.ref-compact .score .teamname{font-size:.72rem}
+ .matchlive.ref-compact .team-actions .pointbtn{min-height:48px}
+ .matchlive.ref-compact .team-actions .action{min-height:44px}
+ .matchlive.ref-compact .ref-bottom{gap:4px}
+}
