@@ -2,11 +2,13 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('nod
 const root=path.join(__dirname,'..'),elements=new Map(),events={},memory=new Map();
 const el=()=>({style:{setProperty(){}},addEventListener(){},classList:{toggle(){},add(){},remove(){}},setAttribute(){},appendChild(){},prepend(){},close(){this.open=false},showModal(){this.open=true},open:false,hidden:false,textContent:'',innerHTML:''});
 const get=s=>{if(!elements.has(s))elements.set(s,el());return elements.get(s)};
-let entries=[null],position=0,pending=null,exited=false;
-const history={get state(){return entries[position]},pushState(state){entries=entries.slice(0,position+1);entries.push(state);position++},replaceState(state){entries[position]=state},back(){this.go(-1)},go(n){pending=position+n}};
-function flush(){assert.notEqual(pending,null);const next=pending;pending=null;if(next<0||next>=entries.length){exited=true;return}position=next;events.popstate({state:history.state})}
+const base='file:///index.html';
+let entries=[null],urls=[base],position=0,pending=null,exited=false,hashOnly=false;
+const location={protocol:'file:',get href(){return urls[position]},get hash(){return this.href.includes('#')?'#'+this.href.split('#')[1]:''}};
+const history={get state(){return hashOnly?null:entries[position]},pushState(state,_,hash){entries=entries.slice(0,position+1);urls=urls.slice(0,position+1);entries.push(state);urls.push(base+hash);position++},replaceState(state,_,hash){entries[position]=state;urls[position]=base+hash},back(){this.go(-1)},go(n){pending=position+n}};
+function flush(){assert.notEqual(pending,null);const next=pending;pending=null;if(next<0||next>=entries.length){exited=true;return}const old=location.href;position=next;if(!hashOnly)events.popstate({state:history.state});if(old!==location.href)events.hashchange({oldURL:old,newURL:location.href})}
 function back(){history.back();flush()}
-const ctx=vm.createContext({console,assert,Date,TextEncoder,localStorage:{getItem:k=>memory.get(k)||null,setItem:(k,v)=>memory.set(k,v),removeItem:k=>memory.delete(k)},document:{querySelector:get,documentElement:el(),body:el(),addEventListener(){},getElementById:get},window:{addEventListener:(name,fn)=>events[name]=fn,scrollTo(){}},navigator:{},history,location:{protocol:'file:',href:'file:///index.html'},FVCL_LOGO:'',setInterval(){},clearInterval(){},setTimeout(){},clearTimeout(){},confirm:()=>true});
+const ctx=vm.createContext({console,assert,Date,TextEncoder,localStorage:{getItem:k=>memory.get(k)||null,setItem:(k,v)=>memory.set(k,v),removeItem:k=>memory.delete(k)},document:{querySelector:get,documentElement:el(),body:el(),addEventListener(){},getElementById:get},window:{addEventListener:(name,fn)=>events[name]=fn,scrollTo(){}},navigator:{},history,location,FVCL_LOGO:'',setInterval(){},clearInterval(){},setTimeout(){},clearTimeout(){},confirm:()=>true});
 for(const f of ['engine.js','report.js','app.js'])vm.runInContext(fs.readFileSync(path.join(root,f),'utf8').replace(f==='app.js'?/render\(\);\s*$/:/$^/,''),ctx);
 const run=s=>vm.runInContext(s,ctx);
 const screen=p=>assert.equal(run('page'),p);
@@ -28,12 +30,24 @@ run("navigate('report');report();$('#refBack').onclick()");screen('ref');assert.
 console.log('PASS informe: atrás y Volver a partidos conservan el resultado sin reabrir el set');
 run("navigate('report');report();showModal('<h2>Opciones</h2>');navigate('home')");screen('home');back();screen('report');assert(!open());assert.equal(run('JSON.stringify(match)===saved'),true);
 console.log('PASS navegar desde un diálogo reemplaza solo su entrada, no la pantalla precedente');
-// Reset the browser to the Home sentinel for testing the explicit exit question.
-entries=[{rotaNav:2,page:'home',root:true},{rotaNav:2,page:'home'}];position=1;pending=null;run("page='home'");back();assert(open());assert(run("modal.innerHTML.includes('¿Salir de ROTACyL?')"));screen('home');run("$('#stayRota').onclick()");assert(!open());assert.equal(position,1);back();assert(open());back();assert(!open());screen('home');assert(!exited);assert.equal(position,1);
-console.log('PASS solo Inicio pregunta si salir; cancelar y atrás mantienen la protección');
+// Returning to the root asks before leaving, without inserting a synthetic
+// entry during popstate. A real user click on Continue re-arms Home.
+entries=[{rotaNav:3,page:'home',root:true,depth:0},{rotaNav:3,page:'home',depth:1}];urls=[base+'#rotacyl/home/root',base+'#rotacyl/home'];position=1;pending=null;run("page='home'");back();assert(open());assert(run("modal.innerHTML.includes('¿Salir de ROTACyL?')"));screen('home');assert.equal(position,0);run("$('#stayRota').onclick()");assert(!open());assert.equal(position,1);back();assert(open());run("$('#modalClose').onclick()");assert(!open());screen('home');assert(!exited);assert.equal(position,1);
+console.log('PASS Inicio pregunta sin insertar entradas desde popstate; cancelar re-arma en una interacción');
 // Explicit close can be followed immediately by navigation, without a race.
 run("navigate('ref');showModal('<h2>Datos</h2>');closeModal();navigate('report')");assert.equal(run('page'),'ref');flush();screen('report');assert(!open());
 console.log('PASS transición después de cerrar un diálogo espera al popstate');
+// Safari/WebViews may emit hashchange without popstate. Real fragments
+// restore the previous screen without relying on a synthetic history.state.
+run("navigate('home');navigate('ref');navigate('live');showModal('<h2>Datos</h2>')");assert(open());assert(location.hash.endsWith('/dialog'));
+hashOnly=true;back();assert(!open());screen('report'); // finished match resolves live to report
+back();screen('ref');back();screen('home');hashOnly=false;
+console.log('PASS navegación con solo hashchange y sin history.state');
+run("navigate('ref');navigate('report');$('#appBack').onclick()");flush();screen('ref');
+console.log('PASS flecha de retorno dentro de la app');
+// Reload a valid saved report; do not restore a previously open modal.
+run("navigate('report');showModal('<h2>Opciones</h2>');closeModal({skipHistory:true});initNavigation()");screen('report');assert(!open());assert(!location.hash.endsWith('/dialog'));
+console.log('PASS recarga recupera pantalla válida sin restaurar diálogos antiguos');
 const css=fs.readFileSync(path.join(root,'style.css'),'utf8');
 assert(css.includes('--court-defense:#102b4e'));assert(css.includes('--court-attack:#04799e'));assert(css.includes('--court-lines:#b7e3ef'));assert(css.includes('.court.mini-court,.matchlive .court.mini-court{background:var(--court-defense)}'));assert(css.includes('.coach-court.mini-formation{background:var(--court-defense)}'));assert(css.includes('.court .player.serving,.matchlive .player.serving{outline:3px solid #facc15'));
 console.log('PASS estilos institucionales y variantes minivóley/saque presentes');

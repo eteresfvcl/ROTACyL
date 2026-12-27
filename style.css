@@ -398,3 +398,9 @@ dialog::backdrop{background:#13293dbb}
 }
 body:not([data-role="home"]) .rota-snow{display:none}
 @media(prefers-reduced-motion:reduce){.rota-snow{display:none!important}.rota-snowflake{animation:none!important}}
+
+/* V1.60 · Acceso de retorno también en modo instalado, sin barra del navegador. */
+.app-back{flex:none;width:40px;height:40px;min-height:40px;padding:0;display:grid;place-items:center;font-size:23px;line-height:1}
+.app-back[hidden]{display:none}
+.header .home-link{margin-right:auto}
+@media(max-width:380px){.header:has(.app-back:not([hidden])){gap:5px}.header:has(.app-back:not([hidden])) .brand-logo{width:63px}.header:has(.app-back:not([hidden])) .brand{font-size:16px}.header:has(.app-back:not([hidden])) .app-brand-icon{width:23px;height:23px}}

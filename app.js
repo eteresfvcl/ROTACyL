@@ -21,7 +21,7 @@ async function syncScreenLock(){if(page!=='live'||!match||match.finished){if(scr
 document.addEventListener('visibilitychange',syncScreenLock);
 function connectionStatus(){const el=document.getElementById('connectionStatus');if(!el)return;el.hidden=!['ref','setup','live','report'].includes(page);el.textContent=navigator.onLine?'Con conexión':'Sin conexión · modo local';el.style.color=navigator.onLine?'#53616a':'#17613b'}
 window.addEventListener('online',connectionStatus);window.addEventListener('offline',connectionStatus);
-function render(){syncScreenLock();connectionStatus();const role=['coach','team','line'].includes(page)?'coach':['ref','setup','live','report'].includes(page)?'referee':'home';document.body.dataset.role=role;document.querySelector('meta[name="theme-color"]').content=role==='coach'?'#f3f8fc':role==='referee'?'#f7f5f0':'#f4f7fa';document.body.classList.toggle('report-mode',page==='report');const mode={home:'',coach:'Entrenador/a',team:'Entrenador/a',line:'Entrenador/a',ref:'Árbitro/a',setup:'Árbitro/a',live:'Árbitro/a',report:'Árbitro/a'};$('#mode').textContent=mode[page]||'';({home:home,coach:coachHome,team:teamEdit,line:coachLine,ref:refHome,setup:setup,live:live,report:report})[page]();if(typeof RotaSeason!=='undefined')RotaSeason.refresh()}
+function render(){$('#appBack').hidden=page==='home';syncScreenLock();connectionStatus();const role=['coach','team','line'].includes(page)?'coach':['ref','setup','live','report'].includes(page)?'referee':'home';document.body.dataset.role=role;document.querySelector('meta[name="theme-color"]').content=role==='coach'?'#f3f8fc':role==='referee'?'#f7f5f0':'#f4f7fa';document.body.classList.toggle('report-mode',page==='report');const mode={home:'',coach:'Entrenador/a',team:'Entrenador/a',line:'Entrenador/a',ref:'Árbitro/a',setup:'Árbitro/a',live:'Árbitro/a',report:'Árbitro/a'};$('#mode').textContent=mode[page]||'';({home:home,coach:coachHome,team:teamEdit,line:coachLine,ref:refHome,setup:setup,live:live,report:report})[page]();if(typeof RotaSeason!=='undefined')RotaSeason.refresh()}
 function home(){app.innerHTML='<section class="hero"><div class="hero-intro"><h1 class="wordmark hero-wordmark"><img src="icon-512-v150.png" class="hero-app-icon" data-rota-icon="512" alt="" width="88" height="88"><span>ROTA<span>CyL</span></span></h1><p>Control de alineaciones, rotaciones y partidos de voleibol.</p></div><div class="entry"><button id="coachEntry"><strong>Entrenador/a</strong><span>Convocados, alineaciones y códigos QR</span></button><button id="refEntry"><strong>Árbitro/a</strong><span>Marcador, rotaciones y control del encuentro</span></button></div><div class="home-tools"><a class="secondary guide-link" href="guia-rotacyl.pdf" target="_blank" rel="noopener" aria-label="Abrir guía rápida de ROTACyL en PDF">Guía rápida de ROTACyL <span>PDF ↗</span></a><button class="secondary" id="tossGame">¡A suertes! · Piedra, papel o tijera</button><button class="secondary" id="shareApp">Compartir ROTACyL · QR</button></div></section>';$('#coachEntry').onclick=()=>{if(!coach){coach=coachDraft(null);saveCoach()}navigate('line')};$('#refEntry').onclick=()=>navigate('ref');$('#tossGame').onclick=tossGame;$('#shareApp').onclick=()=>{const url='https://eteresfvcl.github.io/ROTACyL/';showModal('<h2>Compartir ROTACyL</h2><p>El entrenador/a puede escanear este código con la cámara de su móvil para abrir la aplicación.</p><div id="shareAppQR" style="display:flex;justify-content:center"></div><p style="text-align:center;overflow-wrap:anywhere"><a href="'+url+'">'+url+'</a></p>');const canvas=qrCanvas(url);canvas.style.width='min(100%,320px)';canvas.style.height='auto';canvas.style.objectFit='contain';canvas.setAttribute('aria-label','Código QR de acceso a ROTACyL');$('#shareAppQR').appendChild(canvas)}}
 function coachHome(){app.innerHTML='<section class="panel stack coach-match-home"><h1>Partidos</h1><button class="wide coach-new-match" id="newCoachMatch">+ Nuevo partido</button>'+(coach?'<button class="secondary wide" id="resumeCoach">Continuar partido'+(coach.name?' · '+esc(coach.name):'')+'<span class="small match-button-detail">Equipo '+esc(coach.side||'A')+' · Set '+esc(coach.set||1)+'</span></button>':'')+'<p class="small">Prepara la convocatoria y la alineación sin crear un equipo previamente.</p></section><section class="panel"><div class="row spread"><h2>Mis equipos</h2><button class="secondary" id="newTeam">+ Nuevo equipo</button></div><div class="teams-list coach-team-list">'+(teams.length?teams.map(t=>'<div class="coach-team-row"><button data-prepare-team="'+attr(t.id)+'"><span><strong>'+esc(t.name)+'</strong><br><span class="muted small">'+t.roster.length+' dorsales · Preparar partido</span></span><span>›</span></button><button class="secondary team-edit-button" data-team="'+attr(t.id)+'" aria-label="Editar '+attr(t.name)+'">Editar</button></div>').join(''):'<p>Todavía no has guardado ningún equipo.</p>')+'</div></section>';
  $('#newCoachMatch').onclick=()=>prepareCoach(null);$('#newTeam').onclick=()=>openTeam(null);document.querySelectorAll('[data-team]').forEach(b=>b.onclick=()=>openTeam(teams.find(t=>t.id===b.dataset.team)));document.querySelectorAll('[data-prepare-team]').forEach(b=>b.onclick=()=>prepareCoach(teams.find(t=>t.id===b.dataset.prepareTeam)));if($('#resumeCoach'))$('#resumeCoach').onclick=()=>navigate('line')}
@@ -135,7 +135,7 @@ function deleteArchivedMatch(created){
  archived=next;render();toast('Partido eliminado del historial.');return true;
 }
 function refHome(){app.innerHTML='<section class="panel ref-home"><h1>Control arbitral</h1><details class="notice"><summary>Preparar dispositivo para el partido</summary><p class="small">Abre ROTACyL con conexión antes de activar el modo avión. Comprueba que puedes volver a abrirla sin conexión. Activa No molestar y revisa las alarmas; la aplicación no puede cambiar estos ajustes del sistema.</p><p class="small">Comprueba batería, modo avión, Wi-Fi y Bluetooth desactivados y pantalla encendida. El indicador de conexión no garantiza por sí solo que todos los archivos estén disponibles.</p><button class="secondary wide" id="checkOffline">Comprobar preparación sin conexión</button><p class="small" id="offlineCheck" aria-live="polite"></p></details><div class="stack">'+(match?'<button class="resume-match" id="resumeRef">Continuar '+(match.finished?'informe':'partido')+' · '+esc(match.meta.competition||'Sin competición')+'</button>':'')+'<button id="quickMatch">+ Nuevo partido</button><div class="backup-tools"><button class="secondary" id="importBackup">Importar copia de seguridad</button><input type="file" id="backupFile" accept=".json,application/json" hidden>'+(match?'<button class="secondary" id="exportCurrent">Exportar partido actual</button>':'')+(load('previousMatch',null)?'<button class="secondary" id="recoverPrevious">Recuperar partido anterior</button>':'')+'</div></div></section>'+(archived.length?'<section class="panel"><h2>Partidos guardados</h2><div class="teams-list">'+archived.map((m,i)=>'<div class="archive-row"><button data-archive="'+i+'"><span>'+esc(m.meta.competition)+' · '+esc(m.teams.A?.name)+' / '+esc(m.teams.B?.name)+'<br><span class="muted small">'+m.sets.A+'–'+m.sets.B+'</span></span><span>›</span></button><button type="button" class="secondary archive-delete" data-delete-archive="'+attr(m.created)+'" aria-label="Eliminar partido '+attr((m.teams.A?.name||'Equipo A')+' / '+(m.teams.B?.name||'Equipo B'))+'">Eliminar</button></div>').join('')+'</div></section>':'');
- $('#checkOffline').onclick=async()=>{const out=$('#offlineCheck');try{if(!navigator.serviceWorker?.controller)throw Error('Abre o recarga ROTACyL con conexión para activar el modo sin conexión.');const cache=await caches.open('rotacyl-pilot-1.59');const assets=['./','index.html','style.css?v=1.59','app.js?v=1.59','engine.js?v=46','report.js?v=14','guia-rotacyl.pdf','logo.js','vendor/qr.js','vendor/jsQR.js','icon.svg','icon.svg?v=1.50','favicon-32-v150.png','icon-192-v150.png','icon-512-v150.png','icon-maskable-v150.png','apple-touch-icon-v150.png','manifest.webmanifest','manifest.webmanifest?v=1.50','season.js?v=1.59','favicon-32-navidad.png','icon-192-navidad.png','icon-512-navidad.png','icon-maskable-navidad.png','apple-touch-icon-navidad.png','manifest-navidad.webmanifest','icon-navidad.svg'];const missing=[];for(const a of assets)if(!await cache.match(new URL(a,location.href)))missing.push(a);localStorage.setItem(key+'storageTest','1');localStorage.removeItem(key+'storageTest');out.textContent=missing.length?'Faltan archivos: '+missing.join(', ')+'. Recarga con conexión.':'Archivos disponibles y almacenamiento operativo. Activa modo avión y vuelve a abrir ROTACyL para completar la prueba.'}catch(e){out.textContent=e.message||'No se pudo comprobar el dispositivo.'}};$('#importBackup').onclick=()=>$('#backupFile').click();$('#backupFile').onchange=e=>importBackup(e.target.files[0]);if($('#exportCurrent'))$('#exportCurrent').onclick=exportMatchBackup;if($('#recoverPrevious'))$('#recoverPrevious').onclick=()=>guard(()=>restoreBackup(load('previousMatch',null)));if($('#resumeRef'))$('#resumeRef').onclick=()=>navigate(match.finished?'report':'live');$('#quickMatch').onclick=()=>{if(match&&!match.finished&&!confirm('¿Empezar otro partido? Se conservará una copia del actual.'))return;if(!protectCurrent())return;if(replaceMatch(E.newMatch({quick:true,competition:'',format:'6x6',nameA:'LOCAL',nameB:'VISITANTE',serve:'A',left:'A',email:'competiciones@fvcl.es'})))navigate('live')};
+ $('#checkOffline').onclick=async()=>{const out=$('#offlineCheck');try{if(!navigator.serviceWorker?.controller)throw Error('Abre o recarga ROTACyL con conexión para activar el modo sin conexión.');const cache=await caches.open('rotacyl-pilot-1.60');const assets=['./','index.html','style.css?v=1.60','app.js?v=1.60','engine.js?v=46','report.js?v=14','guia-rotacyl.pdf','logo.js','vendor/qr.js','vendor/jsQR.js','icon.svg','icon.svg?v=1.50','favicon-32-v150.png','icon-192-v150.png','icon-512-v150.png','icon-maskable-v150.png','apple-touch-icon-v150.png','manifest.webmanifest','manifest.webmanifest?v=1.50','season.js?v=1.60','favicon-32-navidad.png','icon-192-navidad.png','icon-512-navidad.png','icon-maskable-navidad.png','apple-touch-icon-navidad.png','manifest-navidad.webmanifest','icon-navidad.svg'];const missing=[];for(const a of assets)if(!await cache.match(new URL(a,location.href)))missing.push(a);localStorage.setItem(key+'storageTest','1');localStorage.removeItem(key+'storageTest');out.textContent=missing.length?'Faltan archivos: '+missing.join(', ')+'. Recarga con conexión.':'Archivos disponibles y almacenamiento operativo. Activa modo avión y vuelve a abrir ROTACyL para completar la prueba.'}catch(e){out.textContent=e.message||'No se pudo comprobar el dispositivo.'}};$('#importBackup').onclick=()=>$('#backupFile').click();$('#backupFile').onchange=e=>importBackup(e.target.files[0]);if($('#exportCurrent'))$('#exportCurrent').onclick=exportMatchBackup;if($('#recoverPrevious'))$('#recoverPrevious').onclick=()=>guard(()=>restoreBackup(load('previousMatch',null)));if($('#resumeRef'))$('#resumeRef').onclick=()=>navigate(match.finished?'report':'live');$('#quickMatch').onclick=()=>{if(match&&!match.finished&&!confirm('¿Empezar otro partido? Se conservará una copia del actual.'))return;if(!protectCurrent())return;if(replaceMatch(E.newMatch({quick:true,competition:'',format:'6x6',nameA:'LOCAL',nameB:'VISITANTE',serve:'A',left:'A',email:'competiciones@fvcl.es'})))navigate('live')};
  document.querySelectorAll('[data-archive]').forEach(b=>b.onclick=()=>{if(match&&!match.finished&&!confirm('¿Sustituir el partido en curso por el informe guardado?'))return;if(!protectCurrent())return;if(replaceMatch(E.clone(archived[Number(b.dataset.archive)])))navigate('report')});document.querySelectorAll('[data-delete-archive]').forEach(b=>b.onclick=()=>deleteArchivedMatch(Number(b.dataset.deleteArchive)))}
 // Keep formerly saved free-text competitions editable without offering them for new matches.
 function competitionField(id,current='',keepLegacy=false){
@@ -324,14 +324,30 @@ function report(){
  };
  $('#refBack').onclick=()=>navigate('ref');
 }
-// A real history entry per screen and dialog: Back stays inside ROTACyL.
-let allowExit=false,modalPopPending=false,queuedPage=null;
-const navVersion=2;
+// A distinct URL fragment for each screen/dialog. Native Back and hashchange
+// are both supported; never create protective entries from popstate itself.
+let allowExit=false,modalPopPending=false,queuedPage=null,exitQuestion=false,lastRouteURL='';
+const navVersion=3,routePrefix='#rotacyl/',screens=['home','coach','team','line','ref','setup','live','report'];
 const activeWork=()=>page!=='home'&&((['ref','setup','live'].includes(page)&&match&&!match.finished)||(['coach','team','line'].includes(page)&&!!coach));
 const navAvailable=()=>typeof history!=='undefined'&&typeof history.pushState==='function'&&typeof history.replaceState==='function';
 const appState=(p,more={})=>({rotaNav:navVersion,page:p,...more});
-const routeState=()=>navAvailable()&&history.state?.rotaNav===navVersion?history.state:null;
-function writeRoute(p,{replace=false,...more}={}){if(!navAvailable())return false;try{history[replace?'replaceState':'pushState'](appState(p,more),'',location.href);return true}catch{return false}}
+const routeHash=state=>routePrefix+state.page+(state.root?'/root':state.modal?'/dialog':'');
+function hashRoute(){
+ const raw=(location.hash||'').slice(routePrefix.length).split('/');
+ if(!(location.hash||'').startsWith(routePrefix)||!screens.includes(raw[0])||raw.length>2||raw[1]&&!['root','dialog'].includes(raw[1]))return null;
+ return appState(raw[0],{root:raw[0]==='home'&&raw[1]==='root',modal:raw[1]==='dialog'});
+}
+function routeState(){
+ const fromHash=hashRoute(),state=navAvailable()?history.state:null;
+ return state?.rotaNav===navVersion&&fromHash&&routeHash(state)===routeHash(fromHash)?state:fromHash;
+}
+function writeRoute(p,{replace=false,...more}={}){
+ const previous=routeState(),depth=more.depth??(Number.isInteger(previous?.depth)?previous.depth+(replace?0:1):0),state=appState(p,{...more,depth});
+ const hash=routeHash(state);
+ if(navAvailable())try{history[replace?'replaceState':'pushState'](state,'',hash);lastRouteURL=location.href;return true}catch{}
+ // Older/restricted webviews: ordinary fragment navigation still gives Back.
+ try{if(replace)location.replace(hash);else location.hash=hash;lastRouteURL=location.href;return true}catch{return false}
+}
 function safeScreen(p,fromBack=false){
  if(p==='line'&&!coach)return 'coach';
  if(p==='team'&&!edit)return 'coach';
@@ -339,7 +355,7 @@ function safeScreen(p,fromBack=false){
  if(p==='live'&&!match)return 'ref';
  if(p==='live'&&match?.finished)return fromBack?'ref':'report';
  if(p==='report'&&!match?.finished)return match?'live':'ref';
- return ['home','coach','team','line','ref','setup','live','report'].includes(p)?p:'home';
+ return screens.includes(p)?p:'home';
 }
 function displayScreen(p){page=p;render();window.scrollTo(0,0)}
 function navigateScreen(target){
@@ -347,51 +363,77 @@ function navigateScreen(target){
  if(modalPopPending){queuedPage=p;return}
  const current=routeState();
  if(p===page){closeModal();render();return}
- // Replace a dialog entry, not its underlying screen. Finishing/reopening also
- // replaces the live/report entry so the previous screen is the match list.
  const replace=!!current?.modal||(page==='live'&&p==='report')||(page==='report'&&p==='live');
- closeModal({skipHistory:true});
- if(navAvailable()&&!routeState())writeRoute(page,{replace:true,root:page==='home'});
+ closeModal({skipHistory:true});exitQuestion=false;
+ if(!routeState())writeRoute(page,{replace:true,root:page==='home',depth:0});
  writeRoute(p,{replace});
  displayScreen(p);
 }
-function openModalHistory(exit){if(!navAvailable()||modalPopPending)return;const current=routeState();if(!current)writeRoute(page,{replace:true,root:page==='home'});if(!routeState()?.modal)writeRoute(page,{modal:true,exit:!!exit})}
+function openModalHistory(exit){
+ if(exit||modalPopPending)return;
+ if(!routeState())writeRoute(page,{replace:true,root:page==='home',depth:0});
+ if(!routeState()?.modal)writeRoute(page,{modal:true});
+}
 function closeModalHistory(){
+ if(exitQuestion){
+  exitQuestion=false;
+  // Re-arm only following the user's explicit decision to continue.
+  armHome();return;
+ }
  const current=routeState();if(!current?.modal||modalPopPending)return;
- // Cancelling the exit question keeps a Home entry above the root.
- if(current.exit){writeRoute('home',{replace:true});return}
  modalPopPending=true;
  try{history.back()}catch{modalPopPending=false;writeRoute(page,{replace:true})}
 }
-function armHome(){if(allowExit||dialog.open)return;const current=routeState();if(page==='home'&&current?.root)writeRoute('home')}
+function armHome(){
+ if(allowExit||dialog.open)return;
+ const current=routeState();if(page==='home'&&current?.root)writeRoute('home');
+}
 function exitPrompt(){
+ exitQuestion=true;
  showModal('<h2>¿Salir de ROTACyL?</h2><p>Has vuelto a Inicio. Los partidos y equipos guardados permanecen en este dispositivo.</p><div class="stack"><button id="stayRota">Continuar en ROTACyL</button><button class="secondary" id="leaveRota">Salir de la aplicación</button></div>',{exit:true});
  $('#stayRota').onclick=closeModal;
- $('#leaveRota').onclick=()=>{if(match&&!match.finished&&!persist())return;allowExit=true;closeModal({skipHistory:true});if(navAvailable())history.go(routeState()?.exit?-2:-1)};
+ $('#leaveRota').onclick=()=>{if(match&&!match.finished&&!persist())return;allowExit=true;exitQuestion=false;closeModal({skipHistory:true});try{history.back()}catch{}};
 }
-function initNavigation(){if(!navAvailable())return;const current=routeState();writeRoute('home',{replace:true,root:current?!!current.root:true})}
-initNavigation();
-document.addEventListener('click',armHome,{capture:true});
-window.addEventListener('popstate',e=>{
+function initNavigation(){
+ const current=routeState(),valid=hashRoute();
+ // A reload restores a safe screen, but never a stale dialog or unfinished form.
+ if(valid){page=safeScreen(valid.page);writeRoute(page,{replace:true,root:page==='home'&&(!!valid.root||!current?.depth),depth:current?.depth??0});}
+ else writeRoute('home',{replace:true,root:true,depth:0});
+}
+function handleRouteChange(){
  if(allowExit)return;
+ // A traversal may deliver popstate AND hashchange. Handle each URL once.
+ lastRouteURL=location.href;
  const current=routeState();
  if(modalPopPending){modalPopPending=false;const next=queuedPage;queuedPage=null;if(next!==null){navigateScreen(next);return}if(current?.page===page&&!current.modal){if(dialog.open)openModalHistory(false);return;}}
  const previous=page,wasOpen=dialog.open;
- closeModal({skipHistory:true});
- if(!current){writeRoute('home',{replace:true,root:true});displayScreen('home');armHome();return}
+ closeModal({skipHistory:true});exitQuestion=false;
+ if(!current){writeRoute('home',{replace:true,root:true,depth:0});displayScreen('home');return}
  if(current.root){
   if(page!=='home')displayScreen('home');
-  if(wasOpen){armHome();return}
-  if(previous==='home')exitPrompt();else armHome();
+  if(previous==='home'&&!wasOpen)exitPrompt();
   return;
  }
  const p=safeScreen(current.page,true);
- // Forward into an expired dialog never recreates or repeats an old action.
  if(current.modal||p!==current.page)writeRoute(p,{replace:true});
  if(p!==page)displayScreen(p);
-});
-window.addEventListener('beforeunload',e=>{if(!allowExit&&activeWork()){e.preventDefault();e.returnValue=''}});
+}
+function inAppBack(){
+ if(dialog.open){closeModal();return}
+ const current=routeState();
+ if(Number.isInteger(current?.depth)&&current.depth>0){try{history.back();return}catch{}}
+ // Direct links or restricted webviews may have no previous in-app entry.
+ const p=safeScreen(({team:'coach',line:'home',coach:'home',setup:'ref',live:'ref',report:'ref',ref:'home'})[page]||'home',true);
+ writeRoute(p,{replace:true,root:p==='home',depth:0});displayScreen(p);
+}
+initNavigation();
+$('#appBack').onclick=inAppBack;
+document.addEventListener('click',armHome,{capture:true});
+window.addEventListener('popstate',handleRouteChange);
+window.addEventListener('hashchange',()=>{if(location.href!==lastRouteURL)handleRouteChange()});
+window.addEventListener('beforeunload',e=>{if(!allowExit&&(activeWork()||exitQuestion)){e.preventDefault();e.returnValue=''}});
 window.addEventListener('pagehide',()=>{stopCamera()});
+window.addEventListener('pageshow',e=>{if(e.persisted){allowExit=false;exitQuestion=false;handleRouteChange()}});
 if('serviceWorker'in navigator&&location.protocol!=='file:')navigator.serviceWorker.register('./sw.js').catch(()=>{});
 render();
 
