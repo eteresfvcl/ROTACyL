@@ -695,3 +695,7 @@ select.team-color-select{
 .stats-rotrow.current{background:#e4f3fa}
 .stats-track{display:flex;height:9px;overflow:hidden;border-radius:4px;background:#edf2f7}
 .stats-center{text-align:center}
+/* Keep selected labels legible under desktop pointer hover. */
+@media(hover:hover){
+ .stats-action-grid button[aria-pressed=true]:not(:disabled):hover,.stats-tabs button[aria-pressed=true]:not(:disabled):hover{background:var(--ink);color:#fff;border-color:var(--ink)}
+}
