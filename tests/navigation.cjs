@@ -16,6 +16,17 @@ const open=()=>run('dialog.open');
 run("qrCanvas=()=>({style:{},setAttribute(){}});render=()=>{};armHome();home();$('#shareApp').onclick()");
 assert(open());assert(!run("modal.innerHTML.includes('Cerrar')"));back();assert(!open());screen('home');
 console.log('PASS QR: único cierre, botón atrás cierra el diálogo y no la aplicación');
+run("home();$('#fvclCompetitions').onclick()");
+assert(open());
+const html=run('modal.innerHTML');
+const compUrls=[...html.matchAll(/https:\/\/fvcl\.es\/es\/tournament\/(\d+)\/summary/g)].map(m=>Number(m[1]));
+assert.deepEqual(compUrls,[1340439,1343152,1340440,1340423,1340424,1340436,1340437,1340438,1340433,1340434,1343139,1340435,1340430,1340431,1343151,1340432,1340427,1340428,1340429,1340425,1340426]);
+assert.equal((html.match(/<details class="fvcl-comp-group">/g)||[]).length,7);
+assert.equal((html.match(/target="_blank" rel="noopener noreferrer"/g)||[]).length,22);
+assert(!html.includes('Copa de España'));assert(!html.includes('Amistoso'));
+back();assert(!open());screen('home');assert(!exited);
+console.log('PASS competiciones FVCL: 21 URLs oficiales, 7 categorías, pestaña nueva y atrás seguro');
+
 run("$('#shareApp').onclick();$('#modalClose').onclick()");flush();screen('home');assert(!open());
 run("coach=coachDraft(null);navigate('line');navigate('coach');openTeam(null)");screen('team');back();screen('coach');back();screen('line');back();screen('home');assert(!open());assert(!exited);
 console.log('PASS entrenador: editar equipo → mis equipos → alineación → inicio');
