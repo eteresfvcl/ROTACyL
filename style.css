@@ -533,3 +533,28 @@ body.ref-live-mode main{width:100%;max-width:1000px;padding:6px max(6px,env(safe
 .matchlive.ref-compact .pointbtn strong{flex:none}
 .ref-point-label{min-width:0;max-width:100%;font-size:.77rem;line-height:1.15;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:anywhere;text-align:left}
 .match-preparation .team-actions button{overflow-wrap:anywhere}
+
+/* Team association: solid main action, lightly tinted secondary actions.
+   A dark mixed edge remains visible for white shirts; text stays institutional navy. */
+.team-color-group,.team-color-button,.team-color-select{--team:#079ac8;--text:#102b4e}
+.team-color-group button:not(.danger),button.team-color-button,
+.matchlive.ref-compact .team-actions .action,
+.matchlive.ref-compact .team-actions .ref-captain:not(.ref-missing-captain){
+ color:#102b4e;background:#fff;background:color-mix(in srgb,var(--team) 13%,white);
+ border-color:#c5d4de;border-color:color-mix(in srgb,var(--team) 56%,#9aabba);
+ border-inline-start:4px solid var(--team);
+ border-inline-start-color:color-mix(in srgb,var(--team) 88%,#102b4e);
+}
+.team-color-group button:not(.secondary):not(.danger),
+.match-preparation .score .team-color-button{
+ color:var(--text);background:var(--team);border-color:#102b4e66;
+}
+select.team-color-select{
+ color:#102b4e;background-color:#fff;background-color:color-mix(in srgb,var(--team) 12%,white);
+ border:1px solid #c5d4de;border-color:color-mix(in srgb,var(--team) 56%,#9aabba);
+ border-inline-start:5px solid var(--team);
+ border-inline-start-color:color-mix(in srgb,var(--team) 88%,#102b4e);
+}
+.matchlive.ref-compact .team-actions .pointbtn:not(.ref-pending-point){border-color:#102b4e66}
+
+.match-preparation .score .team-color-button{--team:inherit;--text:inherit}

@@ -19,8 +19,9 @@ function setupCompact(format='6x6'){
 }
 function clickData(k,v){const b=buttons.get(k).find(b=>b.dataset[k]===v);assert(b,k+' '+v);b.onclick()}
 const html=()=>app.innerHTML;
+assert.equal(contrast('#ffffff'),'#101e27');assert.equal(contrast('#000000'),'#ffffff');
 setupCompact();
-assert(html().includes('ref-compact'));assert(html().includes('Punto · Club Vóley &amp; Norte'));assert(html().includes('Punto · Río Duero Soria'));assert.equal(teamName(match,'A'),'Club Vóley & Norte');assert.match(teamOptions(match,'B'),/value="B" selected>Río Duero Soria/);assert.match(teamOptions(match,'B'),/value="A" >Club Vóley &amp; Norte/);
+assert(html().includes('ref-compact'));assert(html().includes('--team:#102b4e;--text:#ffffff'));assert(html().includes('--team:#c62c39;--text:#ffffff'));assert(html().includes('Punto · Club Vóley &amp; Norte'));assert(html().includes('Punto · Río Duero Soria'));assert.equal(teamName(match,'A'),'Club Vóley & Norte');assert.match(teamOptions(match,'B'),/value="B" selected>Río Duero Soria/);assert.match(teamOptions(match,'B'),/value="A" >Club Vóley &amp; Norte/);
 assert.match(E.describe({type:'point',team:'A',server:'B'},t=>teamName(match,t)),/Club Vóley & Norte · punto · saque Río Duero Soria/);
 scoreEdit();assert(modal.innerHTML.includes('Club Vóley &amp; Norte'));assert(modal.innerHTML.includes('Río Duero Soria'));closeModal();
 assert(html().includes('data-point="A"'));assert(html().includes('data-sub="B"'));assert(html().includes('data-time="A"'));assert(html().includes('id="undo"'));assert(html().includes('id="refMore"'));assert(!html().includes('id="manualEdit"'));
