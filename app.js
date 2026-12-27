@@ -10,11 +10,11 @@ let page='home',teams=load('teams',[]),coach=load('coach',null),match=load('reco
 const logo=FVCL_LOGO;$('#headerLogo').src=logo;document.documentElement.style.setProperty('--logo','url("'+logo+'")');
 function toast(msg){const t=$('#toast');t.textContent=msg;t.style.display='block';clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.style.display='none',3600)}
 function stopCamera(){scanToken++;if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}}
-function closeModal(){stopCamera();clearInterval(timer);timer=null;if(dialog.open)dialog.close()}
-$('#modalClose').onclick=closeModal;dialog.addEventListener('close',()=>{stopCamera();clearInterval(timer);timer=null});dialog.addEventListener('cancel',()=>{stopCamera();clearInterval(timer);timer=null});
-function showModal(html){stopCamera();clearInterval(timer);timer=null;modal.innerHTML=html;if(!dialog.open)dialog.showModal()}
+function closeModal({skipHistory=false}={}){stopCamera();clearInterval(timer);timer=null;if(dialog.open)dialog.close();if(!skipHistory)closeModalHistory()}
+$('#modalClose').onclick=closeModal;dialog.addEventListener('close',()=>{stopCamera();clearInterval(timer);timer=null});dialog.addEventListener('cancel',e=>{e.preventDefault();closeModal()});
+function showModal(html,{exit=false}={}){stopCamera();clearInterval(timer);timer=null;const wasOpen=dialog.open;modal.innerHTML=html;if(!wasOpen){dialog.showModal();openModalHistory(exit)}}
 function guard(fn){try{fn()}catch(e){toast(e.message||'No se pudo realizar la acción.');}}
-function navigate(p){closeModal();page=p;render();window.scrollTo(0,0)}
+function navigate(p){navigateScreen(p)}
 $('#home').onclick=()=>navigate('home');
 let screenLock=null,screenLockPending=false;
 async function syncScreenLock(){if(page!=='live'||!match||match.finished){if(screenLock){const old=screenLock;screenLock=null;try{await old.release()}catch{}}return}if(!navigator.wakeLock||document.visibilityState!=='visible'||screenLock||screenLockPending)return;screenLockPending=true;try{const lock=await navigator.wakeLock.request('screen');if(page!=='live'||match?.finished){await lock.release();return}screenLock=lock;lock.addEventListener('release',()=>{if(screenLock===lock)screenLock=null})}catch{}finally{screenLockPending=false}}
@@ -135,7 +135,7 @@ function deleteArchivedMatch(created){
  archived=next;render();toast('Partido eliminado del historial.');return true;
 }
 function refHome(){app.innerHTML='<section class="panel ref-home"><h1>Control arbitral</h1><details class="notice"><summary>Preparar dispositivo para el partido</summary><p class="small">Abre ROTACyL con conexión antes de activar el modo avión. Comprueba que puedes volver a abrirla sin conexión. Activa No molestar y revisa las alarmas; la aplicación no puede cambiar estos ajustes del sistema.</p><p class="small">Comprueba batería, modo avión, Wi-Fi y Bluetooth desactivados y pantalla encendida. El indicador de conexión no garantiza por sí solo que todos los archivos estén disponibles.</p><button class="secondary wide" id="checkOffline">Comprobar preparación sin conexión</button><p class="small" id="offlineCheck" aria-live="polite"></p></details><div class="stack">'+(match?'<button class="resume-match" id="resumeRef">Continuar '+(match.finished?'informe':'partido')+' · '+esc(match.meta.competition||'Sin competición')+'</button>':'')+'<button id="quickMatch">+ Nuevo partido</button><div class="backup-tools"><button class="secondary" id="importBackup">Importar copia de seguridad</button><input type="file" id="backupFile" accept=".json,application/json" hidden>'+(match?'<button class="secondary" id="exportCurrent">Exportar partido actual</button>':'')+(load('previousMatch',null)?'<button class="secondary" id="recoverPrevious">Recuperar partido anterior</button>':'')+'</div></div></section>'+(archived.length?'<section class="panel"><h2>Partidos guardados</h2><div class="teams-list">'+archived.map((m,i)=>'<div class="archive-row"><button data-archive="'+i+'"><span>'+esc(m.meta.competition)+' · '+esc(m.teams.A?.name)+' / '+esc(m.teams.B?.name)+'<br><span class="muted small">'+m.sets.A+'–'+m.sets.B+'</span></span><span>›</span></button><button type="button" class="secondary archive-delete" data-delete-archive="'+attr(m.created)+'" aria-label="Eliminar partido '+attr((m.teams.A?.name||'Equipo A')+' / '+(m.teams.B?.name||'Equipo B'))+'">Eliminar</button></div>').join('')+'</div></section>':'');
- $('#checkOffline').onclick=async()=>{const out=$('#offlineCheck');try{if(!navigator.serviceWorker?.controller)throw Error('Abre o recarga ROTACyL con conexión para activar el modo sin conexión.');const cache=await caches.open('rotacyl-pilot-1.56');const assets=['./','index.html','style.css?v=1.56','app.js?v=1.56','engine.js?v=46','report.js?v=14','guia-rotacyl.pdf','logo.js','vendor/qr.js','vendor/jsQR.js','icon.svg','icon.svg?v=1.50','favicon-32-v150.png','icon-192-v150.png','icon-512-v150.png','icon-maskable-v150.png','apple-touch-icon-v150.png','manifest.webmanifest','manifest.webmanifest?v=1.50'];const missing=[];for(const a of assets)if(!await cache.match(new URL(a,location.href)))missing.push(a);localStorage.setItem(key+'storageTest','1');localStorage.removeItem(key+'storageTest');out.textContent=missing.length?'Faltan archivos: '+missing.join(', ')+'. Recarga con conexión.':'Archivos disponibles y almacenamiento operativo. Activa modo avión y vuelve a abrir ROTACyL para completar la prueba.'}catch(e){out.textContent=e.message||'No se pudo comprobar el dispositivo.'}};$('#importBackup').onclick=()=>$('#backupFile').click();$('#backupFile').onchange=e=>importBackup(e.target.files[0]);if($('#exportCurrent'))$('#exportCurrent').onclick=exportMatchBackup;if($('#recoverPrevious'))$('#recoverPrevious').onclick=()=>guard(()=>restoreBackup(load('previousMatch',null)));if($('#resumeRef'))$('#resumeRef').onclick=()=>navigate(match.finished?'report':'live');$('#quickMatch').onclick=()=>{if(match&&!match.finished&&!confirm('¿Empezar otro partido? Se conservará una copia del actual.'))return;if(!protectCurrent())return;if(replaceMatch(E.newMatch({quick:true,competition:'',format:'6x6',nameA:'LOCAL',nameB:'VISITANTE',serve:'A',left:'A',email:'competiciones@fvcl.es'})))navigate('live')};
+ $('#checkOffline').onclick=async()=>{const out=$('#offlineCheck');try{if(!navigator.serviceWorker?.controller)throw Error('Abre o recarga ROTACyL con conexión para activar el modo sin conexión.');const cache=await caches.open('rotacyl-pilot-1.57');const assets=['./','index.html','style.css?v=1.57','app.js?v=1.57','engine.js?v=46','report.js?v=14','guia-rotacyl.pdf','logo.js','vendor/qr.js','vendor/jsQR.js','icon.svg','icon.svg?v=1.50','favicon-32-v150.png','icon-192-v150.png','icon-512-v150.png','icon-maskable-v150.png','apple-touch-icon-v150.png','manifest.webmanifest','manifest.webmanifest?v=1.50'];const missing=[];for(const a of assets)if(!await cache.match(new URL(a,location.href)))missing.push(a);localStorage.setItem(key+'storageTest','1');localStorage.removeItem(key+'storageTest');out.textContent=missing.length?'Faltan archivos: '+missing.join(', ')+'. Recarga con conexión.':'Archivos disponibles y almacenamiento operativo. Activa modo avión y vuelve a abrir ROTACyL para completar la prueba.'}catch(e){out.textContent=e.message||'No se pudo comprobar el dispositivo.'}};$('#importBackup').onclick=()=>$('#backupFile').click();$('#backupFile').onchange=e=>importBackup(e.target.files[0]);if($('#exportCurrent'))$('#exportCurrent').onclick=exportMatchBackup;if($('#recoverPrevious'))$('#recoverPrevious').onclick=()=>guard(()=>restoreBackup(load('previousMatch',null)));if($('#resumeRef'))$('#resumeRef').onclick=()=>navigate(match.finished?'report':'live');$('#quickMatch').onclick=()=>{if(match&&!match.finished&&!confirm('¿Empezar otro partido? Se conservará una copia del actual.'))return;if(!protectCurrent())return;if(replaceMatch(E.newMatch({quick:true,competition:'',format:'6x6',nameA:'LOCAL',nameB:'VISITANTE',serve:'A',left:'A',email:'competiciones@fvcl.es'})))navigate('live')};
  document.querySelectorAll('[data-archive]').forEach(b=>b.onclick=()=>{if(match&&!match.finished&&!confirm('¿Sustituir el partido en curso por el informe guardado?'))return;if(!protectCurrent())return;if(replaceMatch(E.clone(archived[Number(b.dataset.archive)])))navigate('report')});document.querySelectorAll('[data-delete-archive]').forEach(b=>b.onclick=()=>deleteArchivedMatch(Number(b.dataset.deleteArchive)))}
 // Keep formerly saved free-text competitions editable without offering them for new matches.
 function competitionField(id,current='',keepLegacy=false){
@@ -324,12 +324,72 @@ function report(){
  };
  $('#refBack').onclick=()=>navigate('ref');
 }
-// Protect active work from accidental browser/system Back navigation.
-let allowExit=false,backArmed=false;
+// A real history entry per screen and dialog: Back stays inside ROTACyL.
+let allowExit=false,modalPopPending=false,queuedPage=null;
+const navVersion=2;
 const activeWork=()=>page!=='home'&&((['ref','setup','live'].includes(page)&&match&&!match.finished)||(['coach','team','line'].includes(page)&&!!coach));
-function armBack(){if(backArmed||allowExit)return;try{if(!history.state?.rotaGuard)history.pushState({rotaGuard:true},'',location.href);backArmed=true}catch{}}
-document.addEventListener('click',armBack,{once:true,capture:true});
-window.addEventListener('popstate',()=>{if(allowExit)return;backArmed=false;armBack();if(dialog.open){closeModal();return}if(page==='report'){navigate('ref');return}if(!activeWork()&&page==='home'){allowExit=true;history.go(-2);return}showModal('<h2>¿Salir de ROTACyL?</h2><p>Si estás preparando o arbitrando un partido, puedes continuar sin salir. Los datos ya guardados permanecen en este dispositivo.</p><div class="stack"><button id="stayRota">Continuar en ROTACyL</button><button class="secondary" id="leaveRota">Salir de la aplicación</button></div>');$('#stayRota').onclick=closeModal;$('#leaveRota').onclick=()=>{if(match&&!match.finished&&!persist())return;allowExit=true;closeModal();history.go(-2)}});
+const navAvailable=()=>typeof history!=='undefined'&&typeof history.pushState==='function'&&typeof history.replaceState==='function';
+const appState=(p,more={})=>({rotaNav:navVersion,page:p,...more});
+const routeState=()=>navAvailable()&&history.state?.rotaNav===navVersion?history.state:null;
+function writeRoute(p,{replace=false,...more}={}){if(!navAvailable())return false;try{history[replace?'replaceState':'pushState'](appState(p,more),'',location.href);return true}catch{return false}}
+function safeScreen(p,fromBack=false){
+ if(p==='line'&&!coach)return 'coach';
+ if(p==='team'&&!edit)return 'coach';
+ if(p==='setup'&&!setupDraft)return 'ref';
+ if(p==='live'&&!match)return 'ref';
+ if(p==='live'&&match?.finished)return fromBack?'ref':'report';
+ if(p==='report'&&!match?.finished)return match?'live':'ref';
+ return ['home','coach','team','line','ref','setup','live','report'].includes(p)?p:'home';
+}
+function displayScreen(p){page=p;render();window.scrollTo(0,0)}
+function navigateScreen(target){
+ const p=safeScreen(target);
+ if(modalPopPending){queuedPage=p;return}
+ const current=routeState();
+ if(p===page){closeModal();render();return}
+ // Replace a dialog entry, not its underlying screen. Finishing/reopening also
+ // replaces the live/report entry so the previous screen is the match list.
+ const replace=!!current?.modal||(page==='live'&&p==='report')||(page==='report'&&p==='live');
+ closeModal({skipHistory:true});
+ if(navAvailable()&&!routeState())writeRoute(page,{replace:true,root:page==='home'});
+ writeRoute(p,{replace});
+ displayScreen(p);
+}
+function openModalHistory(exit){if(!navAvailable()||modalPopPending)return;const current=routeState();if(!current)writeRoute(page,{replace:true,root:page==='home'});if(!routeState()?.modal)writeRoute(page,{modal:true,exit:!!exit})}
+function closeModalHistory(){
+ const current=routeState();if(!current?.modal||modalPopPending)return;
+ // Cancelling the exit question keeps a Home entry above the root.
+ if(current.exit){writeRoute('home',{replace:true});return}
+ modalPopPending=true;
+ try{history.back()}catch{modalPopPending=false;writeRoute(page,{replace:true})}
+}
+function armHome(){if(allowExit||dialog.open)return;const current=routeState();if(page==='home'&&current?.root)writeRoute('home')}
+function exitPrompt(){
+ showModal('<h2>¿Salir de ROTACyL?</h2><p>Has vuelto a Inicio. Los partidos y equipos guardados permanecen en este dispositivo.</p><div class="stack"><button id="stayRota">Continuar en ROTACyL</button><button class="secondary" id="leaveRota">Salir de la aplicación</button></div>',{exit:true});
+ $('#stayRota').onclick=closeModal;
+ $('#leaveRota').onclick=()=>{if(match&&!match.finished&&!persist())return;allowExit=true;closeModal({skipHistory:true});if(navAvailable())history.go(routeState()?.exit?-2:-1)};
+}
+function initNavigation(){if(!navAvailable())return;const current=routeState();writeRoute('home',{replace:true,root:current?!!current.root:true})}
+initNavigation();
+document.addEventListener('click',armHome,{capture:true});
+window.addEventListener('popstate',e=>{
+ if(allowExit)return;
+ const current=routeState();
+ if(modalPopPending){modalPopPending=false;const next=queuedPage;queuedPage=null;if(next!==null){navigateScreen(next);return}if(current?.page===page&&!current.modal){if(dialog.open)openModalHistory(false);return;}}
+ const previous=page,wasOpen=dialog.open;
+ closeModal({skipHistory:true});
+ if(!current){writeRoute('home',{replace:true,root:true});displayScreen('home');armHome();return}
+ if(current.root){
+  if(page!=='home')displayScreen('home');
+  if(wasOpen){armHome();return}
+  if(previous==='home')exitPrompt();else armHome();
+  return;
+ }
+ const p=safeScreen(current.page,true);
+ // Forward into an expired dialog never recreates or repeats an old action.
+ if(current.modal||p!==current.page)writeRoute(p,{replace:true});
+ if(p!==page)displayScreen(p);
+});
 window.addEventListener('beforeunload',e=>{if(!allowExit&&activeWork()){e.preventDefault();e.returnValue=''}});
 window.addEventListener('pagehide',()=>{stopCamera()});
 if('serviceWorker'in navigator&&location.protocol!=='file:')navigator.serviceWorker.register('./sw.js').catch(()=>{});

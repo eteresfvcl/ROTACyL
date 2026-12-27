@@ -1,4 +1,4 @@
-# ROTACyL · pruebas de regresión v1.56
+# ROTACyL · pruebas de regresión v1.57
 Ejecutar con Node.js desde el directorio raíz:
 ```sh
 node tests/engine.cjs && node tests/profiles.cjs && node tests/workflow.cjs && node tests/report.cjs && node tests/release.cjs && node tests/navigation.cjs
