@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ROTACyL · Pruebas de almacenamiento 1.83</title>
+<style>
+ body{font-family:"Segoe UI",system-ui,sans-serif;background:#f4f7fa;color:#102b4e;max-width:640px;margin:auto;padding:20px}main{background:white;border:1px solid #d5e5ee;padding:20px;border-radius:16px}button{padding:12px 20px;background:#04799e;color:white;border:0;border-radius:10px;font:inherit;font-weight:600;min-height:44px}button:disabled{opacity:.5}#result{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.55}.muted{color:#52687c}
+</style>
+<main><h1>Prueba de almacenamiento 1.83</h1><p class="muted">Entorno aislado. Solo usa equipos y partidos de prueba; no lee ni modifica los partidos de ROTACyL.</p><button id="run">Ejecutar pruebas</button><pre id="result" aria-live="polite"></pre></main>
+<script src="storage.js"></script><script src="history-db.js"></script><script src="journal.js"></script><script src="migration.js"></script>
+<script>
+'use strict';
+const run=document.getElementById('run'),result=document.getElementById('result');
+const print=s=>{result.textContent+=s+'\n'};
+const assert=(x,m)=>{if(!x)throw Error(m)};
+run.onclick=async()=>{
+ run.disabled=true;result.textContent='';
+ const id='rotacyl-smoke-'+Date.now()+'-'+Math.random().toString(36).slice(2);
+ let db=null;
+ const factory={open:(_name,version)=>indexedDB.open(id,version)};
+ const prefix='rotacyl:v1:',map=new Map(),storage={getItem:k=>map.get(k)??null,setItem:(k,v)=>map.set(k,String(v)),removeItem:k=>map.delete(k)};
+ const initial={teams:[{id:'one',name:'Equipo de prueba'}],coachStatsV1:{activeId:'m1',sessions:Array.from({length:500},(_,i)=>({id:i?'m'+(i+1):'m1',points:0}))},recovery:{match:{created:123},undo:[]}};
+ for(const [k,v] of Object.entries(initial))storage.setItem(prefix+k,JSON.stringify(v));
+ const backup={snapshot:s=>Object.fromEntries(Object.keys(initial).filter(k=>s.getItem(prefix+k)!==null).map(k=>[k,JSON.parse(s.getItem(prefix+k))]))},lease={assert(){},release(){}};
+ try{
+  db=await RotaHistoryDB.connect(factory);let config={storage,repo:db,backup,lease};
+  const staged=await RotaMigration.stage(config);assert(RotaStoragePreview.same(backup.snapshot(storage),initial),'Origen modificado');print('✓ Copia inicial de 500 partidos verificada por SHA-256');
+  await RotaMigration.activate({...config,prepared:staged});assert(RotaStoragePreview.same(backup.snapshot(storage),initial),'Origen eliminado antes de tiempo');
+  let session=await RotaMigration.openActivated({...config,schedule:()=>{}});assert(session.snapshot().coachStatsV1.sessions.length===500,'Historial incompleto');print('✓ Activación y limpieza de datos antiguos de prueba');
+  session.updateCoachSession('m1',match=>{match.points++});assert(session.pending()===1,'Falta operación pendiente');
+  db.close();db=await RotaHistoryDB.connect(factory);config.repo=db;
+  session=await RotaMigration.openActivated({...config,schedule:()=>{}});assert(session.snapshot().coachStatsV1.sessions[0].points===1,'Punto perdido');print('✓ Recuperación tras cerrar la base con un punto pendiente');
+  const a=await db.read(),b=await db.read();await db.save({...a.data,lastEmail:'prueba@example.invalid'},a.revision);
+  try{await db.save(b.data,b.revision);throw Error('No se detectó la revisión anterior')}catch(e){if(!e.message.includes('otra pestaña'))throw e}
+  print('✓ Se rechaza una edición sobre una revisión antigua');
+  db.close();db=await RotaHistoryDB.connect(factory);assert((await db.read()).data.coachStatsV1.sessions.length===500,'Datos perdidos al reabrir');print('✓ Reapertura real de IndexedDB: 500 partidos conservados');
+  print('\nTodas las pruebas del navegador superadas.');
+ }catch(e){print('✗ '+(e.message||e))}
+ finally{db?.close();try{indexedDB.deleteDatabase(id)}catch{}run.disabled=false}
+};
+</script>
+</html>
