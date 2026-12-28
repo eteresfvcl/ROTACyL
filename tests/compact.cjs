@@ -4,7 +4,7 @@ const el=()=>({style:{setProperty(){}},addEventListener(){},classList:{toggle(){
 const get=s=>{if(!els.has(s))els.set(s,el());return els.get(s)};
 function queryAll(s){const attr=s.match(/^\[(data-[\w-]+)\]$/)?.[1];if(!attr)return [];const key=attr.slice(5).replace(/-([a-z])/g,(_,x)=>x.toUpperCase());const html=get('#app').innerHTML+' '+get('#modal').innerHTML;const list=[...html.matchAll(new RegExp(attr+'="([^"]*)"','g'))].map(m=>({dataset:{[key]:m[1]}}));buttons.set(key,list);return list}
 const ctx=vm.createContext({console,assert,Date,TextEncoder,localStorage:{getItem:k=>storage.get(k)||null,setItem:(k,v)=>storage.set(k,v),removeItem:k=>storage.delete(k)},document:{querySelector:get,querySelectorAll:queryAll,documentElement:el(),body:el(),addEventListener(){},getElementById:get},window:{addEventListener(){},scrollTo(){}},navigator:{},location:{protocol:'file:'},FVCL_LOGO:'',setInterval(){},clearInterval(){},setTimeout(){},clearTimeout(){},confirm:()=>true,buttons});
-for(const f of ['engine.js','app.js'])vm.runInContext(fs.readFileSync(path.join(__dirname,'..',f),'utf8').replace(f==='app.js'?/render\(\);\s*$/:/$^/,''),ctx);
+for(const f of ['engine.js','crests.js','app.js'])vm.runInContext(fs.readFileSync(path.join(__dirname,'..',f),'utf8').replace(f==='app.js'?/render\(\);\s*$/:/$^/,''),ctx);
 vm.runInContext(`
 render=()=>{if(match?.set&&!match.finished)live()};
 navigate=p=>{page=p;render()};
@@ -19,6 +19,7 @@ function setupCompact(format='6x6'){
 }
 function clickData(k,v){const b=buttons.get(k).find(b=>b.dataset[k]===v);assert(b,k+' '+v);b.onclick()}
 const html=()=>app.innerHTML;
+setupCompact();assert.equal((html().match(/class="club-crest club-crest-right"/g)||[]).length,2);assert(!html().includes('class="club-crest club-crest-left"'));console.log('PASS known club crest in score and point action; unknown club no false badge');
 assert.equal(contrast('#ffffff'),'#101e27');assert.equal(contrast('#000000'),'#ffffff');
 for(const c of ['#ff0000','#e53935','#ff3333','#b00020','#c62c39']){const p=readablePalette(c);assert.equal(p.text,'#ffffff',c);assert.equal(p.base,c);assert(contrastRatio(p.fill,p.text)>=4.6,c)}
 for(let r=0;r<=255;r+=17)for(let g=0;g<=255;g+=17)for(let b=0;b<=255;b+=17){const c='#'+[r,g,b].map(n=>n.toString(16).padStart(2,'0')).join('');const p=readablePalette(c);assert(contrastRatio(p.fill,p.text)>=4.59,c+' '+JSON.stringify(p))}

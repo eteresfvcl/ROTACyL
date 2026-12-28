@@ -16,8 +16,8 @@ function content(m,full){let r=[];const heading=x=>r.push({type:'h',text:x}),lin
  return r;
 }
 function wrap(ctx,text,width){let lines=[],l='';for(let word of String(text).split(/\s+/)){let n=l?l+' '+word:word;if(ctx.measureText(n).width>width&&l){lines.push(l);l=word}else l=n;while(ctx.measureText(l).width>width&&l.length>1){let i=1;while(i<l.length&&ctx.measureText(l.slice(0,i+1)).width<=width)i++;lines.push(l.slice(0,i));l=l.slice(i)}}if(l)lines.push(l);return lines}
-async function pages(m,full){let [im,brand]=await Promise.all([createImage(),appLogo()]),pages=[],canvas,ctx,y,page=0;
- function newPage(){canvas=document.createElement('canvas');canvas.width=W;canvas.height=H;ctx=canvas.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,W,H);ctx.fillStyle='#079ac8';ctx.fillRect(0,0,W,16);let iw=370,ih=iw*im.height/im.width;ctx.drawImage(im,W-margin-iw,50,iw,ih);ctx.drawImage(brand,margin,38,102,102);ctx.font='bold 54px '+FONT;ctx.fillStyle='#102b4e';ctx.textAlign='left';ctx.fillText('ROTACyL',margin+122,106);ctx.textAlign='left';ctx.font='24px '+FONT;ctx.fillStyle='#52687c';ctx.fillText('Informe de control del partido',margin,220);ctx.strokeStyle='#dbe4ec';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(margin,239);ctx.lineTo(W-margin,239);ctx.stroke();y=282;pages.push(canvas);page++;ctx.fillStyle='#52687c';ctx.font='21px '+FONT;ctx.fillText('Dirección Técnica · FVCL | No sustituye al acta oficial.',margin,H-42);ctx.textAlign='right';ctx.fillText(String(page),W-margin,H-42);ctx.textAlign='left'}
+async function pages(m,full){let [im,brand,crestA,crestB]=await Promise.all([createImage(),appLogo(),g.RotaCrests?.load(m.teams.A.name,m.meta.competition),g.RotaCrests?.load(m.teams.B.name,m.meta.competition)]),pages=[],canvas,ctx,y,page=0;
+ function newPage(){canvas=document.createElement('canvas');canvas.width=W;canvas.height=H;ctx=canvas.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,W,H);ctx.fillStyle='#079ac8';ctx.fillRect(0,0,W,16);let iw=370,ih=iw*im.height/im.width;ctx.drawImage(im,W-margin-iw,50,iw,ih);ctx.drawImage(brand,margin,38,102,102);ctx.font='bold 54px '+FONT;ctx.fillStyle='#102b4e';ctx.textAlign='left';ctx.fillText('ROTACyL',margin+122,106);ctx.textAlign='left';ctx.font='24px '+FONT;ctx.fillStyle='#52687c';ctx.fillText('Informe de control del partido',margin,220);if(crestA)ctx.drawImage(crestA,W-margin-134,169,56,56);if(crestB)ctx.drawImage(crestB,W-margin-62,169,56,56);ctx.strokeStyle='#dbe4ec';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(margin,239);ctx.lineTo(W-margin,239);ctx.stroke();y=282;pages.push(canvas);page++;ctx.fillStyle='#52687c';ctx.font='21px '+FONT;ctx.fillText('Dirección Técnica · FVCL | No sustituye al acta oficial.',margin,H-42);ctx.textAlign='right';ctx.fillText(String(page),W-margin,H-42);ctx.textAlign='left'}
  newPage();
  for(let row of content(m,full)){
  let head=row.type==='h',font=(head?'bold 32px ':'26px ')+FONT,step=head?43:36;ctx.font=font;let wrapped=wrap(ctx,row.text,W-margin*2);if(y+wrapped.length*step+15>H-100)newPage();ctx.font=font;ctx.fillStyle=head?'#04799e':'#102b4e';if(head)y+=10;for(let l of wrapped){if(y>H-100){newPage();ctx.font=font;ctx.fillStyle=head?'#04799e':'#102b4e'}ctx.fillText(l,margin,y);y+=step}y+=head?7:2}
@@ -58,7 +58,7 @@ function summaryText(m){
  return [d.competition,d.date+' · '+d.startTime,d.venue,d.locality,d.teams.A+' (A) '+d.sets.A+'–'+d.sets.B+' '+d.teams.B+' (B)',d.winner?'Ganador por sets: '+d.teams[d.winner]:(d.manualFinish?'Sin ganador reglamentario':'Sin ganador por sets'),...(d.manualFinish?['Finalización manual']:[]),'Duración total con intervalos: '+timeLabel(d.matchDuration),...d.rows.map(r=>fmt(r)),fmt(d.totals,true),'Tiempo de juego (total de sets): '+timeLabel(d.totals.duration),...d.officials.map(([name,value])=>name+': '+value)].join('\n');
 }
 async function summaryCanvas(m,print=false){
- const d=summaryData(m),[logo,brand]=await Promise.all([createImage(),appLogo()]);
+ const d=summaryData(m),[logo,brand,crestA,crestB]=await Promise.all([createImage(),appLogo(),g.RotaCrests?.load(d.teams.A,d.competition),g.RotaCrests?.load(d.teams.B,d.competition)]);const crests={A:crestA,B:crestB};
  const cv=document.createElement('canvas'),sw=1080,left=34,inner=1012,gap=16;
  const ink='#102b4e',muted='#52687c',cyan='#04799e',line='#dbe4ec',green='#176b45';
  const cols=print&&d.rows.length>=2?2:1,roomy=print&&d.rows.length<=3;
@@ -92,7 +92,8 @@ async function summaryCanvas(m,print=false){
  const scoreY=222,scoreH=print?104:146,sideW=(inner-100)/2;
  for(const [i,t] of ['A','B'].entries()){
   const x=i===0?left:left+inner-sideW;rect(x,scoreY,sideW,scoreH,'#edf5f8');rect(x,scoreY,sideW,7,color(t));
-  fit(t+' · '+d.teams[t],x+sideW/2,scoreY+9,sideW-24,51,31,'bold',ink,'center',2,19);
+  const im=crests[t];if(im){const z=print?62:78;ctx.drawImage(im,i===0?x+12:x+sideW-z-12,scoreY+scoreH/2-z/2,z,z)}
+  fit(t+' · '+d.teams[t],x+sideW/2,scoreY+9,sideW-(im?190:24),51,31,'bold',ink,'center',2,19);
   txt(d.sets[t],x+sideW/2,scoreY+(print?77:91),print?48:61,d.winner===t?green:ink,'bold','center');
   if(!print&&d.winner===t)txt('GANADOR POR SETS',x+sideW/2,scoreY+131,21,green,'bold','center');
  }

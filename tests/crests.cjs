@@ -1,0 +1,4 @@
+const assert=require('node:assert/strict'),E=require('../engine.js'),C=require('../crests.js');
+let count=0;for(const [,competitions] of E.competitionGroups.slice(0,7))for(const comp of competitions)for(const name of E.competitionTeams[comp]){assert.match(C.src(name,comp),/^data:image\/jpeg;base64,/);count++}
+assert.equal(count,166);assert.equal(C.resolve('  sporting río duero  a ','CRE Alevín Masculino'),C.resolve('Sporting Río Duero A','CRE Alevín Masculino'));assert.equal(C.resolve('RÍO DUERO SORIA'),C.resolve('Río Duero Soria'));assert.equal(C.resolve('Equipo ajeno'),null);assert.equal(C.html('Equipo ajeno'),'');assert.equal(C.resolve('Opticalia Cuanda Voleibol Carbajosa'),'9970316');assert(C.html('AULE',null,'left').includes('aria-hidden="true"'));assert(C.names().includes('VCV Maria Molina'));
+console.log('PASS 166 equipos, nombres exactos normalizados, clubes, variantes y ausencia segura de imagen');

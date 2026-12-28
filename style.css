@@ -865,3 +865,18 @@ body.coach-live-mode #dialog .stats-dorsals button{min-height:48px;font-size:1.1
 .cr-event-item>span:nth-child(2){display:grid;gap:3px;overflow-wrap:anywhere;font-size:.77rem}
 .cr-event-item small{font-size:.72rem;color:var(--muted)}
 .cr-event-item>strong{text-align:right;font-size:.9rem;font-variant-numeric:tabular-nums}
+
+/* 1.78 · Escudos locales FVCL. Decorativos, no interactivos, sin alterar la geometría del marcador. */
+.club-crest{object-fit:contain;pointer-events:none;user-select:none;flex:none}
+.club-crest-inline{display:inline-block;width:1.55em;height:1.55em;vertical-align:middle;margin-inline:0 .35em;border-radius:4px;background:#fff;padding:1px;box-sizing:border-box}
+.score,.stats-scorecard,.cr-scorecard,.ref-team-controls .pointbtn{position:relative;isolation:isolate;overflow:hidden}
+.club-crest-left,.club-crest-right{position:absolute;z-index:0;top:50%;width:clamp(48px,23%,88px);height:auto;aspect-ratio:1;border-radius:50%;opacity:.16;transform:translateY(-50%) rotate(-12deg);background:#fff;pointer-events:none}
+.club-crest-left{left:-3px}
+.club-crest-right{right:-3px;transform:translateY(-50%) rotate(12deg)}
+.score>:not(.club-crest),.stats-scorecard>:not(.club-crest),.cr-scorecard>:not(.club-crest),.ref-team-controls .pointbtn>:not(.club-crest){position:relative;z-index:1}
+.score .club-crest,.stats-scorecard .club-crest,.cr-scorecard .club-crest{top:64%;width:clamp(48px,26%,94px)}
+.ref-team-controls .pointbtn .club-crest{width:clamp(38px,28%,66px);opacity:.13}
+.stats-team-head .club-crest-inline,.stats-teamtag .club-crest-inline{width:1.2em;height:1.2em}
+.cr-legend .club-crest-inline{width:23px;height:23px}
+.cr-legend span{align-items:center}
+@media(max-width:420px){.club-crest-inline{width:1.35em;height:1.35em}.stats-teamtag .club-crest-inline{width:1em;height:1em}}

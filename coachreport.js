@@ -2,6 +2,7 @@
 (function(g){
  'use strict';
  const S=typeof module!=='undefined'&&module.exports?require('./coachstats.js'):g.RotaCoachStats;
+ const crest=(n,s)=>g.RotaCrests?.html(n,null,s)||'';
  const teams=['A','B'],opp=t=>t==='A'?'B':'A',sum=(a,b)=>a+b,fmt=n=>n>0?'+'+n:String(n);
  const rows=[['Saque punto','ace'],['Ataque punto','attack'],['Bloqueo punto','block'],['Errores técnicos','negative']];
  function timeline(s){
@@ -74,11 +75,11 @@
  }
  const teamStyle=(d,t,p)=>{const a=palette(d.colors[t],p);return '--cr-color:'+a.fill+';--cr-ink:'+a.text+';--cr-line:'+chartColor(d.colors[t])};
  function barHTML(label,a,b,d,p){const max=Math.max(1,a,b);return '<div class="cr-comparison"><div class="cr-bar-label"><b>'+a+'</b><span>'+htmlEsc(label)+'</span><b>'+b+'</b></div><div class="cr-bars"><div><i style="width:'+100*a/max+'%;'+teamStyle(d,'A',p)+'"></i></div><div><i class="cr-striped" style="width:'+100*b/max+'%;'+teamStyle(d,'B',p)+'"></i></div></div></div>'}
- function legend(d,p,context=false){return '<div class="cr-legend">'+teams.map(t=>'<span><i class="'+(t==='B'?'cr-striped':'')+'" style="'+teamStyle(d,t,p)+'"></i>'+htmlEsc((context?(t==='A'?'Propio · ':'Rival · '):'')+d.names[t])+'</span>').join('')+'</div>'}
+ function legend(d,p,context=false){return '<div class="cr-legend">'+teams.map(t=>'<span><i class="'+(t==='B'?'cr-striped':'')+'" style="'+teamStyle(d,t,p)+'"></i>'+crest(d.names[t])+htmlEsc((context?(t==='A'?'Propio · ':'Rival · '):'')+d.names[t])+'</span>').join('')+'</div>'}
  function summaryHTML(d,p){
   const c=d.coverage,coverage=percent(c);
   const compare=c.tagged?d.comparison.map(r=>barHTML(r.label,r.A,r.B,d,p)).join(''):'<p class="cr-empty">Aún no hay acciones identificadas. Los tanteos siguen disponibles.</p>';
-  const main='<div class="cr-scorecards">'+teams.map(t=>'<div class="cr-scorecard" style="'+teamStyle(d,t,p)+'"><b>'+htmlEsc(d.names[t])+'</b><strong>'+d.wins[t]+'</strong><span>'+d.totals[t]+' puntos anotados</span></div>').join('')+'</div>';
+  const main='<div class="cr-scorecards">'+teams.map(t=>'<div class="cr-scorecard" style="'+teamStyle(d,t,p)+'">'+crest(d.names[t],t==='A'?'left':'right')+'<b>'+htmlEsc(d.names[t])+'</b><strong>'+d.wins[t]+'</strong><span>'+d.totals[t]+' puntos anotados</span></div>').join('')+'</div>';
   const sets='<div class="cr-setcards" style="--cr-sets:'+Math.max(1,d.sets.length)+'">'+d.sets.map(s=>'<button class="cr-setcard '+(s.winner==='A'?'cr-positive':s.winner==='B'?'cr-negative':'')+'" data-cr-set="'+s.number+'" aria-label="Ver set '+s.number+', '+score(s.score)+(s.partial?', incompleto':'')+'"><small>Set '+s.number+'</small><b>'+score(s.score)+'</b><span>'+(!s.winner?'Parcial':s.winner==='A'?'Ganado':'Perdido')+'</span></button>').join('')+'</div>';
   const best=d.comparison.slice(0,3).sort((a,b)=>(b.A-b.B)-(a.A-a.B))[0];
   const insight=c.tagged&&best.A>best.B?'<div class="cr-insight"><strong>Diferencia registrada</strong><span>'+htmlEsc(best.label)+': '+fmt(best.A-best.B)+' respecto al rival.</span></div>':'';
@@ -96,7 +97,7 @@
  async function pdf(m,palette){
   const d=data(m),W=1000,H=1414,M=50,I=W-M*2,ink='#102b4e',muted='#52687c',blue='#04799e',line='#dbe4ec',pages=[];
   const image=src=>new Promise(resolve=>{const im=new Image();im.onload=()=>resolve(im);im.onerror=()=>resolve(null);im.src=src});
-  const [logo,icon]=await Promise.all([image(FVCL_LOGO),image('icon-192-v150.png')]);
+  const [logo,icon,crestA,crestB]=await Promise.all([image(FVCL_LOGO),image('icon-192-v150.png'),g.RotaCrests?.load(d.names.A),g.RotaCrests?.load(d.names.B)]);const crests={A:crestA,B:crestB};
   let ctx,cv;const font=(size,bold=false)=>{ctx.font=(bold?'bold ':'')+size+'px "Segoe UI", system-ui, -apple-system, Arial, sans-serif'};
   const rect=(x,y,w,h,fill,stroke=null,r=12)=>{ctx.beginPath();if(ctx.roundRect)ctx.roundRect(x,y,w,h,r);else ctx.rect(x,y,w,h);ctx.fillStyle=fill;ctx.fill();if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=1.5;ctx.stroke()}};
   const text=(v,x,y,size=23,color=ink,bold=false,align='left')=>{font(size,bold);ctx.fillStyle=color;ctx.textAlign=align;ctx.textBaseline='middle';ctx.fillText(String(v),x,y)};
@@ -105,16 +106,16 @@
   const title=(v,y)=>text(v,M,y,29,ink,true);
   const stroke=(x1,y1,x2,y2,c=line,w=2,dash=[])=>{ctx.beginPath();ctx.strokeStyle=c;ctx.lineWidth=w;ctx.setLineDash(dash);ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.stroke();ctx.setLineDash([])};
   const team=(t)=>palette(d.colors[t]);
-  const start=(heading,sub)=>{cv=document.createElement('canvas');cv.width=W;cv.height=H;ctx=cv.getContext('2d');pages.push(cv);ctx.fillStyle='#f4f7fa';ctx.fillRect(0,0,W,H);ctx.fillStyle=blue;ctx.fillRect(0,0,W,10);if(icon)ctx.drawImage(icon,M,33,66,66);text('ROTACyL',M+80,68,34,ink,true);if(logo){const w=240,h=w*logo.height/logo.width;ctx.drawImage(logo,W-M-w,65-h/2,w,h)}text(heading,M,145,35,ink,true);fit(sub,M,188,I,21,muted);stroke(M,215,W-M,215);text('Dirección Técnica · FVCL | Seguimiento técnico, no acta oficial.',M,H-34,18,muted);text(pages.length,W-M,H-34,18,muted,false,'right')};
+  const start=(heading,sub,side)=>{cv=document.createElement('canvas');cv.width=W;cv.height=H;ctx=cv.getContext('2d');pages.push(cv);ctx.fillStyle='#f4f7fa';ctx.fillRect(0,0,W,H);ctx.fillStyle=blue;ctx.fillRect(0,0,W,10);if(icon)ctx.drawImage(icon,M,33,66,66);text('ROTACyL',M+80,68,34,ink,true);if(logo){const w=240,h=w*logo.height/logo.width;ctx.drawImage(logo,W-M-w,65-h/2,w,h)}text(heading,M,145,35,ink,true);fit(sub,M,188,side&&crests[side]?I-70:I,21,muted);if(side&&crests[side])ctx.drawImage(crests[side],W-M-58,144,58,58);stroke(M,215,W-M,215);text('Dirección Técnica · FVCL | Seguimiento técnico, no acta oficial.',M,H-34,18,muted);text(pages.length,W-M,H-34,18,muted,false,'right')};
   function coloredBar(x,y,w,h,t){if(w<=0)return;const a=team(t);rect(x,y,w,h,a.fill,'#102b4e33',Math.min(3,w/2));if(t==='B'){ctx.save();ctx.beginPath();ctx.rect(x,y,w,h);ctx.clip();for(let i=-h;i<w;i+=12)stroke(x+i,y+h,x+i+h,y,a.text,1.3);ctx.restore()}}
   const pair=(label,a,b,y)=>{const max=Math.max(1,a,b),half=(I-16)/2;let aw=half*a/max,bw=half*b/max;
    text(a,M+6,y,26,ink,true);text(label,W/2,y,23,ink,true,'center');text(b,W-M-6,y,26,ink,true,'right');
    rect(M,y+19,half,13,'#e5eaf0');rect(M+half+16,y+19,half,13,'#e5eaf0');coloredBar(M+half-aw,y+19,aw,13,'A');coloredBar(M+half+16,y+19,bw,13,'B')
   };
-  const labels=(y,context=false)=>teams.forEach((t,i)=>{const x=M+i*(I/2+8),a=team(t);rect(x,y,22,22,a.fill,'#102b4e66',3);if(t==='B')stroke(x,y+21,x+21,y,a.text,2);fit((context?(t==='A'?'Propio · ':'Rival · '):'')+d.names[t],x+30,y+11,I/2-48,20,ink,true)});
+  const labels=(y,context=false)=>teams.forEach((t,i)=>{const x=M+i*(I/2+8),a=team(t);rect(x,y,22,22,a.fill,'#102b4e66',3);if(t==='B')stroke(x,y+21,x+21,y,a.text,2);const im=crests[t];if(im)ctx.drawImage(im,x+29,y-4,30,30);fit((context?(t==='A'?'Propio · ':'Rival · '):'')+d.names[t],x+(im?65:30),y+11,I/2-(im?80:48),20,ink,true)});
   start('Informe del entrenador',new Date(d.created).toLocaleDateString('es-ES')+' · '+(d.finished?'Seguimiento finalizado':'Seguimiento en curso')+' · Sets registrados');
   const scw=(I-20)/2;
-  teams.forEach((t,i)=>{const x=M+i*(scw+20),a=team(t);rect(x,235,scw,164,a.fill,'#102b4e22');fit(d.names[t],x+scw/2,263,scw-25,25,a.text,true,'center');text(d.wins[t],x+scw/2,322,70,a.text,true,'center');text(d.totals[t]+' puntos anotados',x+scw/2,376,20,a.text,false,'center')});
+  teams.forEach((t,i)=>{const x=M+i*(scw+20),a=team(t);rect(x,235,scw,164,a.fill,'#102b4e22');const im=crests[t];if(im){const ix=t==='A'?x+12:x+scw-66;ctx.drawImage(im,ix,247,54,54)}fit(d.names[t],x+scw/2,263,scw-(im?145:25),25,a.text,true,'center');text(d.wins[t],x+scw/2,322,70,a.text,true,'center');text(d.totals[t]+' puntos anotados',x+scw/2,376,20,a.text,false,'center')});
   const sw=(I-(d.sets.length-1)*10)/Math.max(1,d.sets.length);
   d.sets.forEach((s,i)=>{const x=M+i*(sw+10);rect(x,418,sw,94,s.winner==='A'?'#e7f5ed':s.winner==='B'?'#fae8e9':'#fff',line);text('Set '+s.number,x+sw/2,438,18,muted,false,'center');text(score(s.score),x+sw/2,467,28,ink,true,'center');text(s.partial?'Parcial':s.winner==='A'?'Ganado':'Perdido',x+sw/2,492,17,muted,false,'center')});
   let y=532;if(note(d))y=para(note(d),M,y,I,20)+15;
@@ -148,7 +149,7 @@
   for(const t of teams){
    const list=d.players[t].filter(v=>v.positive+v.negative+v.sanctions).sort((a,b)=>a.n-b.n),unknown=d.unattributed[t];
    for(let i=0;i<Math.max(1,list.length);i+=14){
-    start('Rendimiento individual',d.names[t]+' · Todos los sets registrados');const a=team(t);
+    start('Rendimiento individual',d.names[t]+' · Todos los sets registrados',t);const a=team(t);
     const heads=['Dorsal','Ataque','Bloqueo','Saque','Errores','Rojas','Balance ±'],xs=[88,200,312,424,536,648,830],maxBalance=Math.max(1,...list.map(v=>Math.abs(v.balance)));
     rect(M,244,I,56,a.fill,'#102b4e33');heads.forEach((h,k)=>text(h,xs[k],272,20,a.text,true,'center'));
     const chunk=list.slice(i,i+14);
