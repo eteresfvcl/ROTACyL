@@ -941,3 +941,12 @@ body.coach-live-mode #dialog .stats-dorsals button{min-height:48px;font-size:1.1
 .coin-personal.coin-kind-federation>img{width:77%;height:auto;max-height:56%;object-fit:contain;transform:translateY(-14%);filter:none}
 .coin-toss:has(.coin-pair) .coin-stage{height:clamp(195px,57vw,280px)}
 @media(max-height:500px) and (orientation:landscape){.coin-toss:has(.coin-pair) .coin-stage{height:205px}}
+
+/* Copias integrales: ajustes fuera de las pantallas de juego. */
+.backup-settings {gap:12px}
+.backup-status {display:grid;gap:4px;padding:14px;background:#edf5fa;border:1px solid #d5e5ee;border-radius:12px;overflow-wrap:anywhere}
+.backup-status p {margin:3px 0 0}
+.backup-check {display:flex;align-items:center;gap:10px;font-weight:600;min-height:44px}
+.backup-check input {width:22px;height:22px;accent-color:#04799e;flex:none}
+.backup-reminder {grid-column:1/-1;margin:0;text-align:center}
+.backup-settings [hidden] {display:none!important}

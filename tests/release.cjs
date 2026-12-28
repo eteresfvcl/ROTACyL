@@ -7,6 +7,6 @@ const check=JSON.parse(app.match(/const assets=(\[[^\]]+\])/)[1].replace(/'/g,'"
 assert.deepEqual(check,assets);
 for(const a of assets)assert(fs.existsSync(path.join(root,a.split('?')[0])),a);
 console.log('PASS offline checker matches service worker and real assets');
-for(const a of ['style.css?v=1.81','app.js?v=1.81','crests.js?v=1.81','coachstats.js?v=1.81','coachreport.js?v=1.81','report.js?v=18']){assert(index.includes(a));assert(assets.includes(a))}
-assert(index.includes('versión 1.81'));console.log('PASS consistent release versions');
-assert(app.includes('href="guia-rotacyl.pdf?v=1.81"'));assert(assets.includes('guia-rotacyl.pdf'));assert(assets.includes('guia-rotacyl.pdf?v=1.81'));assert(fs.readFileSync(path.join(root,'guia-rotacyl.pdf')).subarray(0,5).toString()==='%PDF-');console.log('PASS guide linked and cached');
+for(const a of ['style.css?v=1.82','app.js?v=1.82','backup.js?v=1.82','crests.js?v=1.82','coachstats.js?v=1.82','coachreport.js?v=1.82','report.js?v=18']){assert(index.includes(a));assert(assets.includes(a))}
+assert(index.includes('versión 1.82'));console.log('PASS consistent release versions');
+assert(app.includes('href="guia-rotacyl.pdf?v=1.82"'));assert(assets.includes('guia-rotacyl.pdf'));assert(assets.includes('guia-rotacyl.pdf?v=1.82'));assert(fs.readFileSync(path.join(root,'guia-rotacyl.pdf')).subarray(0,5).toString()==='%PDF-');console.log('PASS guide linked and cached');
