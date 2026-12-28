@@ -55,6 +55,8 @@ async function modesTest(){
    // Create a valid new match with the actual UI's default tracking mode.
    await p.evaluate(({format,size})=>{const roster=Array.from({length:size+1},(_,i)=>i+1),m=RotaCoachStats.newSession({nameA:'Equipo de prueba',nameB:'Rival de prueba',format,number:1,serve:'B',target:25,rosterA:roster,trackingMode:'simple'});RotaCoachStats.setLine(m,'A',roster.slice(0,size));const next=E.clone(statsBook);next.sessions.push(m);next.activeId=m.id;statsSave(next);navigate('statslive')},{format,size});
    assert.equal(await p.locator('.stats-preview-player').count(),size);
+   const court=await p.locator('.stats-court-preview').evaluate(el=>({width:el.clientWidth,height:el.clientHeight,shared:el.matches('.formation.coach-court'),mini:el.classList.contains('mini-formation'),net:!!el.querySelector('.net')}));
+   assert(court.shared&&court.net&&court.mini===(format==='4x4')&&court.height>=court.width/1.5,format+' corporate court geometry '+JSON.stringify(court));
    assert.equal(await p.locator('[data-stats-action]').count(),0);
    await p.locator('[data-stats-point="A"]').click();assert.equal(await p.evaluate(()=>RotaCoachStats.current(statsActive()).pending),false);
    assert.equal(await p.evaluate(()=>RotaCoachStats.court(statsActive(),'A').line[0]),2);
@@ -77,6 +79,8 @@ async function modesTest(){
    await p.setViewportSize({width:320,height:640});
    const fit=await p.evaluate(()=>{const el=document.querySelector('.stats-compact');return {bottom:el.getBoundingClientRect().bottom,width:document.documentElement.scrollWidth,height:innerHeight}});
    assert(fit.bottom<=fit.height+1&&fit.width<=320,format+' simple screen overflow '+JSON.stringify(fit));
+   const smallCourt=await p.locator('.stats-court-preview').evaluate(el=>({w:el.clientWidth,h:el.clientHeight,player:el.querySelector('.stats-preview-player').clientWidth}));
+   assert(smallCourt.h>=smallCourt.w/1.6&&smallCourt.player>=38,format+' small court proportions '+JSON.stringify(smallCourt));
    await p.locator('#statsMode').click();await p.locator('[data-tracking-mode="advanced"]').click();
    const fit2=await p.evaluate(()=>{const el=document.querySelector('.stats-compact');return {bottom:el.getBoundingClientRect().bottom,width:document.documentElement.scrollWidth,height:innerHeight}});
    assert(fit2.bottom<=fit2.height+1&&fit2.width<=320,format+' advanced screen overflow '+JSON.stringify(fit2));

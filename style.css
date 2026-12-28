@@ -972,17 +972,16 @@ body.coach-live-mode #dialog .stats-dorsals button{min-height:48px;font-size:1.1
 .stats-simple-court.secondary{display:grid;gap:5px;padding:7px;background:#fff;border:1px solid var(--line);border-radius:12px;width:100%;text-align:center;color:var(--ink)}
 .stats-simple-court-head{display:flex;align-items:center;justify-content:space-between;font-size:.86rem;gap:8px}
 .stats-simple-court-head>span{color:#04799e;font-size:.77rem}
-.stats-court-preview{display:grid;position:relative;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(2,minmax(32px,1fr));gap:4px; padding:7px;border:2px solid #fff;outline:1px solid #204b74;border-radius:7px;isolation:isolate;background:linear-gradient(to bottom,var(--court-attack) 0%,var(--court-attack) 34%,var(--court-defense) 34%,var(--court-defense) 100%)}
-.stats-court-preview::after{content:"";position:absolute;top:34%;left:0;right:0;border-top:1px solid #fff9;z-index:-1}
-.stats-mini-preview{background:var(--court-defense)}
-.stats-mini-preview::after{display:none}
-.stats-preview-net{position:absolute;top:0;left:2px;right:2px;border-top:3px solid #fff;z-index:-1}
+/* Share the standard FVCL court: net, boundary and attack line. */
+.stats-simple-court .stats-court-preview{width:100%;aspect-ratio:1.35/1;min-height:0;max-height:390px;padding:12px}
+.stats-simple-court .stats-court-preview .grid3{gap:8px;min-height:0}
 .stats-preview-zone{display:flex;align-items:center;justify-content:center;min-width:0}
-.stats-preview-player{display:grid;place-items:center;min-width:35px;height:35px;border-radius:50%;background:var(--team-fill);color:var(--text);border:2px solid #fff;font-size:.95rem;font-weight:800;box-shadow:0 1px 3px #0004}
-.stats-mini-preview .stats-preview-z1{grid-column:2}
+.stats-preview-player{display:grid;place-items:center;width:clamp(42px,12vw,58px);height:clamp(42px,12vw,58px);border-radius:50%;background:var(--team-fill);color:var(--text);border:2px solid #fff;font-size:clamp(1.05rem,4vw,1.35rem);font-weight:800;box-shadow:0 2px 5px #071a3280}
+.stats-court-preview.mini-formation .stats-preview-z1{grid-column:2}
 .stats-simple-empty{font-size:.72rem;text-align:center;color:var(--muted)}
 .stats-simple-nav{grid-template-columns:repeat(2,minmax(0,1fr)) 44px}
-@media(max-height:700px){.stats-simple-mode .stats-scorecard{padding:5px}.stats-simple-mode .stats-scorevalue{font-size:2.25rem}.stats-simple-mode .stats-point{min-height:44px}.stats-simple-mode .stats-preview-player{height:31px;min-width:31px}.stats-simple-mode .stats-court-preview{grid-template-rows:repeat(2,minmax(30px,1fr))}}
+@media(max-height:700px){.stats-simple-mode .stats-scorecard{padding:5px}.stats-simple-mode .stats-scorevalue{font-size:2.25rem}.stats-simple-mode .stats-point{min-height:44px}.stats-simple-mode .stats-preview-player{width:42px;height:42px}.stats-simple-court .stats-court-preview{aspect-ratio:1.5/1;max-height:230px}}
+@media (orientation:landscape) and (max-height:500px){.stats-simple-court .stats-court-preview{aspect-ratio:1.65/1;max-height:190px}}
 @media(max-width:360px){.stats-compact .stats-setline .stats-mode-button{min-width:80px;padding:4px 6px;font-size:.74rem}.stats-compact .stats-setline{gap:4px}.stats-compact .stats-setline #statsCourt{padding:4px 6px;font-size:.72rem}}
 
 /* Dorsales de la rotación actual primero; banquillo bajo demanda. */
