@@ -927,3 +927,17 @@ body.coach-live-mode #dialog .stats-dorsals button{min-height:48px;font-size:1.1
 .cr-legend-team .club-crest-left,.cr-teams .club-crest-left{left:-6px}
 .cr-legend-team .club-crest-right,.cr-teams .club-crest-right{right:-6px}
 .cr-legend-team .club-crest{mix-blend-mode:multiply}
+
+/* 1.81 · Las caras del sorteo se personalizan con escudos grabados sobre metal. */
+.coin-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;width:100%}
+.coin-pair>div{min-width:0;background:#f3f8fa;border:1px solid #dbe4ec;border-radius:9px;padding:7px 5px;display:grid;gap:3px;align-content:center}
+.coin-side-label{font-size:.68rem;color:#52687c;font-weight:650}
+.coin-pair strong{font-size:.84rem;line-height:1.2;overflow-wrap:anywhere}
+.coin-personal{isolation:isolate}
+.coin-engraving{position:absolute;inset:8px;display:grid;place-items:center;overflow:hidden;border-radius:50%;pointer-events:none;mix-blend-mode:multiply}
+.coin-kind-club .coin-engraving img{position:absolute;width:136%;height:136%;max-height:none;max-width:none;object-fit:contain;opacity:.67;transform:translateY(-5%) rotate(-12deg);mask-image:radial-gradient(circle,#000 24%,#000e 39%,#0008 53%,transparent 69%);-webkit-mask-image:radial-gradient(circle,#000 24%,#000e 39%,#0008 53%,transparent 69%);filter:none}
+.coin-back.coin-kind-club .coin-engraving img{transform:translateY(-5%) rotate(12deg)}
+.coin-personal .coin-team-label{position:absolute;z-index:1;bottom:15%;left:10%;width:80%;color:#102b4e;font-size:clamp(.65rem,2.7vw,.92rem);font-weight:850;line-height:1.12;text-align:center;padding:5px 3px;border-radius:10px;background:#f7fbfbe3;box-shadow:0 1px 5px #102b4e0e;overflow-wrap:anywhere;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}
+.coin-personal.coin-kind-federation>img{width:77%;height:auto;max-height:56%;object-fit:contain;transform:translateY(-14%);filter:none}
+.coin-toss:has(.coin-pair) .coin-stage{height:clamp(195px,57vw,280px)}
+@media(max-height:500px) and (orientation:landscape){.coin-toss:has(.coin-pair) .coin-stage{height:205px}}
