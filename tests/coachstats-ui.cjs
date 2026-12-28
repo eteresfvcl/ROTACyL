@@ -89,4 +89,21 @@ click('[data-cr-tab]','crTab','players');assert(run("app.innerHTML.includes('Acc
 run("coachStatsLive();$('#statsMore').onclick();$('#statsFinish').onclick()");screen('coachreport');assert.equal(run('statsActive().finished'),true);run('coachReport()');assert(run("app.innerHTML.includes('Seguimiento finalizado')"));run("$('#crBack').onclick()");screen('stats');run('coachStatsHome()');click('[data-coach-open]','coachOpen',id);screen('coachreport');
 console.log('PASS coach report navigation, tab interaction, finish and reopen saved final report');
 
-run("statsActive().names={A:'Río Duero Soria',B:'AULE'};statsTab='teams';navigate('statslive');coachStatsLive()");assert(run("(app.innerHTML.match(/class=\"club-crest club-crest-(left|right)\"/g)||[]).length===2"));run("$('#statsOpenSummary').onclick()");assert(run("modal.innerHTML.includes('club-crest-inline')"));run("closeModal()");flush();run("openCoachReport();coachReport()");assert(run("app.innerHTML.includes('club-crest-left')&&app.innerHTML.includes('club-crest-right')"));console.log('PASS official club crests in coach score, statistics and report');
+run("statsActive().names={A:'Río Duero Soria',B:'AULE'};statsTab='teams';navigate('statslive');coachStatsLive()");assert(run("(app.innerHTML.match(/class=\"club-crest club-crest-(left|right)\"/g)||[]).length===4"));run("$('#statsOpenSummary').onclick()");assert(run("modal.innerHTML.includes('club-crest-inline')"));run("closeModal()");flush();run("openCoachReport();coachReport()");assert(run("app.innerHTML.includes('club-crest-left')&&app.innerHTML.includes('club-crest-right')"));console.log('PASS official club crests in coach score, statistics and report');
+// Native competition filters in all new-match entry points, saved teams, manual and optional rival.
+run("navigate('coach');coachHome();$('#newCoachMatch').onclick()");
+const comp='CRE Alevín Masculino',official=run('E.competitionTeams['+JSON.stringify(comp)+']');
+get('#newCoachCompetition').value=comp;get('#newCoachCompetition').onchange();
+assert.equal(get('#newCoachFormat').value,'4x4');assert(get('#newCoachFormat').disabled);
+assert(!get('#newCoachNameSelectField').hidden);assert(get('#newCoachNameFreeField').hidden);
+for(const n of official){assert(get('#newCoachNameSelect').innerHTML.includes(n));assert(get('#newRivalNameSelect').innerHTML.includes(n))}
+get('#newCoachNameSelect').value=official[0];get('#newCoachNameSelect').onchange();
+get('#newRivalNameSelect').value=official[1];get('#newRivalNameSelect').onchange();
+assert.equal(get('#newCoachName').value,official[0]);assert.equal(get('#newRivalName').value,official[1]);
+[1,2,3,4].forEach(n=>pick('newOwn-',n));
+run("$('#newCoachPrepare').onclick()");screen('line');assert.equal(run('coach.competition'),comp);assert.equal(run('coach.format'),'4x4');assert.equal(run('coach.rival.name'),official[1]);
+run("coachLine();$('#coachStatsEntry').onclick()");get('#coachTrackServe').value='A';get('#coachTrackTarget').value='25';run("$('#coachTrackStart').onclick()");screen('statslive');assert.equal(run('statsActive().competition'),comp);assert.equal(run('RotaCoachReport.data(statsActive()).competition'),comp);
+run("editCoachRival(coach)");assert(get('#editRivalNameSelect').innerHTML.includes(official[1]));get('#editRivalNameSelect').value='__manual__';get('#editRivalNameSelect').onchange();assert(!get('#editRivalNameFreeField').hidden);get('#editRivalName').value='Rival amistoso';get('#editRivalSave').onclick();flush();assert.equal(run('statsActive().names.B'),'Rival amistoso');
+run("navigate('stats');coachStatsHome();$('#statsNew').onclick()");get('#newCoachCompetition').value=comp;get('#newCoachCompetition').onchange();get('#newCoachNameSelect').value='__manual__';get('#newCoachNameSelect').onchange();get('#newCoachName').value='Equipo externo';get('#newCoachPrepare').onclick();screen('line');assert.equal(run('coach.name'),'Equipo externo');assert.equal(run('coach.rival.name'),'');assert.equal(run('coach.competition'),comp);
+run("navigate('coach');coachHome();$('#newCoachMatch').onclick()");assert(get('#newCoachNameSelectField').hidden);assert(!get('#newCoachNameFreeField').hidden);assert(!get('#newCoachFormat').disabled);
+console.log('PASS native competition filters, 4x4 profile, manual team, optional opponent and competition persisted to tracking and report');

@@ -880,3 +880,31 @@ body.coach-live-mode #dialog .stats-dorsals button{min-height:48px;font-size:1.1
 .cr-legend .club-crest-inline{width:23px;height:23px}
 .cr-legend span{align-items:center}
 @media(max-width:420px){.club-crest-inline{width:1.35em;height:1.35em}.stats-teamtag .club-crest-inline{width:1em;height:1em}}
+
+/* 1.79 · Marca de agua sobredimensionada, recortada por el borde del control. */
+.coach-competition{margin:0;text-align:center}
+.score .club-crest-left,.score .club-crest-right,
+.stats-scorecard .club-crest-left,.stats-scorecard .club-crest-right,
+.cr-scorecard .club-crest-left,.cr-scorecard .club-crest-right{
+ top:50%;height:145%;width:auto;max-width:none;opacity:.16;
+}
+.score .club-crest-left,.stats-scorecard .club-crest-left,.cr-scorecard .club-crest-left{left:-22%}
+.score .club-crest-right,.stats-scorecard .club-crest-right,.cr-scorecard .club-crest-right{right:-22%}
+.stats-point{position:relative;isolation:isolate;overflow:hidden}
+.stats-point>span{position:relative;z-index:1}
+.ref-team-controls .pointbtn .club-crest,.stats-point .club-crest{
+ top:50%;height:185%;width:auto;max-width:none;opacity:.19;
+}
+.ref-team-controls .pointbtn .club-crest-left,.stats-point .club-crest-left{left:-8px}
+.ref-team-controls .pointbtn .club-crest-right,.stats-point .club-crest-right{right:-8px}
+/* Fade the graphic toward the central label instead of reducing type contrast. */
+.club-crest-left{mask-image:linear-gradient(to right,#000 40%,transparent 100%)}
+.club-crest-right{mask-image:linear-gradient(to left,#000 40%,transparent 100%)}
+.coach-court-header>.coach-competition{grid-column:1/-1}
+.match-preparation .team-color-button,#coachRival{position:relative;isolation:isolate;overflow:hidden}
+.match-preparation .team-color-button>span,#coachRival>span{position:relative;z-index:1}
+.match-preparation .team-color-button .club-crest,#coachRival .club-crest{
+ top:50%;height:185%;width:auto;max-width:none;opacity:.19;
+}
+.match-preparation .team-color-button .club-crest-left{left:-8px}
+.match-preparation .team-color-button .club-crest-right,#coachRival .club-crest-right{right:-8px}
