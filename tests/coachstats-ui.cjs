@@ -59,3 +59,26 @@ console.log('PASS unified draft reuses own and rival convocados, lineup and trac
 // A QR-only draft can be prepared and archived without creating a stats session.
 run("navigate('coach');coachHome();$('#newCoachMatch').onclick()");get('#newCoachName').value='QR solamente';get('#newCoachFormat').value='4x4';get('#newRivalName').value='';[1,2,3,4].forEach(n=>pick('newOwn-',n));run("$('#newCoachPrepare').onclick();coach.line=[1,2,3,4];coach.captain=1;saveCoach();coachLine();$('#nextCoachSet').onclick()");assert.equal(run('coach.set'),2);assert.equal(run('statsBook.sessions.length'),count+1);assert(run('coachDrafts.some(x=>x.id==='+JSON.stringify(id)+')'));const qrOnly=run('coach.id');
 run("navigate('stats');coachStatsHome()");assert(run("app.innerHTML.includes('QR solamente')&&app.innerHTML.includes('Club Este B')"));click('[data-coach-open]','coachOpen',id);screen('statslive');assert.equal(run('coach.id'),id);assert(run('coachDrafts.some(x=>x.id==='+JSON.stringify(qrOnly)+')'));console.log('PASS QR-only match, switching and archived drafts preserved');
+// Color synchronization includes legacy sessions, stored drafts and live match displays.
+run("coachStatsLive();$('#statsMore').onclick();$('#statsColors').onclick()");
+get('#statsColorA').value='#000000';get('#statsColorB').value='#ffffff';
+run("$('#statsColorsSave').onclick()");flush();
+assert.equal(run('statsActive().colors.A'),'#000000');assert.equal(run('coach.color'),'#000000');assert.equal(run('statsActive().colors.B'),'#ffffff');assert.equal(run('coach.rival.color'),'#ffffff');
+assert(run("app.innerHTML.includes('--team:#000000;--text:#ffffff')&&app.innerHTML.includes('--team:#ffffff;--text:#101e27')"));
+assert.equal(JSON.parse(memory.get('rotacyl:v1:coach')).color,'#000000');
+assert.equal(JSON.parse(memory.get('rotacyl:v1:coachStatsV1')).sessions.find(x=>x.coachId===id).colors.B,'#ffffff');
+run("$('#statsMore').onclick();$('#statsLine').onclick();coachLine()");
+get('#color').value='#ff0000';run("$('#color').oninput({target:$('#color')})");
+assert.equal(run('linkedStats(coach).colors.A'),'#ff0000');assert.equal(run('coach.color'),'#ff0000');
+run("$('#coachStatsEntry').onclick();coachStatsLive()");
+assert(run("app.innerHTML.includes('--team:#ff0000;--text:#ffffff')"));
+run("$('#statsOpenSummary').onclick()");click('[data-stats-tab]','statsTab','teams');
+assert(run("modal.innerHTML.includes('stats-team-head')&&modal.innerHTML.includes('--team:#ff0000')&&modal.innerHTML.includes('--team:#ffffff')"));
+click('[data-stats-tab]','statsTab','rotations');assert(run("modal.innerHTML.includes('stats-bar-own')&&modal.innerHTML.includes('stats-bar-rival')&&modal.innerHTML.includes('A favor · Club Norte')&&modal.innerHTML.includes('En contra · Club Este B')"));run('closeModal()');flush();
+run("$('#statsCourt').onclick()");assert(run("modal.innerHTML.includes('stats-court')&&modal.innerHTML.includes('stats-zone-filled')&&modal.innerHTML.includes('--team:#ff0000')"));run('closeModal()');flush();
+console.log('PASS color updates from both tracking and alignment, persisted and used by scores, comparison and court');
+run("const oldColors=JSON.stringify(statsActive().colors);const oldDraft=JSON.stringify(coach);const writer=localStorage.setItem;localStorage.setItem=(k,v)=>{if(k.endsWith('coachStatsV1'))throw Error('quota');writer(k,v)};assert(!saveMatchColors(statsActive(),coach,'#222222','#eeeeee'));localStorage.setItem=writer;assert.equal(JSON.stringify(statsActive().colors),oldColors);assert.equal(JSON.stringify(coach),oldDraft)");
+assert.equal(JSON.parse(memory.get('rotacyl:v1:coach')).color,'#ff0000');
+console.log('PASS color synchronization rolls back draft on stats storage failure');
+run("const oldSession=statsBook.sessions.find(x=>!x.coachId);saveMatchColors(oldSession,null,'#123456','#654321');assert.equal(statsBook.sessions.find(x=>x.id===oldSession.id).colors.A,'#123456');assert.equal(coach.color,'#ff0000')");
+console.log('PASS legacy session colors can change without altering current draft');
