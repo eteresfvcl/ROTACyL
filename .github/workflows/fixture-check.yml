@@ -1,0 +1,17 @@
+name: ROTACyL · calendario FVCL
+on:
+  push:
+    branches:
+      - develop/1.90-calendar
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  calendar:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - run: python -m pip install beautifulsoup4==4.13.4
+      - name: Leer calendarios públicos
+        run: python scripts/update-fixtures.py
