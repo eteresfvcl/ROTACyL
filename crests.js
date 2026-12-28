@@ -13,6 +13,38 @@
  function src(name,comp){return images[resolve(name,comp)]||''}
  function html(name,comp,style='inline'){const s=src(name,comp);return s?'<img class="club-crest club-crest-'+(['left','right'].includes(style)?style:'inline')+'" src="'+s+'" alt="" aria-hidden="true" draggable="false">':''}
  function load(name,comp){const s=src(name,comp);return !s||typeof Image==='undefined'?Promise.resolve(null):new Promise(resolve=>{const im=new Image();im.onload=()=>resolve(im);im.onerror=()=>resolve(null);im.src=s})}
+ // Report exports share a feathered, outward-facing watermark. The bitmap is
+ // masked on its own canvas so destination-in never erases report content.
+ const featherCache=new WeakMap();
+ function feather(im){
+  if(featherCache.has(im))return featherCache.get(im);
+  const c=document.createElement('canvas'),n=240;c.width=n;c.height=n;
+  const k=c.getContext('2d'),iw=im.naturalWidth||im.width,ih=im.naturalHeight||im.height;
+  if(!iw||!ih)return null;
+  const scale=n/Math.max(iw,ih),w=iw*scale,h=ih*scale;
+  k.drawImage(im,(n-w)/2,(n-h)/2,w,h);
+  k.globalCompositeOperation='destination-in';
+  const mask=k.createRadialGradient(n/2,n/2,n*.23,n/2,n/2,n*.50);
+  mask.addColorStop(0,'rgba(0,0,0,1)');mask.addColorStop(.58,'rgba(0,0,0,.82)');mask.addColorStop(1,'rgba(0,0,0,0)');
+  k.fillStyle=mask;k.fillRect(0,0,n,n);k.globalCompositeOperation='source-over';
+  featherCache.set(im,c);return c;
+ }
+ function watermark(ctx,im,x,y,w,h,side='left',options={}){
+  if(!im||w<=0||h<=0)return;
+  const art=feather(im);if(!art)return;
+  const right=side==='right',size=Math.min(h*(options.scale||1.85),w*1.35);
+  const cx=right?x+w-size*.30:x+size*.30,cy=y+h/2;
+  ctx.save();
+  try{
+   ctx.beginPath();
+   if(options.radius&&ctx.roundRect)ctx.roundRect(x,y,w,h,options.radius);else ctx.rect(x,y,w,h);
+   ctx.clip();ctx.globalAlpha=options.opacity??.24;
+   // White paper/background is neutral with multiply; no white JPEG rectangle.
+   if(options.multiply)ctx.globalCompositeOperation='multiply';
+   ctx.translate(cx,cy);ctx.rotate((right?1:-1)*12*Math.PI/180);
+   ctx.drawImage(art,-size/2,-size/2,size,size);
+  }finally{ctx.restore()}
+ }
  const names=()=>Object.keys(aliases).sort((a,b)=>a.localeCompare(b,"es"));
- const api={resolve,src,html,load,names};g.RotaCrests=api;if(typeof module!=='undefined'&&module.exports)module.exports=api;
+ const api={resolve,src,html,load,names,watermark};g.RotaCrests=api;if(typeof module!=='undefined'&&module.exports)module.exports=api;
 })(globalThis);

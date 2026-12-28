@@ -908,3 +908,22 @@ body.coach-live-mode #dialog .stats-dorsals button{min-height:48px;font-size:1.1
 }
 .match-preparation .team-color-button .club-crest-left{left:-8px}
 .match-preparation .team-color-button .club-crest-right,#coachRival .club-crest-right{right:-8px}
+
+/* 1.80 · Los informes usan escudos grandes y con bordes suaves, nunca una pegatina. */
+.cr-scorecard .club-crest-left,.cr-scorecard .club-crest-right,
+.cr-legend-team .club-crest-left,.cr-legend-team .club-crest-right,
+.cr-teams .club-crest-left,.cr-teams .club-crest-right{
+ border-radius:0;background:transparent;
+ mask-image:radial-gradient(circle, #000 30%, #000b 45%, transparent 70%);
+ -webkit-mask-image:radial-gradient(circle, #000 30%, #000b 45%, transparent 70%);
+}
+.cr-scorecard .club-crest-left,.cr-scorecard .club-crest-right{height:185%;opacity:.23}
+.cr-scorecard .club-crest-left{left:-22%}.cr-scorecard .club-crest-right{right:-22%}
+.cr-legend>.cr-legend-team,.cr-teams>button{position:relative;isolation:isolate;overflow:hidden;min-width:0}
+.cr-legend>.cr-legend-team{padding:5px 3px;min-height:34px;background:#f4f7fa;border-radius:6px}
+.cr-legend-team>b,.cr-legend-team>i,.cr-teams>button>span{position:relative;z-index:1}
+.cr-legend-team>b{font:inherit}
+.cr-legend-team .club-crest,.cr-teams .club-crest{height:185%;width:auto;max-width:none;opacity:.22;top:50%}
+.cr-legend-team .club-crest-left,.cr-teams .club-crest-left{left:-6px}
+.cr-legend-team .club-crest-right,.cr-teams .club-crest-right{right:-6px}
+.cr-legend-team .club-crest{mix-blend-mode:multiply}
