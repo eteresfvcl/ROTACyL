@@ -7,6 +7,6 @@ const check=JSON.parse(app.match(/const assets=(\[[^\]]+\])/)[1].replace(/'/g,'"
 assert.deepEqual(check,assets);
 for(const a of assets)assert(fs.existsSync(path.join(root,a.split('?')[0])),a);
 console.log('PASS offline checker matches service worker and real assets');
-for(const a of ['style.css?v=1.85','app.js?v=1.85','backup.js?v=1.85','storage.js?v=1.85','history-db.js?v=1.85','journal.js?v=1.85','migration.js?v=1.85','bootstrap.js?v=1.85','crests.js?v=1.85','coachstats.js?v=1.85','coachreport.js?v=1.85','report.js?v=18']){assert(index.includes(a));assert(assets.includes(a))}
-assert(index.includes('versión 1.85'));console.log('PASS consistent release versions');
-assert(app.includes('href="guia-rotacyl.pdf?v=1.85"'));assert(assets.includes('guia-rotacyl.pdf'));assert(assets.includes('guia-rotacyl.pdf?v=1.85'));assert(fs.readFileSync(path.join(root,'guia-rotacyl.pdf')).subarray(0,5).toString()==='%PDF-');console.log('PASS guide linked and cached');
+for(const a of ['style.css?v=1.86','app.js?v=1.86','backup.js?v=1.86','storage.js?v=1.86','history-db.js?v=1.86','journal.js?v=1.86','migration.js?v=1.86','bootstrap.js?v=1.86','crests.js?v=1.86','coachstats.js?v=1.86','coachreport.js?v=1.86','report.js?v=18']){assert(index.includes(a));assert(assets.includes(a))}
+assert(index.includes('versión 1.86'));console.log('PASS consistent release versions');
+assert(app.includes('href="guia-rotacyl.pdf?v=1.86"'));assert(assets.includes('guia-rotacyl.pdf'));assert(assets.includes('guia-rotacyl.pdf?v=1.86'));assert(fs.readFileSync(path.join(root,'guia-rotacyl.pdf')).subarray(0,5).toString()==='%PDF-');console.log('PASS guide linked and cached');

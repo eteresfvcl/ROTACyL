@@ -61,10 +61,20 @@ async function modesTest(){
    assert((await p.locator('#statsCourt').innerText()).includes('Giro 1'));
    await p.locator('#statsCourt').click();await p.locator('#statsSetterA').selectOption('1');await p.locator('[data-save-court="A"]').click();
    assert((await p.locator('#statsCourt').innerText()).includes('R1'));assert.equal(await p.locator('.stats-preview-setter').count(),1);
+   assert.equal(await p.locator('.stats-preview-serving').count(),0);
+   const diamond=await p.locator('.stats-preview-setter').evaluate(el=>({shape:getComputedStyle(el,'::before').transform,outline:getComputedStyle(el,'::before').outlineStyle,number:el.textContent}));
+   assert.notEqual(diamond.shape,'none');assert.equal(diamond.outline,'none');assert.equal(diamond.number,'1');
    await p.locator('[data-stats-timeout="A"]').click();assert.equal(await p.locator('#clock').innerText(),'00:30');await p.waitForFunction(()=>document.querySelector('#clock')?.textContent==='00:29');await p.locator('#timeEnd').click();
    assert.equal(await p.evaluate(()=>RotaCoachStats.court(statsActive(),'A').timeouts),1);
    await p.locator('[data-stats-point="A"]').click();
-   assert((await p.locator('#statsCourt').innerText()).includes('R'+size));assert.equal(await p.evaluate(()=>RotaCoachStats.current(statsActive()).pending),false);
+   assert((await p.locator('#statsCourt').innerText()).includes('R'+size));
+   assert.equal(await p.locator('.stats-preview-serving').innerText(),'2');assert.equal(await p.locator('.stats-preview-setter').innerText(),'1');assert.equal(await p.locator('.stats-preview-serving.stats-preview-setter').count(),0);
+   // The setter can also be the server: these visual cues must coexist.
+   await p.locator('#statsCourt').click();await p.locator('#statsSetterA').selectOption('2');await p.locator('[data-save-court="A"]').click();
+   assert.equal(await p.locator('.stats-preview-serving.stats-preview-setter').innerText(),'2');
+   assert.equal(await p.locator('.stats-preview-serving.stats-preview-setter').evaluate(el=>getComputedStyle(el,'::before').outlineColor),'rgb(250, 204, 21)');
+   await p.locator('#statsCourt').click();await p.locator('#statsSetterA').selectOption('1');await p.locator('[data-save-court="A"]').click();
+assert.equal(await p.evaluate(()=>RotaCoachStats.current(statsActive()).pending),false);
    assert.equal(await p.evaluate(()=>RotaCoachStats.court(statsActive(),'A').line[0]),2);
    await p.locator('#statsMode').click();assert.equal(await p.getByRole('button',{name:/Experto/}).isEnabled(),false);
    await p.locator('[data-tracking-mode="advanced"]').click();await p.locator('[data-stats-action="attack"]').waitFor();await p.locator('[data-stats-point="A"]').click();await p.locator('[data-stats-action="attack"]').click();

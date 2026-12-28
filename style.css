@@ -989,4 +989,8 @@ body.coach-live-mode #dialog .stats-dorsals button{min-height:48px;font-size:1.1
 .stats-dorsal-label{font-size:.85rem;color:var(--ink);text-align:center}
 #statsRestToggle{min-height:44px}
 
-.stats-preview-setter{outline:3px solid #facc15;outline-offset:3px}
+/* El rombo distingue al colocador; el amarillo identifica exclusivamente el saque. */
+.stats-preview-setter{position:relative;isolation:isolate;border:0;border-radius:0;background:transparent;box-shadow:none}
+.stats-preview-setter::before{content:"";position:absolute;inset:14%;transform:rotate(45deg);background:var(--team-fill);border:2px solid #fff;border-radius:3px;box-shadow:0 2px 5px #071a3280;z-index:-1}
+.stats-preview-serving:not(.stats-preview-setter){outline:3px solid #facc15;outline-offset:1px}
+.stats-preview-setter.stats-preview-serving::before{outline:3px solid #facc15;outline-offset:1px}
