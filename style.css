@@ -758,3 +758,15 @@ body.coach-live-mode #dialog .stats-dorsals button{min-height:48px;font-size:1.1
  .stats-fixed-action{padding:3px 4px;gap:3px}
  .stats-action-heading{height:19px}
 }
+/* One trainer match: home, shared preparation, optional tracking. */
+.coach-home-links button{min-height:64px;font-size:.95rem}
+.coach-match-home #resumeCoach{min-height:66px}
+.coach-court-header>.row.spread,.coach-court-header>#coachRival,.coach-court-header>.coach-match-settings{grid-column:1/-1}
+.coach-match-settings,.coach-roster-panel{min-width:0}
+.coach-match-settings{border:1px solid var(--line);border-radius:10px;padding:10px}
+.coach-match-settings>summary,.coach-roster-panel>summary{font-weight:750;cursor:pointer;color:var(--ink)}
+.coach-match-settings[open]>summary,.coach-roster-panel[open]>summary{margin-bottom:10px}
+.coach-match-settings>.field,.coach-match-settings>details{margin-top:9px}
+.coach-court-header>#coachRival{min-height:44px;background:#eef6fa;border-color:#bdd7e5}
+.coach-formation-actions #coachStatsEntry{grid-column:1/-1;min-height:48px;border-color:#89bed3;color:#04799e}
+.qr #qrFollow{margin:4px 0 8px;min-height:48px}
