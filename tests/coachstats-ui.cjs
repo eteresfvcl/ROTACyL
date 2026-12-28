@@ -1,6 +1,6 @@
 const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm'),path=require('node:path');
 const root=path.join(__dirname,'..'),elements=new Map(),events={},memory=new Map();
-const el=()=>({style:{setProperty(){}},addEventListener(){},classList:{toggle(){},add(){},remove(){}},setAttribute(){},appendChild(){},prepend(){},close(){this.open=false},showModal(){this.open=true},open:false,hidden:false,textContent:'',value:'',innerHTML:''});
+const el=()=>({querySelectorAll(sel){const attr=sel.slice(1,-1),camel=attr.slice(5).replace(/-([a-z])/g,(_,x)=>x.toUpperCase());const list=[...this.innerHTML.matchAll(new RegExp(attr+'="([^"]*)"','g'))].map(m=>{const b=el();b.dataset={[camel]:m[1]};return b});this.scoped??={};this.scoped[sel]=list;return list},style:{setProperty(){}},addEventListener(){},classList:{toggle(){},add(){},remove(){}},setAttribute(){},appendChild(){},prepend(){},close(){this.open=false},showModal(){this.open=true},open:false,hidden:false,textContent:'',value:'',innerHTML:''});
 const get=s=>{if(!elements.has(s))elements.set(s,el());return elements.get(s)};
 const base='file:///index.html';
 let entries=[null],urls=[base],position=0,pending=null,exited=false,hashOnly=false;
@@ -16,10 +16,13 @@ const run=s=>vm.runInContext(s,ctx);
 const screen=p=>assert.equal(run('page'),p);
 const open=()=>run('dialog.open');
 
-run("render=()=>{};navigate('stats');coachStatsHome();$('#statsNew').onclick()");
+run("render=()=>{};teams=[{id:'saved',name:'Club Norte',format:'6x6',color:'#04799e',roster:[3,5],liberos:[]}];navigate('stats');coachStatsHome();$('#statsNew').onclick()");
 assert(open());assert(run("modal.innerHTML.includes('Nuevo seguimiento')&&!modal.innerHTML.includes('stMode')&&!modal.innerHTML.includes('Complejo')"));
-for(const [k,v] of Object.entries({NameA:'Club Norte',NameB:'Club Sur',ColorA:'#04799e',ColorB:'#a62c35',RosterA:'3, 5, 7',RosterB:'',Format:'6x6',Number:'1',Target:'3',Serve:'A'}))get('#st'+k).value=v;
-run("$('#stStart').onclick()");screen('statslive');assert.equal(run('statsActive().mode'),'simple');assert(!open());run("coachStatsLive()");assert(run("app.innerHTML.includes('Club Norte')"));
+for(const [k,v] of Object.entries({NameA:'Club Norte',NameB:'Club Sur',ColorA:'#04799e',ColorB:'#a62c35',Format:'6x6',Number:'1',Target:'3',Serve:'A'}))get('#st'+k).value=v;
+assert(run("modal.innerHTML.includes('stA-rosterGrid')&&modal.innerHTML.includes('stB-rosterGrid')&&!modal.innerHTML.includes('id=\"stRosterA\"')"));
+const pick=(prefix,n)=>{const e=get('#'+prefix+'rosterGrid').scoped['[data-roster-number]'].find(b=>Number(b.dataset.rosterNumber)===n);assert(e);e.onclick()};
+get('#stSaved').value='saved';run("$('#stSaved').onchange({target:$('#stSaved')})");assert(get('#stA-rosterChosen').innerHTML.includes('data-remove-number="3"'));pick('stA-',7);pick('stA-',5);pick('stA-',5);get('#stB-rosterRange').value='61';get('#stB-rosterRange').onchange();pick('stB-',99);get('#stB-rosterRange').value='1';get('#stB-rosterRange').onchange();pick('stB-',9);assert.equal(get('#stRosterSummaryA').textContent,'Club Norte · 3 convocados');assert.equal(get('#stRosterSummaryB').textContent,'Club Sur · 2 convocados');
+run("$('#stStart').onclick()");screen('statslive');assert.equal(run('statsActive().rosters.A.join(",")'),'3,5,7');assert.equal(run('statsActive().rosters.B.join(",")'),'9,99');console.log('PASS roster picker preloads saved team, independent touch selection and range 61–99');assert.equal(run('statsActive().mode'),'simple');assert(!open());run("coachStatsLive()");assert(run("app.innerHTML.includes('Club Norte')"));
 const click=(s,k,v)=>{const b=dataButtons.get(s).find(x=>x.dataset[k]===v);assert(b,s+' '+v);b.onclick()};
 click('[data-stats-point]','statsPoint','A');assert(run("app.innerHTML.includes('Punto Club Norte')"));click('[data-stats-action]','statsAction','ace');click('[data-stats-dorsal]','statsDorsal','3');flush();assert.equal(run("RotaCoachStats.counts(statsActive().sets,'A',3).values.ace"),1);
 click('[data-stats-point]','statsPoint','B');click('[data-stats-action]','statsAction','attack');get('#statsDorsal').value='14';run("$('#statsDorsalSave').onclick()");flush();assert.equal(run("RotaCoachStats.counts(statsActive().sets,'B',14).positive"),1);
@@ -40,7 +43,7 @@ run("$('#statsOpenSummary').onclick()");click('[data-stats-tab]','statsTab','pla
 run("closeModal()");flush();run("$('#statsUndo').onclick()");assert.equal(run("RotaCoachStats.counts(statsActive().sets,'B','staff').sanctions"),0);console.log('PASS expanded catalogue, sanction staff UI, separate statistics and undo');
 run("$('#statsMore').onclick()");assert(run("!modal.innerHTML.includes('statsSwitchMode')&&!modal.innerHTML.includes('complejo')"));run('closeModal()');flush();
 // A previously saved complex match stays intact, but uses the simple interface only.
-run("statsActive().mode='complex';coachStatsLive();$('#statsCourt').onclick()");assert(run("modal.innerHTML.includes('statsZoneA1')&&!modal.innerHTML.includes('statsZoneB1')"));run('closeModal()');flush();
+run("statsActive().mode='complex';coachStatsLive();$('#statsCourt').onclick()");assert(run("modal.innerHTML.includes('statsZoneA1')&&!modal.innerHTML.includes('statsZoneB1')&&modal.innerHTML.includes('courtA-rosterGrid')"));pick('courtA-',8);click('[data-stats-roster]','statsRoster','A');assert.equal(run('statsActive().rosters.A.join(",")'),'3,5,7,8');run('closeModal()');flush();
 const beforePts=run('RotaCoachStats.current(statsActive()).events.length');click('[data-stats-point]','statsPoint','B');click('[data-stats-action]','statsAction','ace');get('#statsDorsal').value='14';run("$('#statsDorsalSave').onclick()");flush();click('[data-stats-action]','statsAction','receiveError');assert(!open());assert.equal(run('RotaCoachStats.current(statsActive()).events.length'),beforePts+1);assert.equal(run('RotaCoachStats.current(statsActive()).events.at(-1).linked'),null);assert.equal(run('statsActive().mode'),'complex');
 click('[data-stats-timeout]','statsTimeout','A');assert.equal(run("RotaCoachStats.court(statsActive(),'A').timeouts"),1);run("$('#statsUndo').onclick()");assert.equal(run("RotaCoachStats.court(statsActive(),'A').timeouts"),0);
 click('[data-stats-change]','statsChange','B');run("$('#statsSubCount').onclick()");flush();assert.equal(run("RotaCoachStats.court(statsActive(),'B').changes"),1);
