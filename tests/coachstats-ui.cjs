@@ -111,3 +111,12 @@ run("editCoachRival(coach)");assert(get('#editRivalNameSelect').innerHTML.includ
 run("navigate('stats');coachStatsHome();$('#statsNew').onclick()");get('#newCoachCompetition').value=comp;get('#newCoachCompetition').onchange();get('#newCoachNameSelect').value='__manual__';get('#newCoachNameSelect').onchange();get('#newCoachName').value='Equipo externo';get('#newCoachPrepare').onclick();screen('line');assert.equal(run('coach.name'),'Equipo externo');assert.equal(run('coach.rival.name'),'');assert.equal(run('coach.competition'),comp);
 run("navigate('coach');coachHome();$('#newCoachMatch').onclick()");assert(get('#newCoachNameSelectField').hidden);assert(!get('#newCoachNameFreeField').hidden);assert(!get('#newCoachFormat').disabled);
 console.log('PASS native competition filters, 4x4 profile, manual team, optional opponent and competition persisted to tracking and report');
+get('#newCoachCompetition').value=comp;get('#newCoachCompetition').onchange();
+get('#newCoachNameSelect').value=official[1];get('#newCoachNameSelect').onchange();
+get('#newRivalNameSelect').value=official[0];get('#newRivalNameSelect').onchange();
+get('#newCoachOwnSide').value='B';get('#newCoachEncounterDate').value='2027-01-16';get('#newCoachEncounterRound').value='8';
+get('#newCoachPrepare').onclick();screen('line');
+assert.equal(run('coach.side'),'B');assert.equal(run('coach.matchIdentity.home.name'),official[0]);assert.equal(run('coach.matchIdentity.away.name'),official[1]);
+const sharedKey=run('coach.matchIdentity.key');
+run("coachLine();$('#coachStatsEntry').onclick()");get('#coachTrackServe').value='A';run("$('#coachTrackStart').onclick()");screen('statslive');assert.equal(run('statsActive().matchIdentity.key'),sharedKey);
+console.log('PASS visiting coach has canonical local/visitor identity and tracking keeps identity');

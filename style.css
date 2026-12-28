@@ -1040,3 +1040,11 @@ body.coach-live-mode #dialog .stats-dorsals button{min-height:48px;font-size:1.1
 #coachSetterField{margin-top:12px}
 
 .home-tools #backupSettings{grid-column:1/-1}
+
+/* Identificación del encuentro: solo en preparación y datos, no en el marcador. */
+.encounter-fields{display:grid;gap:8px;min-width:0}
+.encounter-more,.encounter-info{border:1px solid #d5e0e9;border-radius:12px;background:#f4f8fc;padding:10px 12px;color:#163653;min-width:0}
+.encounter-more summary,.encounter-info summary{font-weight:600;cursor:pointer}
+.encounter-more[open] summary,.encounter-info[open] summary{margin-bottom:10px}
+.encounter-code{border-radius:8px;padding:8px 10px;background:#eaf1f7;color:#31526e;overflow-wrap:anywhere;word-break:break-word;font-size:.81rem;line-height:1.35}
+.encounter-code.has-code{color:#143858;font-weight:600;font-variant-numeric:tabular-nums}

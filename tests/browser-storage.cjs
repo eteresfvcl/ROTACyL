@@ -165,4 +165,24 @@ assert.equal(await p.evaluate(()=>RotaCoachStats.current(statsActive()).pending)
   assert.deepEqual(errors,[]);
  }finally{await b.close()}
 }
-(async()=>{await smoke(chromium,'Chromium');await smoke(webkit,'WebKit');await appTest();await preparationTest(chromium,'Chromium');await preparationTest(webkit,'WebKit');await liberoTest(chromium,'Chromium');await liberoTest(webkit,'WebKit');await modesTest()})().catch(e=>{console.error(e);process.exitCode=1});
+async function identityTest(engine,name){
+ const b=await engine.launch({headless:true});try{
+  const c=await b.newContext({viewport:{width:390,height:844}}),p=await c.newPage(),errors=[];p.on('pageerror',e=>errors.push(e.message));p.on('dialog',d=>d.accept());
+  const comp='CRE Infantil Masculino',teams=E.competitionTeams[comp],date='2027-01-16';
+  await p.goto(BASE);await p.locator('#coachEntry').click();await p.locator('#newCoachMatch').click();
+  await p.locator('#newCoachCompetition').selectOption(comp);
+  await p.locator('#newCoachNameSelect').selectOption(teams[1]);await p.locator('#newRivalNameSelect').selectOption(teams[0]);
+  await p.locator('#newCoachOwnSide').selectOption('B');await p.locator('#newCoachEncounterDate').fill(date);await p.locator('#newCoachEncounterRound').fill('8');
+  assert((await p.locator('#newCoachEncounterCode').innerText()).includes('20270116'));
+  await p.locator('#newCoachPrepare').click();await p.locator('#coachStatsEntry').waitFor();
+  const key=await p.evaluate(()=>coach.matchIdentity.key);assert.equal(await p.evaluate(()=>coach.side),'B');
+  await p.locator('#coachStatsEntry').click();await p.locator('#coachTrackServe').selectOption('A');await p.locator('#coachTrackStart').click();
+  await p.locator('#statsCourt').waitFor();assert.equal(await p.evaluate(()=>statsActive().matchIdentity.key),key);
+  await p.locator('#home').click();await p.locator('#refEntry').click();await p.locator('#quickMatch').click();
+  await p.locator('#refNewComp').selectOption(comp);await p.locator('#refNewLocalSelect').selectOption(teams[0]);await p.locator('#refNewAwaySelect').selectOption(teams[1]);await p.locator('#refNewDate').fill(date);await p.locator('#refNewRound').fill('J08');
+  await p.locator('#refNewStart').click();await p.waitForFunction(()=>match?.meta?.matchIdentity);
+  assert.equal(await p.evaluate(()=>match.meta.matchIdentity.key),key);
+  assert.deepEqual(errors,[]);console.log('PASS '+name+' shared identity from real coach and referee forms');
+ }finally{await b.close()}
+}
+(async()=>{await smoke(chromium,'Chromium');await smoke(webkit,'WebKit');await appTest();await preparationTest(chromium,'Chromium');await preparationTest(webkit,'WebKit');await liberoTest(chromium,'Chromium');await liberoTest(webkit,'WebKit');await identityTest(chromium,'Chromium');await identityTest(webkit,'WebKit');await modesTest()})().catch(e=>{console.error(e);process.exitCode=1});

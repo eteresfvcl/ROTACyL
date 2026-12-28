@@ -73,6 +73,13 @@ await t('Deletion cancellation and storage failure preserve archive',async()=>{
  assert.equal(deleteArchivedMatch(103),false);assert.equal(archived.length,1);assert.equal(match.created,103);localStorage.setItem=save;
  match.finished=false;assert.equal(deleteArchivedMatch(103),false);assert.equal(archived.length,1);
 });
+await t('Referee new encounter identity and recovery',async()=>{
+ match=null;prepareRefEncounter();const comp='CRE Alevín Masculino',names=E.competitionTeams[comp];
+ $('#refNewComp').value=comp;$('#refNewComp').onchange();$('#refNewLocalSelect').value=names[0];$('#refNewLocalSelect').onchange();$('#refNewAwaySelect').value=names[1];$('#refNewAwaySelect').onchange();
+ $('#refNewDate').value='2027-01-16';$('#refNewRound').value='J08';$('#refNewStart').onclick();
+ assert(match);assert.equal(match.meta.matchIdentity.key,E.matchIdentity({competition:comp,format:'4x4',date:'2027-01-16',round:'8',home:names[0],away:names[1]}).key);
+ assert.equal(JSON.parse(localStorage.getItem('rotacyl:v1:recovery')).match.meta.matchIdentity.key,match.meta.matchIdentity.key);
+});
 console.log('TOTAL',count);
 })().catch(e=>{console.error(e);throw e});
 `,context);

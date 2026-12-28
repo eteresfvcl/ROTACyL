@@ -1,0 +1,14 @@
+const assert=require('node:assert/strict');require('../engine.js');const E=RotaEngine,S=require('../coachstats.js');
+const comp='CRE Alevín Femenino Liga Oro',names=E.competitionTeams[comp],d={competition:comp,date:'2027-01-16',format:'4x4',round:'J08',home:names[0],away:names[1]};
+const id=E.matchIdentity(d);assert(id);assert.equal(E.matchIdentity({...d,round:'Jornada 8',home:'  '+d.home.toUpperCase()+'  '}).key,id.key);
+for(const patch of [{date:'2027-01-17'},{round:'9'},{home:d.away,away:d.home},{format:'6x6'},{occurrence:2},{competition:'Amistoso'}])assert.notEqual(E.matchIdentity({...d,...patch}).key,id.key);
+for(const patch of [{date:''},{date:'2027-02-30'},{away:''},{away:'VISITANTE'},{away:d.home},{round:''}])assert.equal(E.matchIdentity({...d,...patch}),null);
+assert(E.matchIdentity({...d,competition:'Amistoso',round:''}));
+const ref='145615999',url='https://fvcl.es/es/tournament/1340427/match/'+ref+'/results';
+const o=E.matchIdentity({...d,officialRef:ref,round:''});assert.equal(o.key,E.matchIdentity({...d,officialRef:url}).key);
+assert.equal(E.refreshIdentity(o,{...d,officialRef:ref,date:'2027-01-18',round:''}).key,o.key);
+assert.equal(E.refreshIdentity(o,{...d,officialRef:url,home:'Otro equipo'}).official,null);
+assert.throws(()=>E.matchIdentity({...d,officialRef:'https://fvcl.es/es/tournament/1/match/'+ref+'/results'}));
+assert.throws(()=>E.matchIdentity({...d,officialRef:'https://other.invalid/es/tournament/1340427/match/'+ref+'/results'}));
+const a=S.newSession({nameA:d.home,nameB:d.away,format:d.format,number:1,serve:'A',target:25,matchIdentity:id}),b=S.newSession({nameA:d.away,nameB:d.home,format:d.format,number:1,serve:'A',target:25,matchIdentity:id});assert.equal(a.matchIdentity.key,b.matchIdentity.key);assert.notEqual(a.id,b.id);S.point(a,'A');assert.equal(S.current(b).events.length,0);
+console.log('PASS common match identity, independent observations, dates, rounds, sides, official references and corrections');

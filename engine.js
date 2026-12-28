@@ -508,6 +508,62 @@ E.isCompetition=name=>E.competitionGroups.some(([,names])=>names.includes(name))
  // Perfil activo para las competiciones FVCL de iniciación.
  E.isCupCompetition=name=>name==='Copa de España'||Object.hasOwn(copaTeams,name);
 E.isCupMini=name=>E.isCupCompetition(name)&&/^Copa de España 2026 · (Alevín|Benjamín)/.test(name);
+E.fvclCompetitionIds={
+ 'Liga de Segunda División Femenina Oro':1340439,
+ 'Liga de Segunda División Femenina Plata':1343152,
+ 'Liga de Segunda División Masculina':1340440,
+ 'Campeonato Junior Femenino de Castilla y León':1340423,
+ 'Campeonato Junior Masculino de Castilla y León':1340424,
+ 'CRE Juvenil Femenino Liga Oro':1340436,
+ 'CRE Juvenil Femenino Liga Plata':1340437,
+ 'CRE Juvenil Masculino':1340438,
+ 'CRE Cadete Femenino Liga Oro':1340433,
+ 'CRE Cadete Femenino Liga Plata':1340434,
+ 'CRE Cadete Femenino Liga Bronce':1343139,
+ 'CRE Cadete Masculino':1340435,
+ 'CRE Infantil Femenino Liga Oro':1340430,
+ 'CRE Infantil Femenino Liga Plata':1340431,
+ 'CRE Infantil Femenino Liga Bronce':1343151,
+ 'CRE Infantil Masculino':1340432,
+ 'CRE Alevín Femenino Liga Oro':1340427,
+ 'CRE Alevín Femenino Liga Plata':1340428,
+ 'CRE Alevín Masculino':1340429,
+ 'CRE Benjamín Femenino':1340425,
+ 'CRE Benjamín Masculino':1340426
+};
+// Shared match identity (not an observation ID). Equality uses full canonical keys, never
+// the abbreviated display code. Date changes do not change a supplied official reference.
+const identityName=v=>String(v||'').normalize('NFC').trim().replace(/\s+/g,' ').toLocaleLowerCase('es');
+const identitySlug=(v,n)=>String(v||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,n)||'X';
+const placeholderName=v=>!v||/^(local|visitante|rival|mi equipo|equipo [ab])$/i.test(v);
+const validDate=v=>{if(!/^\d{4}-\d{2}-\d{2}$/.test(v||''))return false;const d=new Date(v+'T00:00:00Z');return !isNaN(d)&&d.toISOString().slice(0,10)===v};
+E.seasonOf=date=>{if(!validDate(date))return null;const y=Number(date.slice(0,4))-(Number(date.slice(5,7))<7?1:0);return y+'/'+String(y+1).slice(-2)};
+E.identityRound=v=>{const x=identityName(v),m=x.match(/^(?:j(?:ornada)?\s*)?0*(\d{1,3})$/i);return m&&Number(m[1])>0?'J'+String(Number(m[1])).padStart(2,'0'):x.replace(/\s+/g,' ')};
+E.officialReference=(value,competition)=>{
+ const raw=String(value||'').trim();if(!raw)return null;const tournament=E.fvclCompetitionIds[competition];assert(tournament,'La referencia FVCL requiere una competición oficial de Castilla y León.');
+ let match=raw.match(/^\d{1,15}$/)?.[0];if(!match){let u;try{u=new URL(raw)}catch{}const p=u&&u.protocol==='https:'&&u.hostname==='fvcl.es'&&!u.port&&!u.username&&!u.password&&u.pathname.match(/^\/es\/tournament\/(\d+)\/match\/(\d{1,15})\/results\/?$/);assert(p&&Number(p[1])===tournament,'El enlace no corresponde a un partido de la competición FVCL seleccionada.');match=p[2]}
+ return {tournament:String(tournament),id:match,key:'fvcl:'+tournament+':'+match};
+};
+const canonicalTeam=(competition,name)=>{const normalized=identityName(name),official=(E.competitionTeams[competition]||[]).find(x=>identityName(x)===normalized);return {name:official||String(name||'').trim().replace(/\s+/g,' '),normalized,official:!!official}};
+E.teamIdentity=(competition,date,format,name)=>{const t=canonicalTeam(competition,name);if(!E.seasonOf(date)||placeholderName(t.normalized))return null;return {key:JSON.stringify(['team-v1',E.seasonOf(date),identityName(competition),format||'6x6',t.normalized]),name:t.name,official:t.official,competition,season:E.seasonOf(date)}};
+const digest=(v)=>{let a=2166136261,b=3335557771;for(let i=0;i<v.length;i++){a=Math.imul(a^v.charCodeAt(i),16777619)>>>0;b=Math.imul(b^v.charCodeAt(i),2246822519)>>>0}return a.toString(16).padStart(8,'0')+b.toString(16).padStart(8,'0').slice(0,4)};
+E.matchIdentity=d=>{
+ const competition=String(d.competition||'').trim(),date=String(d.date||''),format=d.format==='4x4'?'4x4':'6x6',round=E.identityRound(d.round),home=E.teamIdentity(competition,date,format,d.home),away=E.teamIdentity(competition,date,format,d.away),occurrence=Number(d.occurrence||1);
+ const official=E.officialReference(d.officialRef,competition);
+ if(!competition||!validDate(date)||!home||!away||home.key===away.key||!Number.isInteger(occurrence)||occurrence<1||occurrence>99||(!round&&competition!=='Amistoso'&&!official))return null;
+ const canonicalKey=JSON.stringify(['match-v1',date,identityName(competition),format,round||'amistoso',home.key,away.key,occurrence]);
+ const key=official?.key||canonicalKey,code=official?'FVCL-'+official.id:[date.replace(/-/g,''),identitySlug(competition,13),identitySlug(round||'AM',12),identitySlug(home.name,8),identitySlug(away.name,8),...(occurrence>1?['P'+occurrence]:[]),digest(canonicalKey)].join('_').toUpperCase();
+ return {version:1,key,canonicalKey,code,date,competition,round,format,occurrence,home,away,official};
+};
+// A corrected participant or category must not inherit a previously supplied reference.
+E.refreshIdentity=(prior,d)=>{
+ if(prior?.official&&d.officialRef){
+  let official;try{official=E.officialReference(d.officialRef,d.competition)}catch(e){if(d.officialRef===prior.official.id)d={...d,officialRef:''};else throw e}
+  if(official?.key===prior.official.key&&(identityName(prior.competition)!==identityName(d.competition)||prior.format!==(d.format==='4x4'?'4x4':'6x6')||identityName(prior.home.name)!==identityName(d.home)||identityName(prior.away.name)!==identityName(d.away)))d={...d,officialRef:''};
+ }
+ return E.matchIdentity(d);
+};
+
 // A category, not just the number of players, determines libero eligibility.
 E.liberoLimit=(competition,format)=>format==='4x4'||/\b(?:benjamin|alevin|infantil)(?:es)?\b/i.test(String(competition||'').normalize('NFD').replace(/[\u0300-\u036f]/g,''))?0:2;
 E.liberoError='Esta competición no permite líberos. Todos los dorsales convocados son jugadores de campo.';
