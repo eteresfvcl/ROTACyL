@@ -15,7 +15,7 @@
  const actions=['attack','block','ace','serveError','receiveError','setError','attackError','blockError','defenseError','netError','positionError','otherError','redCard'];
  const player=n=>n===null||n==='staff'||Number.isInteger(n)&&n>=1&&n<=99;
  const action=e=>obj(e)&&(e.action===null||actions.includes(e.action))&&(e.actor===null||team(e.actor))&&player(e.player);
- const op=o=>obj(o)&&team(o.team)&&int(o.at)&&(['line','change','timeout'].includes(o.type))&&(o.type!=='line'||line(o.line))&&(o.type!=='change'||player(o.out)&&player(o.in));
+ const op=o=>obj(o)&&team(o.team)&&int(o.at)&&(['line','change','timeout'].includes(o.type))&&(o.type!=='line'||line(o.line)&&(!own(o,'setter')||o.setter===null||o.line.includes(o.setter)))&&(o.type!=='change'||player(o.out)&&player(o.in));
  const statsSet=x=>obj(x)&&int(x.number)&&team(x.initialServe)&&int(x.target)&&x.target>0&&x.target<=99&&arr(x.events)&&x.events.every(e=>action(e)&&team(e.winner)&&team(e.server)&&(!e.linked||action(e.linked)))&&(!x.ops||arr(x.ops)&&x.ops.every(op));
  const stats=x=>id(x)&&int(x.created)&&pair(x.names)&&str(x.names.A)&&str(x.names.B)&&pair(x.colors)&&color(x.colors.A)&&color(x.colors.B)&&pair(x.rosters)&&digits(x.rosters.A)&&digits(x.rosters.B)&&arr(x.sets)&&x.sets.length>0&&x.sets.every(statsSet)&&typeof x.finished==='boolean';
  const list=(a,f)=>arr(a)&&a.every(f);

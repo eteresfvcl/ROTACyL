@@ -988,3 +988,5 @@ body.coach-live-mode #dialog .stats-dorsals button{min-height:48px;font-size:1.1
 .stats-dorsals[hidden]{display:none!important}
 .stats-dorsal-label{font-size:.85rem;color:var(--ink);text-align:center}
 #statsRestToggle{min-height:44px}
+
+.stats-preview-setter{outline:3px solid #facc15;outline-offset:3px}

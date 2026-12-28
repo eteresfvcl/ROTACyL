@@ -27,3 +27,11 @@ for(const format of ['6x6','4x4']){
  S.timeout(m,'A');S.sub(m,'A',line[1],size+1);assert.equal(S.court(m,'A').changes,1);S.setTrackingMode(m,'advanced');assert.equal(S.counts(m.sets,'A',1).positive,1);assert.equal(S.coverage(m.sets).total,3);assert.equal(S.court(m,'A').timeouts,1);assert.equal(S.trackingMode(JSON.parse(JSON.stringify(m))),'advanced');assert.throws(()=>S.setTrackingMode(m,'expert'));assert.equal(S.trackingMode(m),'advanced');
  delete m.trackingMode;assert.equal(S.trackingMode(m),'advanced');console.log('PASS tracking levels '+format+', automatic rotation, points without attribution, retained stats/counters, expert unavailable, legacy compatibility');
 }
+
+for(const format of ['6x6','4x4']){
+ const size=format==='4x4'?4:6,line=Array.from({length:size},(_,i)=>i+1),m=S.newSession({nameA:'A',nameB:'B',format,number:1,serve:'B',target:25,rosterA:line.concat(size+1),trackingMode:'simple'});
+ S.setLine(m,'A',line);assert.equal(S.rotationLabel(S.court(m,'A')),'Giro 1');S.point(m,'B');assert.equal(S.rotationBreakdown(m).positional,false);
+ S.setLine(m,'A',line,1);assert.equal(S.rotationLabel(S.court(m,'A')),'R1');S.point(m,'A');assert.equal(S.rotationLabel(S.court(m,'A')),'R'+size);S.point(m,'B');S.point(m,'A');assert.equal(S.rotationLabel(S.court(m,'A')),'R'+(size-1));
+ const r=S.rotationBreakdown(m);assert.deepEqual(r.rows[0],[1,0]);assert.deepEqual(r.rows[size-1],[1,1]);assert.deepEqual(r.unknown,[0,1]);S.sub(m,'A',1,size+1);assert.equal(S.court(m,'A').setter,size+1);assert.equal(S.court(m,'A').setterZone,size-1);S.undo(m);assert.equal(S.court(m,'A').setter,1);
+ assert.throws(()=>S.setLine(m,'A',line,size+1));S.beginSet(m,2,'A',25);assert.equal(S.court(m,'A').setter,1);assert.equal(S.court(m,'A').setterZone,1);console.log('PASS '+format+' setter position, unknown rallies, substitution, undo and next set');
+}

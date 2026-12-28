@@ -49,7 +49,7 @@ run("$('#statsMore').onclick()");assert(run("!modal.innerHTML.includes('statsSwi
 // A previously saved complex match stays intact, but uses the simple interface only.
 run("statsActive().mode='complex';coachStatsLive();$('#statsCourt').onclick()");assert(run("modal.innerHTML.includes('statsZoneA1')&&!modal.innerHTML.includes('statsZoneB1')&&modal.innerHTML.includes('courtA-rosterGrid')"));pick('courtA-',8);click('[data-stats-roster]','statsRoster','A');assert.equal(run('statsActive().rosters.A.join(",")'),'3,5,7,8');run('closeModal()');flush();
 const beforePts=run('RotaCoachStats.current(statsActive()).events.length');click('[data-stats-point]','statsPoint','B');click('[data-stats-action]','statsAction','ace');get('#statsDorsal').value='14';run("$('#statsDorsalSave').onclick()");flush();click('[data-stats-action]','statsAction','receiveError');assert(!open());assert.equal(run('RotaCoachStats.current(statsActive()).events.length'),beforePts+1);assert.equal(run('RotaCoachStats.current(statsActive()).events.at(-1).linked'),null);assert.equal(run('statsActive().mode'),'complex');
-click('[data-stats-timeout]','statsTimeout','A');assert.equal(run("RotaCoachStats.court(statsActive(),'A').timeouts"),1);run("$('#statsUndo').onclick()");assert.equal(run("RotaCoachStats.court(statsActive(),'A').timeouts"),0);
+click('[data-stats-timeout]','statsTimeout','A');assert.equal(run("RotaCoachStats.court(statsActive(),'A').timeouts"),1);assert(run("modal.innerHTML.includes('00:30')"));run("$('#timeEnd').onclick()");flush();run("$('#statsUndo').onclick()");assert.equal(run("RotaCoachStats.court(statsActive(),'A').timeouts"),0);
 click('[data-stats-change]','statsChange','B');run("$('#statsSubCount').onclick()");flush();assert.equal(run("RotaCoachStats.court(statsActive(),'B').changes"),1);
 run("$('#statsUndo').onclick()");assert.equal(run("RotaCoachStats.court(statsActive(),'B').changes"),0);console.log('PASS complex mode hidden in setup and menu, existing match safe, own court only, timeout and change undo');
 // Unified route: one optional-rival draft, independent QR and tracking, archived QR-only matches.
@@ -88,7 +88,7 @@ run("const oldSession=statsBook.sessions.find(x=>!x.coachId);saveMatchColors(old
 console.log('PASS legacy session colors can change without altering current draft');
 
 run("coachStatsLive();$('#statsMore').onclick();$('#statsReport').onclick()");screen('coachreport');run('coachReport()');assert(run("app.innerHTML.includes('Informe del entrenador')&&app.innerHTML.includes('crPDF')&&app.innerHTML.includes('Sets registrados')"));
-click('[data-cr-tab]','crTab','set');assert(run("app.innerHTML.includes('Evolución del marcador')&&app.innerHTML.includes('Balance por rotación')"));
+click('[data-cr-tab]','crTab','set');assert(run("app.innerHTML.includes('Evolución del marcador')&&app.innerHTML.includes('Balance por giro')"));
 click('[data-cr-tab]','crTab','players');assert(run("app.innerHTML.includes('Acciones por dorsal')"));run("$('#crBack').onclick()");screen('statslive');
 run("coachStatsLive();$('#statsMore').onclick();$('#statsFinish').onclick()");screen('coachreport');assert.equal(run('statsActive().finished'),true);run('coachReport()');assert(run("app.innerHTML.includes('Seguimiento finalizado')"));run("$('#crBack').onclick()");screen('stats');run('coachStatsHome()');click('[data-coach-open]','coachOpen',id);screen('coachreport');
 console.log('PASS coach report navigation, tab interaction, finish and reopen saved final report');

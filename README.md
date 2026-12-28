@@ -1,6 +1,6 @@
 # ROTACyL · FVCL
 
-Versión 1.85: pista del seguimiento Sencillo ampliada con el diseño corporativo compartido. Seguimiento Sencillo o Avanzado en 6×6 y minivóley, con selección de dorsales en pista y resto de convocados desplegable. Experto permanece en desarrollo.
+Versión 1.85: pista del seguimiento Sencillo ampliada con el diseño corporativo compartido. Cuenta atrás de 30 segundos y rotaciones tácticas por posición del colocador, con giros diferenciados cuando no está definido. Seguimiento Sencillo o Avanzado en 6×6 y minivóley, con selección de dorsales en pista y resto de convocados desplegable. Experto permanece en desarrollo.
 
 Almacenamiento local ampliado opcional: se mantiene el sistema anterior mientras no se active la migración.
 El almacenamiento ampliado requiere IndexedDB, Web Locks y Web Crypto. Activar únicamente desde Inicio → Copias y privacidad, con una copia externa previa y las demás pestañas cerradas.

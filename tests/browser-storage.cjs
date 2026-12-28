@@ -58,7 +58,13 @@ async function modesTest(){
    const court=await p.locator('.stats-court-preview').evaluate(el=>({width:el.clientWidth,height:el.clientHeight,shared:el.matches('.formation.coach-court'),mini:el.classList.contains('mini-formation'),net:!!el.querySelector('.net')}));
    assert(court.shared&&court.net&&court.mini===(format==='4x4')&&court.height>=court.width/1.5,format+' corporate court geometry '+JSON.stringify(court));
    assert.equal(await p.locator('[data-stats-action]').count(),0);
-   await p.locator('[data-stats-point="A"]').click();assert.equal(await p.evaluate(()=>RotaCoachStats.current(statsActive()).pending),false);
+   assert((await p.locator('#statsCourt').innerText()).includes('Giro 1'));
+   await p.locator('#statsCourt').click();await p.locator('#statsSetterA').selectOption('1');await p.locator('[data-save-court="A"]').click();
+   assert((await p.locator('#statsCourt').innerText()).includes('R1'));assert.equal(await p.locator('.stats-preview-setter').count(),1);
+   await p.locator('[data-stats-timeout="A"]').click();assert.equal(await p.locator('#clock').innerText(),'00:30');await p.waitForFunction(()=>document.querySelector('#clock')?.textContent==='00:29');await p.locator('#timeEnd').click();
+   assert.equal(await p.evaluate(()=>RotaCoachStats.court(statsActive(),'A').timeouts),1);
+   await p.locator('[data-stats-point="A"]').click();
+   assert((await p.locator('#statsCourt').innerText()).includes('R'+size));assert.equal(await p.evaluate(()=>RotaCoachStats.current(statsActive()).pending),false);
    assert.equal(await p.evaluate(()=>RotaCoachStats.court(statsActive(),'A').line[0]),2);
    await p.locator('#statsMode').click();assert.equal(await p.getByRole('button',{name:/Experto/}).isEnabled(),false);
    await p.locator('[data-tracking-mode="advanced"]').click();await p.locator('[data-stats-action="attack"]').waitFor();await p.locator('[data-stats-point="A"]').click();await p.locator('[data-stats-action="attack"]').click();
