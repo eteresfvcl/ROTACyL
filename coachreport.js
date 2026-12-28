@@ -12,11 +12,19 @@
    const next={...prev,[t]:prev[t]+1};points.push(next);run.n++;run.to={...next};
    if(!runs[t]||run.n>runs[t].n)runs[t]={...run};
   }
-  return {points,runs};
+  const groups=new Map();
+  for(const op of s.ops||[]){
+   if(!['timeout','change'].includes(op.type)||!teams.includes(op.team)||!Number.isInteger(op.at)||op.at<0||op.at>=points.length)continue;
+   const key=op.at+':'+op.team+':'+op.type;
+   if(!groups.has(key))groups.set(key,{at:op.at,team:op.team,type:op.type,score:{...points[op.at]},count:0,players:[]});
+   const v=groups.get(key);v.count++;if(op.type==='change'&&op.out&&op.in)v.players.push([op.out,op.in])
+  }
+  const interventions=[...groups.values()].sort((a,b)=>a.at-b.at);
+  return {points,runs,interventions};
  }
  function data(m){
-  const sets=m.sets.map(s=>{const d=S.summary(s,m.format),coverage=S.coverage([s]),{points,runs}=timeline(s);
-   return {number:s.number,score:d.score,winner:d.winner,partial:!d.winner,rot:d.rot.map(([a,b],i)=>({number:i+1,a,b,balance:a-b,total:a+b})),coverage,points,runs,changes:Object.fromEntries(teams.map(t=>[t,S.court(m,t,s).changes])),timeouts:Object.fromEntries(teams.map(t=>[t,S.court(m,t,s).timeouts]))}
+  const sets=m.sets.map(s=>{const d=S.summary(s,m.format),coverage=S.coverage([s]),{points,runs,interventions}=timeline(s);
+   return {number:s.number,score:d.score,winner:d.winner,partial:!d.winner,rot:d.rot.map(([a,b],i)=>({number:i+1,a,b,balance:a-b,total:a+b})),coverage,points,runs,interventions,changes:Object.fromEntries(teams.map(t=>[t,S.court(m,t,s).changes])),timeouts:Object.fromEntries(teams.map(t=>[t,S.court(m,t,s).timeouts]))}
   });
   const coverage=S.coverage(m.sets),counts=Object.fromEntries(teams.map(t=>[t,S.counts(m.sets,t)])),wins=S.setWins(m);
   const comparison=rows.map(([label,key])=>({label,key,...Object.fromEntries(teams.map(t=>[t,key==='negative'?counts[t].negative:counts[t].values[key]]))}));
@@ -38,16 +46,35 @@
   return '#'+a.map(x=>x.toString(16).padStart(2,'0')).join('')
  }
  function graph(s,w=320,h=160){
-  const left=34,right=16,top=10,bottom=25,maxScore=Math.max(1,s.score.A,s.score.B),step=Math.max(1,Math.ceil(maxScore/4/5)*5),limit=Math.max(step,Math.ceil(maxScore/step)*step);
+  const has=!!s.interventions?.length,big=w>500,left=has?(big?135:70):34,right=16,top=10,bottom=has?(big?108:74):25,maxScore=Math.max(1,s.score.A,s.score.B),step=Math.max(1,Math.ceil(maxScore/4/5)*5),limit=Math.max(step,Math.ceil(maxScore/step)*step);
   const x=i=>left+(w-left-right)*i/Math.max(1,s.points.length-1),y=n=>h-bottom-(h-top-bottom)*n/limit;
-  return {w,h,left,right,top,bottom,limit,ticks:Array.from({length:Math.floor(limit/step)+1},(_,i)=>({n:i*step,y:y(i*step)})),lines:Object.fromEntries(teams.map(t=>[t,s.points.map((p,i)=>[x(i),y(p[t])])]))}
+  const lanes=has?[{team:'A',type:'timeout',label:'TM propio'},{team:'A',type:'change',label:'C propio'},{team:'B',type:'timeout',label:'TM rival'},{team:'B',type:'change',label:'C rival'}].map((l,i)=>({...l,y:h-bottom+(big?16:10)+i*(big?21:13)})):[];
+  const markers=(s.interventions||[]).map(v=>({...v,x:x(v.at),y:lanes.find(l=>l.team===v.team&&l.type===v.type).y}));
+  return {w,h,left,right,top,bottom,limit,lanes,markers,ticks:Array.from({length:Math.floor(limit/step)+1},(_,i)=>({n:i*step,y:y(i*step)})),lines:Object.fromEntries(teams.map(t=>[t,s.points.map((p,i)=>[x(i),y(p[t])])]))}
  }
  const palette=(color,p)=>p(color);
  const htmlEsc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
- function chartHTML(s,d){const a=graph(s),line=t=>a.lines[t].map(p=>p.join(',')).join(' ');return '<svg class="cr-chart" viewBox="0 0 '+a.w+' '+a.h+'" role="img" aria-label="Evolución del marcador del set '+s.number+', resultado '+score(s.score)+'">'+a.ticks.map(t=>'<line x1="'+a.left+'" y1="'+t.y+'" x2="'+(a.w-a.right)+'" y2="'+t.y+'" stroke="#dbe4ec"/><text x="'+(a.left-7)+'" y="'+(t.y+4)+'" text-anchor="end">'+t.n+'</text>').join('')+teams.map(t=>'<polyline points="'+line(t)+'" fill="none" stroke="'+chartColor(d.colors[t])+'" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" '+(t==='B'?'stroke-dasharray="5 3"':'')+'/>').join('')+'<text x="'+a.left+'" y="'+(a.h-6)+'">0</text><text x="'+(a.w-a.right)+'" y="'+(a.h-6)+'" text-anchor="end">'+(s.points.length-1)+' puntos</text></svg>'}
+ const interventionTitle=(v,d)=>d.names[v.team]+' · '+(v.type==='timeout'?'Tiempo muerto':'Cambio')+(v.count>1?' ×'+v.count:'')+' · '+score(v.score);
+ function chartHTML(s,d){
+  const has=!!s.interventions?.length,a=graph(s,320,has?218:160),line=t=>a.lines[t].map(p=>p.join(',')).join(' ');
+  const guides=[...new Set(a.markers.map(v=>v.x))];
+  const marker=v=>{const c=chartColor(d.colors[v.team]),shape=v.type==='timeout'?'<rect x="'+(v.x-3.5)+'" y="'+(v.y-3.5)+'" width="7" height="7" rx="1" fill="'+c+'"/>':'<circle cx="'+v.x+'" cy="'+v.y+'" r="3.5" fill="'+c+'"/>';
+   return '<g class="cr-event-mark"><title>'+htmlEsc(interventionTitle(v,d))+'</title>'+shape+(v.count>1?'<circle cx="'+v.x+'" cy="'+v.y+'" r="5" fill="none" stroke="'+c+'" stroke-width=".8"/>':'')+'</g>'};
+  return '<svg class="cr-chart" viewBox="0 0 '+a.w+' '+a.h+'" role="img" aria-label="Evolución del marcador del set '+s.number+', resultado '+score(s.score)+(has?', con tiempos muertos y cambios':'')+'">'+
+   a.ticks.map(t=>'<line x1="'+a.left+'" y1="'+t.y+'" x2="'+(a.w-a.right)+'" y2="'+t.y+'" stroke="#dbe4ec"/><text x="'+(a.left-7)+'" y="'+(t.y+4)+'" text-anchor="end">'+t.n+'</text>').join('')+
+   (guides.length<=30?guides.map(x=>'<line x1="'+x+'" y1="'+a.top+'" x2="'+x+'" y2="'+(a.h-a.bottom)+'" stroke="#94a7ba" stroke-width=".7" stroke-dasharray="2 3" opacity=".55"/>').join(''):'')+
+   teams.map(t=>'<polyline points="'+line(t)+'" fill="none" stroke="'+chartColor(d.colors[t])+'" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" '+(t==='B'?'stroke-dasharray="5 3"':'')+'/>').join('')+
+   a.lanes.map(l=>'<line x1="'+a.left+'" y1="'+l.y+'" x2="'+(a.w-a.right)+'" y2="'+l.y+'" stroke="#dbe4ec"/><text x="'+(a.left-6)+'" y="'+(l.y+3)+'" text-anchor="end" style="font-size:9px;fill:'+chartColor(d.colors[l.team])+'">'+l.label+'</text>').join('')+
+   a.markers.map(marker).join('')+'<text x="'+a.left+'" y="'+(a.h-6)+'">0</text><text x="'+(a.w-a.right)+'" y="'+(a.h-6)+'" text-anchor="end">'+(s.points.length-1)+' puntos</text></svg>'
+ }
+ function interventionHTML(s,d,p){
+  if(!s.interventions?.length)return '<p class="cr-note">No hay tiempos muertos ni cambios registrados en este set.</p>';
+  const total=s.interventions.reduce((n,v)=>n+v.count,0);
+  return '<p class="cr-note cr-event-key"><span>■ TM: tiempo muerto</span><span>● C: cambio</span></p><details class="cr-events"><summary>Ver tanteos de las intervenciones · '+total+'</summary><div class="cr-event-list">'+s.interventions.map(v=>'<div class="cr-event-item"><span class="cr-event-icon" style="'+teamStyle(d,v.team,p)+'">'+(v.type==='timeout'?'TM':'C')+'</span><span><b>'+htmlEsc(d.names[v.team])+'</b><small>'+(v.type==='timeout'?'Tiempo muerto':'Cambio')+(v.count>1?' ×'+v.count:'')+(v.players.length?' · '+v.players.map(([o,i])=>o+' → '+i).join(', '):'')+'</small></span><strong>'+score(v.score)+'</strong></div>').join('')+'</div><p class="cr-note">Tanteo propio–rival. Las marcas permiten observar la evolución posterior, no atribuir causalidad.</p></details>'
+ }
  const teamStyle=(d,t,p)=>{const a=palette(d.colors[t],p);return '--cr-color:'+a.fill+';--cr-ink:'+a.text+';--cr-line:'+chartColor(d.colors[t])};
  function barHTML(label,a,b,d,p){const max=Math.max(1,a,b);return '<div class="cr-comparison"><div class="cr-bar-label"><b>'+a+'</b><span>'+htmlEsc(label)+'</span><b>'+b+'</b></div><div class="cr-bars"><div><i style="width:'+100*a/max+'%;'+teamStyle(d,'A',p)+'"></i></div><div><i class="cr-striped" style="width:'+100*b/max+'%;'+teamStyle(d,'B',p)+'"></i></div></div></div>'}
- function legend(d,p){return '<div class="cr-legend">'+teams.map(t=>'<span><i class="'+(t==='B'?'cr-striped':'')+'" style="'+teamStyle(d,t,p)+'"></i>'+htmlEsc(d.names[t])+'</span>').join('')+'</div>'}
+ function legend(d,p,context=false){return '<div class="cr-legend">'+teams.map(t=>'<span><i class="'+(t==='B'?'cr-striped':'')+'" style="'+teamStyle(d,t,p)+'"></i>'+htmlEsc((context?(t==='A'?'Propio · ':'Rival · '):'')+d.names[t])+'</span>').join('')+'</div>'}
  function summaryHTML(d,p){
   const c=d.coverage,coverage=percent(c);
   const compare=c.tagged?d.comparison.map(r=>barHTML(r.label,r.A,r.B,d,p)).join(''):'<p class="cr-empty">Aún no hay acciones identificadas. Los tanteos siguen disponibles.</p>';
@@ -60,7 +87,7 @@
  function setHTML(s,d,p){
   const candidates=s.rot.filter(r=>r.total).sort((a,b)=>a.balance-b.balance),worst=candidates[0],run=s.runs.A;
   const tiles=(d.format==='4x4'?[4,3,1,2]:[4,3,2,5,6,1]).map(n=>{const r=s.rot[n-1];return '<div class="cr-rotation-tile '+(!r.total?'':r.balance>0?'cr-positive':r.balance<0?'cr-negative':'')+'"><small>R'+n+'</small><b>'+(!r.total?'—':fmt(r.balance))+'</b><span>'+r.a+'–'+r.b+'</span></div>'}).join('');
-  return '<section class="cr-block"><h2>Evolución del marcador</h2>'+legend(d,p)+chartHTML(s,d)+(run&&run.n>=3?'<div class="cr-insight"><strong>Mejor racha propia · '+run.n+' puntos</strong><span>Del '+score(run.from)+' al '+score(run.to)+'.</span></div>':'')+'</section><section class="cr-block"><h2>Balance por rotación</h2><div class="cr-rotations'+(d.format==='4x4'?' cr-mini':'')+'">'+tiles+'</div><p class="cr-note">R1 = inicio del seguimiento. Las casillas representan rotaciones sucesivas, no posiciones en pista. Balance: puntos a favor menos en contra.</p>'+(worst&&worst.balance<0?'<div class="cr-insight cr-review"><strong>Rotación a revisar · R'+worst.number+'</strong><span>Balance '+fmt(worst.balance)+' ('+worst.a+'–'+worst.b+').</span></div>':'')+'</section><section class="cr-block"><h2>Gestión del set</h2>'+barHTML('Cambios',s.changes.A,s.changes.B,d,p)+barHTML('Tiempos muertos',s.timeouts.A,s.timeouts.B,d,p)+'<p class="cr-note">'+s.coverage.tagged+' de '+s.coverage.total+' puntos con acción final · '+complete(s)+'</p></section>'
+  return '<section class="cr-block"><h2>Evolución del marcador</h2>'+legend(d,p,true)+chartHTML(s,d)+interventionHTML(s,d,p)+(run&&run.n>=3?'<div class="cr-insight"><strong>Mejor racha propia · '+run.n+' puntos</strong><span>Del '+score(run.from)+' al '+score(run.to)+'.</span></div>':'')+'</section><section class="cr-block"><h2>Balance por rotación</h2><div class="cr-rotations'+(d.format==='4x4'?' cr-mini':'')+'">'+tiles+'</div><p class="cr-note">R1 = inicio del seguimiento. Las casillas representan rotaciones sucesivas, no posiciones en pista. Balance: puntos a favor menos en contra.</p>'+(worst&&worst.balance<0?'<div class="cr-insight cr-review"><strong>Rotación a revisar · R'+worst.number+'</strong><span>Balance '+fmt(worst.balance)+' ('+worst.a+'–'+worst.b+').</span></div>':'')+'</section><section class="cr-block"><h2>Gestión del set</h2>'+barHTML('Cambios',s.changes.A,s.changes.B,d,p)+barHTML('Tiempos muertos',s.timeouts.A,s.timeouts.B,d,p)+'<p class="cr-note">'+s.coverage.tagged+' de '+s.coverage.total+' puntos con acción final · '+complete(s)+'</p></section>'
  }
  function playerHTML(d,t,p){
   const rows=d.players[t],ordered=rows.filter(v=>v.positive+v.negative+v.sanctions).sort((a,b)=>b.balance-a.balance||a.n-b.n),unknown=d.unattributed[t];
@@ -84,7 +111,7 @@
    text(a,M+6,y,26,ink,true);text(label,W/2,y,23,ink,true,'center');text(b,W-M-6,y,26,ink,true,'right');
    rect(M,y+19,half,13,'#e5eaf0');rect(M+half+16,y+19,half,13,'#e5eaf0');coloredBar(M+half-aw,y+19,aw,13,'A');coloredBar(M+half+16,y+19,bw,13,'B')
   };
-  const labels=y=>teams.forEach((t,i)=>{const x=M+i*(I/2+8),a=team(t);rect(x,y,22,22,a.fill,'#102b4e66',3);if(t==='B')stroke(x,y+21,x+21,y,a.text,2);fit(d.names[t],x+30,y+11,I/2-48,20,ink,true)});
+  const labels=(y,context=false)=>teams.forEach((t,i)=>{const x=M+i*(I/2+8),a=team(t);rect(x,y,22,22,a.fill,'#102b4e66',3);if(t==='B')stroke(x,y+21,x+21,y,a.text,2);fit((context?(t==='A'?'Propio · ':'Rival · '):'')+d.names[t],x+30,y+11,I/2-48,20,ink,true)});
   start('Informe del entrenador',new Date(d.created).toLocaleDateString('es-ES')+' · '+(d.finished?'Seguimiento finalizado':'Seguimiento en curso')+' · Sets registrados');
   const scw=(I-20)/2;
   teams.forEach((t,i)=>{const x=M+i*(scw+20),a=team(t);rect(x,235,scw,164,a.fill,'#102b4e22');fit(d.names[t],x+scw/2,263,scw-25,25,a.text,true,'center');text(d.wins[t],x+scw/2,322,70,a.text,true,'center');text(d.totals[t]+' puntos anotados',x+scw/2,376,20,a.text,false,'center')});
@@ -97,17 +124,26 @@
   y+=160;const best=d.comparison.slice(0,3).sort((a,b)=>(b.A-b.B)-(a.A-a.B))[0];if(d.coverage.tagged&&best.A>best.B){rect(M,y-8,I,62,'#e5f3fa');text('Diferencia registrada: '+best.label+' '+fmt(best.A-best.B)+' respecto al rival.',M+18,y+23,22,ink,true);y+=80}para('Los valores corresponden a acciones registradas, no a intentos totales. No expresan porcentajes de eficacia técnica.',M,y,I,20);
   for(const s of d.sets){
    start('Set '+s.number+' · '+score(s.score),d.names.A+' – '+d.names.B+' · '+complete(s));
-   title('Evolución del marcador',250);labels(280);
-   const plot=graph(s,850,290),ox=M+20,oy=320;
+   title('Evolución del marcador',250);labels(280,true);
+   const has=!!s.interventions.length,plot=graph(s,850,290),ox=M+20,oy=320;
    plot.ticks.forEach(t=>{stroke(ox+plot.left,oy+t.y,ox+plot.w-plot.right,oy+t.y);text(t.n,ox+plot.left-7,oy+t.y,17,muted,false,'right')});
+   const guides=[...new Set(plot.markers.map(v=>v.x))];if(guides.length<=30)for(const x of guides)stroke(ox+x,oy+plot.top,ox+x,oy+plot.h-plot.bottom,'#c7d2dc',1,[3,4]);
    for(const t of teams){const pts=plot.lines[t];ctx.beginPath();ctx.strokeStyle=chartColor(d.colors[t]);ctx.lineWidth=4;ctx.setLineDash(t==='B'?[9,5]:[]);pts.forEach(([x,y],i)=>i?ctx.lineTo(ox+x,oy+y):ctx.moveTo(ox+x,oy+y));ctx.stroke();ctx.setLineDash([])}
+   for(const l of plot.lanes){stroke(ox+plot.left,oy+l.y,ox+plot.w-plot.right,oy+l.y,line,1);text(l.label,ox+plot.left-10,oy+l.y,16,chartColor(d.colors[l.team]),true,'right')}
+   for(const v of plot.markers){const x=ox+v.x,y=oy+v.y,c=chartColor(d.colors[v.team]);if(v.type==='timeout')rect(x-5,y-5,10,10,c,null,1);else{ctx.beginPath();ctx.fillStyle=c;ctx.arc(x,y,5,0,Math.PI*2);ctx.fill()}if(v.count>1){ctx.beginPath();ctx.strokeStyle=c;ctx.lineWidth=1.5;ctx.arc(x,y,7.5,0,Math.PI*2);ctx.stroke()}}
    text('0',ox+plot.left,oy+plot.h-6,17,muted);text((s.points.length-1)+' puntos',ox+plot.w-plot.right,oy+plot.h-6,17,muted,false,'right');
    const run=s.runs.A;if(run&&run.n>=3){rect(M,619,I,60,'#e5f3fa');text('Mejor racha propia: '+run.n+' puntos · del '+score(run.from)+' al '+score(run.to),M+18,650,23,ink,true)}
    title('Balance por rotación',714);const nums=d.format==='4x4'?[4,3,1,2]:[4,3,2,5,6,1],cols=nums.length/2,tw=(I-42)/cols;
    rect(M,754,I,222,'#102b4e');rect(M+5,759,I-10,104,'#04799e',null,7);
    nums.forEach((n,i)=>{const r=s.rot[n-1],x=M+14+(i%cols)*(tw+7),y=766+Math.floor(i/cols)*104;rect(x,y,tw,92,r.total?(r.balance>0?'#d7f2df':r.balance<0?'#fbdcde':'#fff'):'#e5eaf0');text('R'+n,x+tw/2,y+18,18,muted,false,'center');text(r.total?fmt(r.balance):'—',x+tw/2,y+47,32,r.balance<0?'#a62c35':ink,true,'center');text(r.a+'–'+r.b,x+tw/2,y+76,18,muted,false,'center')});
    para('R1 = inicio del seguimiento. Las casillas representan rotaciones sucesivas, no posiciones. Balance = puntos a favor menos en contra.',M,1005,I,19);
-   title('Gestión del set',1084);pair('Cambios',s.changes.A,s.changes.B,1128);pair('Tiempos muertos',s.timeouts.A,s.timeouts.B,1202);text(s.coverage.tagged+' de '+s.coverage.total+' puntos con acción final',M,1280,20,muted)
+   title('Intervenciones y tanteos',1084);
+   const eventRows=teams.flatMap(t=>['timeout','change'].map(type=>{const r=s.interventions.filter(v=>v.team===t&&v.type===type);return {t,type,total:r.reduce((n,v)=>n+v.count,0),values:r.map(v=>score(v.score)+(v.count>1?' ×'+v.count:''))}}));
+   font(18);for(const r of eventRows)r.overflow=ctx.measureText(r.values.join(' · ')).width>I-230;const long=eventRows.some(r=>r.overflow);
+   eventRows.forEach((r,i)=>{const yy=1120+i*33,c=chartColor(d.colors[r.t]);text((r.t==='A'?'Propio':'Rival')+' · '+(r.type==='timeout'?'TM':'Cambios')+' ('+r.total+')',M,yy,18,c,true);fit(r.overflow?'Ver detalle en la página siguiente':r.values.join(' · ')||'—',M+230,yy,I-230,18,ink)});
+   text('TM = tiempo muerto · C = cambio · Tanteos propio–rival.',M,1264,18,muted);text(s.coverage.tagged+' de '+s.coverage.total+' puntos con acción final · Las marcas no prueban causalidad.',M,1293,18,muted);
+   if(long)for(let i=0;i<s.interventions.length;i+=23){start('Set '+s.number+' · Intervenciones',d.names.A+' – '+d.names.B+' · Tanteos propio–rival');s.interventions.slice(i,i+23).forEach((v,j)=>{const yy=248+j*45;rect(M,yy,I,40,j%2?'#f4f7fa':'#fff');text(score(v.score),M+14,yy+20,21,ink,true);fit(d.names[v.team],M+130,yy+20,365,20,chartColor(d.colors[v.team]),true);fit((v.type==='timeout'?'Tiempo muerto':'Cambio')+(v.count>1?' ×'+v.count:''),M+510,yy+20,I-510-14,20,ink)});text('Las marcas muestran el orden del registro, no una relación causal.',M,1310,18,muted)}
+
   }
   for(const t of teams){
    const list=d.players[t].filter(v=>v.positive+v.negative+v.sanctions).sort((a,b)=>a.n-b.n),unknown=d.unattributed[t];

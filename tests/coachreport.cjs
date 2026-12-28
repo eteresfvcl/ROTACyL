@@ -14,3 +14,12 @@ assert(R.setHTML(d.sets[0],d,p).includes('Mejor racha propia · 3 puntos'));asse
 console.log('PASS report HTML escapes names and distinguishes identical colors; player, rotation and run charts');
 const blank=R.data(S.newSession({format:'4x4',number:1,serve:'A',target:15}));assert.equal(R.percent(blank.coverage),null);assert(R.summaryHTML(blank,p).includes('Aún no hay acciones'));assert(!R.summaryHTML(blank,p).includes('Diferencia registrada'));assert(R.setHTML(blank.sets[0],blank,p).includes('cr-mini'));assert(R.playerHTML(blank,'A',p).includes('Todavía no hay acciones'));
 console.log('PASS report empty and minivolley data avoids false percentages or strengths');
+const eventMatch=S.newSession({nameA:'Club <Norte>',nameB:'Rival',colorA:'#000000',colorB:'#000000',number:1,serve:'A',target:25,rosterA:[1,2,3,4,5,6,7],rosterB:[1,2,3,4,5,6,7]});
+S.setLine(eventMatch,'A',[1,2,3,4,5,6]);S.timeout(eventMatch,'A');
+S.point(eventMatch,'A');S.point(eventMatch,'B');S.point(eventMatch,'A');S.timeout(eventMatch,'B');S.sub(eventMatch,'A',1,7);S.sub(eventMatch,'A',null,null);S.timeout(eventMatch,'A');S.undo(eventMatch);S.point(eventMatch,'A');
+const ev=R.data(eventMatch),set=ev.sets[0],actions=set.interventions;
+assert.deepEqual(actions.map(v=>[v.at,v.team,v.type,v.count,v.score.A,v.score.B]),[[0,'A','timeout',1,0,0],[3,'B','timeout',1,2,1],[3,'A','change',2,2,1]]);
+assert.deepEqual(actions[2].players,[[1,7]]);
+const graph=R.graph(set,320,218);assert.equal(graph.lanes.length,4);assert.equal(graph.markers[0].x,graph.lines.A[0][0]);assert.equal(graph.markers[1].x,graph.lines.A[3][0]);assert.equal(graph.markers[2].x,graph.markers[1].x);assert.notEqual(graph.markers[2].y,graph.markers[1].y);assert.equal(graph.markers.length,3);
+const render=R.setHTML(set,ev,p);assert(render.includes('TM propio')&&render.includes('TM rival')&&render.includes('C propio')&&render.includes('C rival'));assert(render.includes('Club &lt;Norte&gt; · Cambio ×2 · 2–1'));assert(render.includes('1 → 7'));assert(render.includes('Tiempo muerto · 2–1'));assert(render.includes('stroke-dasharray'));assert(!render.includes('Club <Norte>'));
+console.log('PASS interventions placed at exact rally including initial score, same-score changes grouped, undo, equal colors, and actual substituted dorsals');
