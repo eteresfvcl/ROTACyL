@@ -59,6 +59,7 @@ async function modesTest(){
    assert.equal(await p.locator('.stats-preview-player').count(),size);
    const court=await p.locator('.stats-court-preview').evaluate(el=>({width:el.clientWidth,height:el.clientHeight,shared:el.matches('.formation.coach-court'),mini:el.classList.contains('mini-formation'),net:!!el.querySelector('.net')}));
    assert(court.shared&&court.net&&court.mini===(format==='4x4')&&court.height>=court.width/1.5,format+' corporate court geometry '+JSON.stringify(court));
+   if(format==='6x6'){const alignment=await p.locator('.stats-court-preview').evaluate(el=>({line:el.getBoundingClientRect().top+el.clientHeight/3+3.333,front:el.querySelector('.stats-preview-z4 .stats-preview-player').getBoundingClientRect().bottom}));assert(alignment.front<=alignment.line+2,'Front row crosses the attack line '+JSON.stringify(alignment))}
    assert.equal(await p.locator('[data-stats-action]').count(),0);
    assert((await p.locator('#statsCourt').innerText()).includes('Giro 1'));
    await p.locator('#statsCourt').click();await p.locator('#statsSetterA').selectOption('1');await p.locator('[data-save-court="A"]').click();
