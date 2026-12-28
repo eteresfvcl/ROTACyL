@@ -950,3 +950,9 @@ body.coach-live-mode #dialog .stats-dorsals button{min-height:48px;font-size:1.1
 .backup-check input {width:22px;height:22px;accent-color:#04799e;flex:none}
 .backup-reminder {grid-column:1/-1;margin:0;text-align:center}
 .backup-settings [hidden] {display:none!important}
+
+/* Storage messages are explicit; the normal match layout is untouched. */
+.storage-alert{position:sticky;top:0;z-index:90;display:flex;gap:8px;align-items:center;justify-content:space-between;padding:10px 12px;background:#fff5db;color:#694300;font-weight:600;box-shadow:0 2px 6px #0001}
+.storage-alert button{flex:none}
+.storage-blocker{position:fixed;inset:0;z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;background:#f4f7fa;color:#102b4e}
+.storage-blocker>*{max-width:480px}

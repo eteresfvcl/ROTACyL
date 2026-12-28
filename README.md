@@ -1,1 +1,8 @@
-# ROTACyL
+# ROTACyL · FVCL
+
+Versión 1.83: almacenamiento local ampliado opcional. Se mantiene el sistema anterior mientras no se active la migración.
+El almacenamiento ampliado requiere IndexedDB, Web Locks y Web Crypto. Activar únicamente desde Inicio → Copias y privacidad, con una copia externa previa y las demás pestañas cerradas.
+ 
+Las copias de seguridad siguen siendo personales y no se envían automáticamente. La capacidad depende del dispositivo y el navegador. El borrado de los datos del sitio sigue pudiendo borrar los datos.
+ 
+Pruebas: `for f in tests/*.cjs; do case "$f" in *browser-storage.cjs) continue;; esac; node "$f" || exit 1; done`. Las pruebas nativas utilizan el servidor local de CI y datos de prueba aislados.
