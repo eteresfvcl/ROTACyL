@@ -984,3 +984,8 @@ body.coach-live-mode #dialog .stats-dorsals button{min-height:48px;font-size:1.1
 .stats-simple-nav{grid-template-columns:repeat(2,minmax(0,1fr)) 44px}
 @media(max-height:700px){.stats-simple-mode .stats-scorecard{padding:5px}.stats-simple-mode .stats-scorevalue{font-size:2.25rem}.stats-simple-mode .stats-point{min-height:44px}.stats-simple-mode .stats-preview-player{height:31px;min-width:31px}.stats-simple-mode .stats-court-preview{grid-template-rows:repeat(2,minmax(30px,1fr))}}
 @media(max-width:360px){.stats-compact .stats-setline .stats-mode-button{min-width:80px;padding:4px 6px;font-size:.74rem}.stats-compact .stats-setline{gap:4px}.stats-compact .stats-setline #statsCourt{padding:4px 6px;font-size:.72rem}}
+
+/* Dorsales de la rotación actual primero; banquillo bajo demanda. */
+.stats-dorsals[hidden]{display:none!important}
+.stats-dorsal-label{font-size:.85rem;color:var(--ink);text-align:center}
+#statsRestToggle{min-height:44px}

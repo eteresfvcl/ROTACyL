@@ -1,6 +1,8 @@
 # ROTACyL · FVCL
 
-Versión 1.84: almacenamiento local ampliado opcional. Se mantiene el sistema anterior mientras no se active la migración.
+Versión 1.84: seguimiento Sencillo o Avanzado en 6×6 y minivóley, con selección de dorsales en pista y resto de convocados desplegable. Experto permanece en desarrollo.
+
+Almacenamiento local ampliado opcional: se mantiene el sistema anterior mientras no se active la migración.
 El almacenamiento ampliado requiere IndexedDB, Web Locks y Web Crypto. Activar únicamente desde Inicio → Copias y privacidad, con una copia externa previa y las demás pestañas cerradas.
  
 Las copias de seguridad siguen siendo personales y no se envían automáticamente. La capacidad depende del dispositivo y el navegador. El borrado de los datos del sitio sigue pudiendo borrar los datos.

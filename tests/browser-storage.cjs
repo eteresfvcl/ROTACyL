@@ -59,7 +59,16 @@ async function modesTest(){
    await p.locator('[data-stats-point="A"]').click();assert.equal(await p.evaluate(()=>RotaCoachStats.current(statsActive()).pending),false);
    assert.equal(await p.evaluate(()=>RotaCoachStats.court(statsActive(),'A').line[0]),2);
    await p.locator('#statsMode').click();assert.equal(await p.getByRole('button',{name:/Experto/}).isEnabled(),false);
-   await p.locator('[data-tracking-mode="advanced"]').click();await p.locator('[data-stats-action="attack"]').waitFor();await p.locator('[data-stats-point="A"]').click();await p.locator('[data-stats-action="attack"]').click();await p.locator('[data-stats-dorsal="1"]').click();
+   await p.locator('[data-tracking-mode="advanced"]').click();await p.locator('[data-stats-action="attack"]').waitFor();await p.locator('[data-stats-point="A"]').click();await p.locator('[data-stats-action="attack"]').click();
+   assert.equal(await p.locator('#statsOnCourt [data-stats-dorsal]').count(),size);
+   assert.equal(await p.locator('#statsRestDorsals').isVisible(),false);
+   assert.equal(await p.locator('#statsOnCourt [data-stats-dorsal="'+(size+1)+'"]').count(),0);
+   await p.locator('#statsRestToggle').click();assert.equal(await p.locator('#statsRestDorsals [data-stats-dorsal="'+(size+1)+'"]').isVisible(),true);
+   await p.locator('#statsRestToggle').click();assert.equal(await p.locator('#statsRestDorsals').isVisible(),false);
+   await p.locator('[data-stats-dorsal="1"]').click();
+   await p.locator('[data-stats-point="B"]').click();await p.locator('#statsOther').click();await p.locator('[data-stats-extra="redCard"]').click();
+   await p.locator('#statsRestToggle').click();await p.locator('#statsRestDorsals [data-stats-dorsal="'+(size+1)+'"]').click();
+   assert.equal(await p.evaluate(n=>RotaCoachStats.counts(statsActive().sets,'A',n).sanctions,size+1),1);
    await p.reload();await p.locator('#statsMode').waitFor();assert((await p.locator('#statsMode').innerText()).includes('Avanzado'));
    await p.locator('#statsMode').click();await p.locator('[data-tracking-mode="simple"]').click();
    assert.equal(await p.locator('.stats-preview-player').count(),size);
@@ -72,7 +81,7 @@ async function modesTest(){
    const fit2=await p.evaluate(()=>{const el=document.querySelector('.stats-compact');return {bottom:el.getBoundingClientRect().bottom,width:document.documentElement.scrollWidth,height:innerHeight}});
    assert(fit2.bottom<=fit2.height+1&&fit2.width<=320,format+' advanced screen overflow '+JSON.stringify(fit2));
    await p.setViewportSize({width:390,height:844});
-   console.log('PASS '+format+' mode selector, disabled expert, automatic rotation, attribution retained, 320×640 no overflow');
+   console.log('PASS '+format+' mode selector, disabled expert, automatic rotation, attribution + bench sanction retained, 320×640 no overflow');
   }
   assert.deepEqual(errors,[]);
  }finally{await b.close()}
