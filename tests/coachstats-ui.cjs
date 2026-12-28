@@ -11,7 +11,7 @@ function back(){history.back();flush()}
 const dataButtons=new Map();
 const queryAll=sel=>{const attr=sel.slice(1,-1),camel=attr.slice(5).replace(/-([a-z])/g,(_,x)=>x.toUpperCase());const html=get('#app').innerHTML+' '+get('#modal').innerHTML;const list=[...html.matchAll(new RegExp(attr+'="([^"]*)"','g'))].map(m=>{const b=el();b.dataset={[camel]:m[1]};return b});dataButtons.set(sel,list);return list};
 const ctx=vm.createContext({console,assert,Date,TextEncoder,localStorage:{getItem:k=>memory.get(k)||null,setItem:(k,v)=>memory.set(k,v),removeItem:k=>memory.delete(k)},document:{querySelector:get,querySelectorAll:queryAll,documentElement:el(),body:el(),addEventListener(){},getElementById:get},window:{addEventListener:(name,fn)=>events[name]=fn,scrollTo(){}},navigator:{},history,location,FVCL_LOGO:'',setInterval(){},clearInterval(){},setTimeout(){},clearTimeout(){},confirm:()=>true});
-for(const f of ['engine.js','coachstats.js','report.js','app.js'])vm.runInContext(fs.readFileSync(path.join(root,f),'utf8').replace(f==='app.js'?/render\(\);\s*$/:/$^/,''),ctx);
+for(const f of ['engine.js','coachstats.js','coachreport.js','report.js','app.js'])vm.runInContext(fs.readFileSync(path.join(root,f),'utf8').replace(f==='app.js'?/render\(\);\s*$/:/$^/,''),ctx);
 const run=s=>vm.runInContext(s,ctx);
 const screen=p=>assert.equal(run('page'),p);
 const open=()=>run('dialog.open');
@@ -82,3 +82,9 @@ assert.equal(JSON.parse(memory.get('rotacyl:v1:coach')).color,'#ff0000');
 console.log('PASS color synchronization rolls back draft on stats storage failure');
 run("const oldSession=statsBook.sessions.find(x=>!x.coachId);saveMatchColors(oldSession,null,'#123456','#654321');assert.equal(statsBook.sessions.find(x=>x.id===oldSession.id).colors.A,'#123456');assert.equal(coach.color,'#ff0000')");
 console.log('PASS legacy session colors can change without altering current draft');
+
+run("coachStatsLive();$('#statsMore').onclick();$('#statsReport').onclick()");screen('coachreport');run('coachReport()');assert(run("app.innerHTML.includes('Informe del entrenador')&&app.innerHTML.includes('crPDF')&&app.innerHTML.includes('Sets registrados')"));
+click('[data-cr-tab]','crTab','set');assert(run("app.innerHTML.includes('Evolución del marcador')&&app.innerHTML.includes('Balance por rotación')"));
+click('[data-cr-tab]','crTab','players');assert(run("app.innerHTML.includes('Acciones por dorsal')"));run("$('#crBack').onclick()");screen('statslive');
+run("coachStatsLive();$('#statsMore').onclick();$('#statsFinish').onclick()");screen('coachreport');assert.equal(run('statsActive().finished'),true);run('coachReport()');assert(run("app.innerHTML.includes('Seguimiento finalizado')"));run("$('#crBack').onclick()");screen('stats');run('coachStatsHome()');click('[data-coach-open]','coachOpen',id);screen('coachreport');
+console.log('PASS coach report navigation, tab interaction, finish and reopen saved final report');

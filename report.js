@@ -119,6 +119,6 @@ async function summaryCanvas(m,print=false){
  return cv;
 }
 const pngCanvas=cv=>new Promise((resolve,reject)=>cv.toBlob(b=>b?resolve(b):reject(Error('No se pudo generar la imagen.')),'image/png'));
-g.RotaReport={summaryData,summaryText,summaryCanvas,summaryPDF:async m=>makePDF([await summaryCanvas(m,true)]),pdf:async m=>makePDF(await pages(m,true)),png:async m=>pngCanvas(await summaryCanvas(m))};
+g.RotaReport={pdfFromCanvases:makePDF,summaryData,summaryText,summaryCanvas,summaryPDF:async m=>makePDF([await summaryCanvas(m,true)]),pdf:async m=>makePDF(await pages(m,true)),png:async m=>pngCanvas(await summaryCanvas(m))};
 })(globalThis);
 

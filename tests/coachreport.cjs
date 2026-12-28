@@ -1,0 +1,16 @@
+const assert=require('node:assert/strict'),S=require('../coachstats'),R=require('../coachreport');
+const m=S.newSession({nameA:'Club <Norte>',nameB:'Rival',colorA:'#ffffff',colorB:'#ffffff',format:'6x6',number:2,serve:'A',target:5,rosterA:[1,2],rosterB:[3,4]});
+const add=(winner,action,n)=>{S.point(m,winner);if(action){S.choose(m,action);S.identify(m,n)}};
+add('A','ace',1);add('A','attack',2);add('A','block',1);add('B','serveError',1);add('A','serveError',3);add('A','attack',2);
+S.timeout(m,'A');S.sub(m,'B',null,null);S.beginSet(m,4,'B',5);add('B','ace',3);add('A','attack',2);add('B',null,null);S.finish(m);
+const before=JSON.stringify(m),d=R.data(m);
+assert.deepEqual(d.wins,{A:1,B:0});assert.deepEqual(d.missing,[1,3]);assert.equal(d.sets[1].partial,true);
+assert.deepEqual(d.totals,{A:6,B:3});assert.equal(d.coverage.total,9);assert.equal(d.coverage.tagged,8);assert.equal(d.coverage.known,8);
+assert.deepEqual(d.sets[0].runs.A,{team:'A',n:3,from:{A:0,B:0},to:{A:3,B:0}});assert.equal(d.sets[0].rot.reduce((n,r)=>n+r.balance,0),4);
+assert.equal(d.sets[0].changes.B,1);assert.equal(d.sets[0].timeouts.A,1);assert.equal(JSON.stringify(m),before);
+console.log('PASS report uses tracked sets, incomplete and missing sets, point runs, coverage and rotation balance without mutating match');
+const p=x=>({fill:x,text:'#102b4e'});assert(R.summaryHTML(d,p).includes('Club &lt;Norte&gt;'));assert(!R.summaryHTML(d,p).includes('Club <Norte>'));assert(R.summaryHTML(d,p).includes('Sets sin seguimiento: 1, 3'));assert.equal(R.percent(d.coverage),89);
+assert(R.setHTML(d.sets[0],d,p).includes('Mejor racha propia · 3 puntos'));assert(R.setHTML(d.sets[1],d,p).includes('stroke-dasharray'));assert(R.playerHTML(d,'A',p).includes('3 aciertos'));assert.notEqual(R.chartColor('#ffffff'),'#ffffff');
+console.log('PASS report HTML escapes names and distinguishes identical colors; player, rotation and run charts');
+const blank=R.data(S.newSession({format:'4x4',number:1,serve:'A',target:15}));assert.equal(R.percent(blank.coverage),null);assert(R.summaryHTML(blank,p).includes('Aún no hay acciones'));assert(!R.summaryHTML(blank,p).includes('Diferencia registrada'));assert(R.setHTML(blank.sets[0],blank,p).includes('cr-mini'));assert(R.playerHTML(blank,'A',p).includes('Todavía no hay acciones'));
+console.log('PASS report empty and minivolley data avoids false percentages or strengths');
