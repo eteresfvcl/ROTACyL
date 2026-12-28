@@ -48,6 +48,26 @@ async function appTest(){
 }
 // Debug-only screenshots use synthetic data and are emitted in chunks for CI visual review.
 async function visual(p,label){if(process.env.ROTACYL_SCREENSHOTS!=='1')return;const b=(await p.screenshot({type:'jpeg',quality:70})).toString('base64');for(let i=0;i<b.length;i+=4000)console.log('ROTA_VISUAL '+label+' '+String(i/4000).padStart(3,'0')+' '+b.slice(i,i+4000))}
+async function preparationTest(engine,name){
+ const b=await engine.launch({headless:true});try{
+  const c=await b.newContext({viewport:{width:390,height:844}}),p=await c.newPage(),errors=[];p.on('pageerror',e=>errors.push(e.message));
+  await p.goto(BASE);await p.locator('#coachEntry').waitFor();
+  assert.equal(await p.locator('#tossGame').count(),0);
+  await p.evaluate(()=>{coach=coachDraft({name:'Equipo de prueba',format:'6x6',roster:[1,2,3,4,5,6,7],captain:1,liberos:[7]});coach.competition='CRE Cadete Femenino Liga Oro';coach.line=[1,2,3,4,5,6];saveCoach();navigate('line')});
+  assert.equal(await p.locator('#coachSetter option').count(),7);
+  assert((await p.locator('#coachRoles').textContent()).includes('Capitana'));
+  assert((await p.locator('#coachSetterField').innerText()).includes('Colocadora'));
+  await p.locator('#coachSetter').selectOption('1');assert.equal(await p.locator('.coach-setter-diamond').count(),1);
+  await p.locator('#rotateCoachForward').click();assert.equal(await p.locator('#coachSetter').inputValue(),'1');
+  await p.locator('#nextCoachSet').click();assert.equal(await p.locator('#coachSetter').inputValue(),'1');
+  await p.locator('#coachSet').selectOption('1');assert.equal(await p.locator('#coachSetter').inputValue(),'1');
+  await p.locator('#coachStatsEntry').click();assert.equal(await p.locator('#coachTrackTarget').count(),0);assert.equal(await p.locator('#coachTrackSetter').count(),0);
+  await p.locator('#coachTrackServe').selectOption('A');await p.locator('#coachTrackStart').click();
+  await p.locator('#statsCourt').waitFor();assert.equal(await p.evaluate(()=>RotaCoachStats.court(statsActive(),'A').setter),1);
+  assert.equal(await p.evaluate(()=>RotaCoachStats.current(statsActive()).target),25);assert((await p.locator('#statsCourt').innerText()).includes('R6'));
+  assert.deepEqual(errors,[]);console.log('PASS '+name+' initial setter, women’s labels, remembered rotation, automatic target, no home coin');
+ }finally{await b.close()}
+}
 async function modesTest(){
  const b=await chromium.launch({headless:true});try{
   const c=await b.newContext({viewport:{width:390,height:844}}),p=await c.newPage(),errors=[];p.on('pageerror',e=>errors.push(e.message));p.on('dialog',d=>d.accept());
@@ -126,4 +146,4 @@ assert.equal(await p.evaluate(()=>RotaCoachStats.current(statsActive()).pending)
   assert.deepEqual(errors,[]);
  }finally{await b.close()}
 }
-(async()=>{await smoke(chromium,'Chromium');await smoke(webkit,'WebKit');await appTest();await modesTest()})().catch(e=>{console.error(e);process.exitCode=1});
+(async()=>{await smoke(chromium,'Chromium');await smoke(webkit,'WebKit');await appTest();await preparationTest(chromium,'Chromium');await preparationTest(webkit,'WebKit');await modesTest()})().catch(e=>{console.error(e);process.exitCode=1});
