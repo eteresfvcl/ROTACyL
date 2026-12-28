@@ -46,6 +46,8 @@ async function appTest(){
   assert.deepEqual(errors,[]);console.log('PASS actual offline restart and no browser errors');
  }finally{await b.close()}
 }
+// Debug-only screenshots use synthetic data and are emitted in chunks for CI visual review.
+async function visual(p,label){if(process.env.ROTACYL_SCREENSHOTS!=='1')return;const b=(await p.screenshot({type:'jpeg',quality:70})).toString('base64');for(let i=0;i<b.length;i+=4000)console.log('ROTA_VISUAL '+label+' '+String(i/4000).padStart(3,'0')+' '+b.slice(i,i+4000))}
 async function modesTest(){
  const b=await chromium.launch({headless:true});try{
   const c=await b.newContext({viewport:{width:390,height:844}}),p=await c.newPage(),errors=[];p.on('pageerror',e=>errors.push(e.message));p.on('dialog',d=>d.accept());
@@ -76,8 +78,23 @@ async function modesTest(){
    await p.locator('#statsCourt').click();await p.locator('#statsSetterA').selectOption('1');await p.locator('[data-save-court="A"]').click();
 assert.equal(await p.evaluate(()=>RotaCoachStats.current(statsActive()).pending),false);
    assert.equal(await p.evaluate(()=>RotaCoachStats.court(statsActive(),'A').line[0]),2);
+   // Direct substitution in the pitch: two taps, actual player and score, then undo.
+   await p.locator('[data-stats-court-dorsal="2"]').click();
+   await p.locator('[data-stats-sub-in="'+(size+1)+'"]').click();
+   assert.equal(await p.evaluate(()=>RotaCoachStats.court(statsActive(),'A').line[0]),size+1);
+   assert.equal(await p.evaluate(()=>RotaCoachStats.court(statsActive(),'A').changes),1);
+   assert.equal(await p.evaluate(()=>RotaCoachStats.summary(RotaCoachStats.current(statsActive()),statsActive().format).score.A),1);
+   await p.locator('#statsUndo').click();
+   assert.equal(await p.evaluate(()=>RotaCoachStats.court(statsActive(),'A').line[0]),2);
+   assert.equal(await p.evaluate(()=>RotaCoachStats.court(statsActive(),'A').changes),0);
+   // Generic change: outgoing + incoming, no dropdowns.
+   await p.locator('[data-stats-change="A"]').click();await p.locator('[data-stats-sub-out="2"]').click();
+   await p.locator('[data-stats-sub-in="'+(size+1)+'"]').click();assert.equal(await p.evaluate(()=>RotaCoachStats.court(statsActive(),'A').changes),1);
+   await p.locator('#statsUndo').click();assert.equal(await p.evaluate(()=>RotaCoachStats.court(statsActive(),'A').changes),0);
    await p.locator('#statsMode').click();assert.equal(await p.getByRole('button',{name:/Experto/}).isEnabled(),false);
-   await p.locator('[data-tracking-mode="advanced"]').click();await p.locator('[data-stats-action="attack"]').waitFor();await p.locator('[data-stats-point="A"]').click();await p.locator('[data-stats-action="attack"]').click();
+   await p.locator('[data-tracking-mode="advanced"]').click();await p.locator('[data-stats-action="attack"]').waitFor();
+   assert.deepEqual(await p.locator('.stats-quicknav button').allTextContents(),['Deshacer','Informe','Más']);
+   assert.equal(await p.locator('#statsOpenSummary').isVisible(),true);await p.locator('[data-stats-point="A"]').click();await p.locator('[data-stats-action="attack"]').click();
    assert.equal(await p.locator('#statsOnCourt [data-stats-dorsal]').count(),size);
    assert.equal(await p.locator('#statsRestDorsals').isVisible(),false);
    assert.equal(await p.locator('#statsOnCourt [data-stats-dorsal="'+(size+1)+'"]').count(),0);
@@ -92,6 +109,7 @@ assert.equal(await p.evaluate(()=>RotaCoachStats.current(statsActive()).pending)
    assert.equal(await p.locator('.stats-preview-player').count(),size);
    assert.equal(await p.evaluate(()=>RotaCoachStats.summary(RotaCoachStats.current(statsActive()),statsActive().format).score.A),2);
    assert.equal(await p.evaluate(()=>RotaCoachStats.counts(statsActive().sets,'A',1).positive),1);
+   if(format==='6x6')await visual(p,'simple-390');
    await p.setViewportSize({width:320,height:640});
    const fit=await p.evaluate(()=>{const el=document.querySelector('.stats-compact');return {bottom:el.getBoundingClientRect().bottom,width:document.documentElement.scrollWidth,height:innerHeight}});
    assert(fit.bottom<=fit.height+1&&fit.width<=320,format+' simple screen overflow '+JSON.stringify(fit));
@@ -99,9 +117,10 @@ assert.equal(await p.evaluate(()=>RotaCoachStats.current(statsActive()).pending)
    assert(smallCourt.h>=smallCourt.w/1.6&&smallCourt.player>=38,format+' small court proportions '+JSON.stringify(smallCourt));
    await p.locator('#statsMode').click();await p.locator('[data-tracking-mode="advanced"]').click();
    const fit2=await p.evaluate(()=>{const el=document.querySelector('.stats-compact');return {bottom:el.getBoundingClientRect().bottom,width:document.documentElement.scrollWidth,height:innerHeight}});
+   if(format==='6x6')await visual(p,'advanced-320');
    assert(fit2.bottom<=fit2.height+1&&fit2.width<=320,format+' advanced screen overflow '+JSON.stringify(fit2));
    await p.setViewportSize({width:390,height:844});
-   console.log('PASS '+format+' mode selector, disabled expert, automatic rotation, attribution + bench sanction retained, 320×640 no overflow');
+   console.log('PASS '+format+' mode selector, disabled expert, automatic rotation, direct substitutions and undo, unified toolbar, attribution + bench sanction retained, 320×640 no overflow');
   }
   assert.deepEqual(errors,[]);
  }finally{await b.close()}

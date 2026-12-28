@@ -966,10 +966,8 @@ body.coach-live-mode #dialog .stats-dorsals button{min-height:48px;font-size:1.1
 .stats-mode-options .stats-mode-option[aria-pressed=true]{background:#e5f3fa;border-color:#04799e;box-shadow:inset 4px 0 #04799e;color:#102b4e}
 .stats-mode-options .stats-mode-option:disabled{opacity:.68}
 .stats-simple-mode{gap:8px}
-.stats-simple-mode .stats-scorecard{padding:9px 6px}
-.stats-simple-mode .stats-scorevalue{font-size:clamp(2.5rem,11vw,3.8rem)}
-.stats-simple-mode .stats-point{min-height:54px;font-size:1rem}
-.stats-simple-court.secondary{display:grid;gap:5px;padding:7px;background:#fff;border:1px solid var(--line);border-radius:12px;width:100%;text-align:center;color:var(--ink)}
+
+.stats-simple-court{display:grid;gap:5px;padding:7px;background:#fff;border:1px solid var(--line);border-radius:12px;width:100%;text-align:center;color:var(--ink)}
 .stats-simple-court-head{display:flex;align-items:center;justify-content:space-between;font-size:.86rem;gap:8px}
 .stats-simple-court-head>span{color:#04799e;font-size:.77rem}
 /* Share the standard FVCL court: net, boundary and attack line. */
@@ -979,8 +977,8 @@ body.coach-live-mode #dialog .stats-dorsals button{min-height:48px;font-size:1.1
 .stats-preview-player{display:grid;place-items:center;width:clamp(42px,12vw,58px);height:clamp(42px,12vw,58px);border-radius:50%;background:var(--team-fill);color:var(--text);border:2px solid #fff;font-size:clamp(1.05rem,4vw,1.35rem);font-weight:800;box-shadow:0 2px 5px #071a3280}
 .stats-court-preview.mini-formation .stats-preview-z1{grid-column:2}
 .stats-simple-empty{font-size:.72rem;text-align:center;color:var(--muted)}
-.stats-simple-nav{grid-template-columns:repeat(2,minmax(0,1fr)) 44px}
-@media(max-height:700px){.stats-simple-mode .stats-scorecard{padding:5px}.stats-simple-mode .stats-scorevalue{font-size:2.25rem}.stats-simple-mode .stats-point{min-height:44px}.stats-simple-mode .stats-preview-player{width:42px;height:42px}.stats-simple-court .stats-court-preview{aspect-ratio:1.5/1;max-height:230px}}
+
+@media(max-height:700px){.stats-simple-mode .stats-preview-player{width:44px;height:44px}.stats-simple-court .stats-court-preview{aspect-ratio:1.5/1;max-height:230px}}
 @media (orientation:landscape) and (max-height:500px){.stats-simple-court .stats-court-preview{aspect-ratio:1.65/1;max-height:190px}}
 @media(max-width:360px){.stats-compact .stats-setline .stats-mode-button{min-width:80px;padding:4px 6px;font-size:.74rem}.stats-compact .stats-setline{gap:4px}.stats-compact .stats-setline #statsCourt{padding:4px 6px;font-size:.72rem}}
 
@@ -994,3 +992,42 @@ body.coach-live-mode #dialog .stats-dorsals button{min-height:48px;font-size:1.1
 .stats-preview-setter::before{content:"";position:absolute;inset:14%;transform:rotate(45deg);background:var(--team-fill);border:2px solid #fff;border-radius:3px;box-shadow:0 2px 5px #071a3280;z-index:-1}
 .stats-preview-serving:not(.stats-preview-setter){outline:3px solid #facc15;outline-offset:1px}
 .stats-preview-setter.stats-preview-serving::before{outline:3px solid #facc15;outline-offset:1px}
+
+/* ROTACyL 1.87 · common live controls and stable navigation in both coach modes. */
+.rota-ui-icon{display:inline-block;width:17px;height:17px;flex:none;vertical-align:middle}
+.ref-action-caption{display:flex;align-items:center;justify-content:center;gap:3px}
+.ref-action-caption .rota-ui-icon{width:13px;height:13px}
+.ref-undo-strip #undo .rota-ui-icon{width:15px;height:15px}
+.stats-compact{gap:7px}
+.stats-compact .stats-scorecard{padding:7px;gap:5px;grid-template-rows:20px auto auto auto}
+.stats-compact .stats-scoreline{min-height:53px;flex-direction:column;gap:2px}
+.stats-compact .stats-scorevalue{font-size:clamp(2.5rem,11vw,3.8rem)}
+.stats-compact .stats-serve{font-size:.72rem;line-height:1.2}
+.stats-compact .stats-serve.is-serving{color:#176447;font-weight:800}
+.stats-compact .stats-point{min-height:54px;font-size:1.05rem;font-weight:800}
+.stats-point>span{display:flex;align-items:center;justify-content:center;gap:5px}
+.stats-point .rota-ui-icon{width:19px;height:19px}
+.stats-counters{grid-template-columns:repeat(2,minmax(0,1fr));gap:4px}
+.stats-counters button{display:grid;place-items:center;gap:1px;min-height:44px;background:#edf3f7;border:1px solid #d5e0e9;padding:3px 1px;color:var(--ink)}
+.stats-counter-value{display:flex;gap:4px;align-items:center;justify-content:center}
+.stats-counter-value .rota-ui-icon{width:16px;height:16px;color:#52687c}
+.stats-counter-value b{font-size:1rem;line-height:1}
+.stats-counter-label{font-size:.69rem;font-weight:650;line-height:1.1}
+.stats-simple-court{gap:6px;padding:6px}
+.stats-simple-court-head.secondary{width:100%;display:flex;align-items:center;justify-content:space-between;gap:5px;text-align:center;min-height:44px;padding:5px 8px;background:#f4f8fa;border-color:#dbe4ec;color:var(--ink);font-size:.83rem}
+.stats-simple-court-head.secondary strong{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.stats-simple-court-head.secondary>span{color:#04799e;white-space:nowrap;flex:none;font-size:.73rem}
+.stats-advanced-rotation .stats-simple-court-head{min-height:44px}
+.stats-preview-player{padding:0;min-height:44px;min-width:44px}
+.stats-preview-player:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.stats-preview-player.stats-preview-serving:focus-visible{outline:3px solid #facc15;outline-offset:3px}
+.stats-simple-empty{margin:0;line-height:1.2}
+.stats-quicknav{grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+.stats-quicknav button,.stats-quicknav #statsMore{display:flex;align-items:center;justify-content:center;gap:4px;font-size:.81rem;min-height:44px;padding:4px 3px}
+.stats-quicknav #statsUndo:not(:disabled){background:var(--ink);color:#fff;border-color:var(--ink)}
+.stats-advanced-tools{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px}
+.stats-advanced-tools button{display:flex;align-items:center;justify-content:center;gap:4px;font-size:.8rem;min-height:44px;padding:4px 2px}
+.stats-sub-outgoing{display:flex;align-items:center;justify-content:center;gap:8px;padding:10px;background:var(--team-fill);color:var(--text);border-radius:8px;font-size:1rem}
+.stats-sub-outgoing strong{font-size:1.4rem}
+@media(max-height:700px){.stats-compact{gap:4px}.stats-compact .stats-scorecard{padding:4px;gap:3px}.stats-compact .stats-scoreline{min-height:0;gap:1px}.stats-compact .stats-scorevalue{font-size:2.2rem}.stats-compact .stats-point{min-height:44px;font-size:.94rem}.stats-simple-court{gap:4px;padding:4px}.stats-compact .stats-simple-court-head{min-height:44px}.stats-compact .stats-lastfixed{height:25px;padding-block:3px}}
+@media(max-height:650px) and (orientation:portrait){.stats-compact .stats-scorecard{grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto auto auto}.stats-compact .stats-scorevalue{font-size:1.85rem}.stats-compact .stats-serve{font-size:.65rem}.stats-compact .stats-action-heading{height:19px}.stats-compact .stats-fixed-action{gap:3px;padding:3px 4px}.stats-compact .stats-lastfixed{height:24px}.stats-quicknav button,.stats-quicknav #statsMore,.stats-advanced-tools button{font-size:.74rem}}

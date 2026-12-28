@@ -2,7 +2,7 @@ name: ROTACyL · pruebas de almacenamiento
 on:
   push:
     branches:
-      - develop/1.86-setter
+      - develop/1.87-ux
   workflow_dispatch:
 permissions:
   contents: read
@@ -22,6 +22,8 @@ jobs:
           npm install --no-save --no-package-lock playwright@1.58.2
           npx playwright install --with-deps chromium webkit
       - name: Pruebas reales de navegador
+        env:
+          ROTACYL_SCREENSHOTS: '1'
         run: |
           python3 -m http.server 8765 > /tmp/rotacyl-http.log 2>&1 &
           node tests/browser-storage.cjs
