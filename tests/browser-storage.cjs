@@ -46,4 +46,35 @@ async function appTest(){
   assert.deepEqual(errors,[]);console.log('PASS actual offline restart and no browser errors');
  }finally{await b.close()}
 }
-(async()=>{await smoke(chromium,'Chromium');await smoke(webkit,'WebKit');await appTest()})().catch(e=>{console.error(e);process.exitCode=1});
+async function modesTest(){
+ const b=await chromium.launch({headless:true});try{
+  const c=await b.newContext({viewport:{width:390,height:844}}),p=await c.newPage(),errors=[];p.on('pageerror',e=>errors.push(e.message));p.on('dialog',d=>d.accept());
+  await p.goto(BASE);await p.locator('#coachEntry').waitFor();
+  for(const format of ['6x6','4x4']){
+   const size=format==='4x4'?4:6;
+   // Create a valid new match with the actual UI's default tracking mode.
+   await p.evaluate(({format,size})=>{const roster=Array.from({length:size+1},(_,i)=>i+1),m=RotaCoachStats.newSession({nameA:'Equipo de prueba',nameB:'Rival de prueba',format,number:1,serve:'B',target:25,rosterA:roster,trackingMode:'simple'});RotaCoachStats.setLine(m,'A',roster.slice(0,size));const next=E.clone(statsBook);next.sessions.push(m);next.activeId=m.id;statsSave(next);navigate('statslive')},{format,size});
+   assert.equal(await p.locator('.stats-preview-player').count(),size);
+   assert.equal(await p.locator('[data-stats-action]').count(),0);
+   await p.locator('[data-stats-point="A"]').click();assert.equal(await p.evaluate(()=>RotaCoachStats.current(statsActive()).pending),false);
+   assert.equal(await p.evaluate(()=>RotaCoachStats.court(statsActive(),'A').line[0]),2);
+   await p.locator('#statsMode').click();assert.equal(await p.getByRole('button',{name:/Experto/}).isEnabled(),false);
+   await p.locator('[data-tracking-mode="advanced"]').click();await p.locator('[data-stats-action="attack"]').waitFor();await p.locator('[data-stats-point="A"]').click();await p.locator('[data-stats-action="attack"]').click();await p.locator('[data-stats-dorsal="1"]').click();
+   await p.reload();await p.locator('#statsMode').waitFor();assert((await p.locator('#statsMode').innerText()).includes('Avanzado'));
+   await p.locator('#statsMode').click();await p.locator('[data-tracking-mode="simple"]').click();
+   assert.equal(await p.locator('.stats-preview-player').count(),size);
+   assert.equal(await p.evaluate(()=>RotaCoachStats.summary(RotaCoachStats.current(statsActive()),statsActive().format).score.A),2);
+   assert.equal(await p.evaluate(()=>RotaCoachStats.counts(statsActive().sets,'A',1).positive),1);
+   await p.setViewportSize({width:320,height:640});
+   const fit=await p.evaluate(()=>{const el=document.querySelector('.stats-compact');return {bottom:el.getBoundingClientRect().bottom,width:document.documentElement.scrollWidth,height:innerHeight}});
+   assert(fit.bottom<=fit.height+1&&fit.width<=320,format+' simple screen overflow '+JSON.stringify(fit));
+   await p.locator('#statsMode').click();await p.locator('[data-tracking-mode="advanced"]').click();
+   const fit2=await p.evaluate(()=>{const el=document.querySelector('.stats-compact');return {bottom:el.getBoundingClientRect().bottom,width:document.documentElement.scrollWidth,height:innerHeight}});
+   assert(fit2.bottom<=fit2.height+1&&fit2.width<=320,format+' advanced screen overflow '+JSON.stringify(fit2));
+   await p.setViewportSize({width:390,height:844});
+   console.log('PASS '+format+' mode selector, disabled expert, automatic rotation, attribution retained, 320×640 no overflow');
+  }
+  assert.deepEqual(errors,[]);
+ }finally{await b.close()}
+}
+(async()=>{await smoke(chromium,'Chromium');await smoke(webkit,'WebKit');await appTest();await modesTest()})().catch(e=>{console.error(e);process.exitCode=1});
