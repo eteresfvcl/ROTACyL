@@ -1,0 +1,27 @@
+name: ROTACyL · pruebas de almacenamiento
+on:
+  push:
+    branches:
+      - develop/1.83-storage
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  storage:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Pruebas unitarias y de interfaz
+        run: for f in tests/*.cjs; do case "$f" in *browser-storage.cjs) continue;; esac; node "$f" || exit 1; done
+      - name: Instalar navegador para pruebas
+        run: |
+          npm install --no-save --no-package-lock playwright@1.58.2
+          npx playwright install --with-deps chromium webkit
+      - name: Pruebas reales de navegador
+        run: |
+          python3 -m http.server 8765 > /tmp/rotacyl-http.log 2>&1 &
+          node tests/browser-storage.cjs
