@@ -17,9 +17,9 @@ const screen=p=>assert.equal(run('page'),p);
 const open=()=>run('dialog.open');
 
 run("render=()=>{};navigate('stats');coachStatsHome();$('#statsNew').onclick()");
-assert(open());assert(run("modal.innerHTML.includes('Nuevo seguimiento')"));
+assert(open());assert(run("modal.innerHTML.includes('Nuevo seguimiento')&&!modal.innerHTML.includes('stMode')&&!modal.innerHTML.includes('Complejo')"));
 for(const [k,v] of Object.entries({NameA:'Club Norte',NameB:'Club Sur',ColorA:'#04799e',ColorB:'#a62c35',RosterA:'3, 5, 7',RosterB:'',Format:'6x6',Number:'1',Target:'3',Serve:'A'}))get('#st'+k).value=v;
-run("$('#stStart').onclick()");screen('statslive');assert(!open());run("coachStatsLive()");assert(run("app.innerHTML.includes('Club Norte')"));
+run("$('#stStart').onclick()");screen('statslive');assert.equal(run('statsActive().mode'),'simple');assert(!open());run("coachStatsLive()");assert(run("app.innerHTML.includes('Club Norte')"));
 const click=(s,k,v)=>{const b=dataButtons.get(s).find(x=>x.dataset[k]===v);assert(b,s+' '+v);b.onclick()};
 click('[data-stats-point]','statsPoint','A');assert(run("app.innerHTML.includes('Punto Club Norte')"));click('[data-stats-action]','statsAction','ace');click('[data-stats-dorsal]','statsDorsal','3');flush();assert.equal(run("RotaCoachStats.counts(statsActive().sets,'A',3).values.ace"),1);
 click('[data-stats-point]','statsPoint','B');click('[data-stats-action]','statsAction','attack');get('#statsDorsal').value='14';run("$('#statsDorsalSave').onclick()");flush();assert.equal(run("RotaCoachStats.counts(statsActive().sets,'B',14).positive"),1);
@@ -38,9 +38,10 @@ run("$('#statsOther').onclick()");click('[data-stats-extra]','statsExtra','redCa
 run("$('#statsStaff').onclick()");flush();assert.equal(run("RotaCoachStats.counts(statsActive().sets,'B','staff').sanctions"),1);assert.equal(run("RotaCoachStats.counts(statsActive().sets,'B').negative"),0);
 run("$('#statsOpenSummary').onclick()");click('[data-stats-tab]','statsTab','players');click('[data-stats-side]','statsSide','B');assert(run("modal.innerHTML.includes('Rojas')&&modal.innerHTML.includes('Cuerpo técnico')&&modal.innerHTML.includes('>CT<')"));
 run("closeModal()");flush();run("$('#statsUndo').onclick()");assert.equal(run("RotaCoachStats.counts(statsActive().sets,'B','staff').sanctions"),0);console.log('PASS expanded catalogue, sanction staff UI, separate statistics and undo');
-run("$('#statsMore').onclick();$('#statsSwitchMode').onclick()");flush();assert.equal(run('statsActive().mode'),'complex');
-run("$('#statsCourt').onclick()");assert(run("modal.innerHTML.includes('statsZoneA1')&&modal.innerHTML.includes('statsZoneB1')"));run('closeModal()');flush();
-const beforePts=run('RotaCoachStats.current(statsActive()).events.length');click('[data-stats-point]','statsPoint','B');click('[data-stats-action]','statsAction','ace');get('#statsDorsal').value='14';run("$('#statsDorsalSave').onclick()");flush();click('[data-stats-action]','statsAction','receiveError');click('[data-stats-dorsal]','statsDorsal','3');flush();assert.equal(run('RotaCoachStats.current(statsActive()).events.length'),beforePts+1);assert.equal(run('RotaCoachStats.current(statsActive()).events.at(-1).linked.action'),'receiveError');
+run("$('#statsMore').onclick()");assert(run("!modal.innerHTML.includes('statsSwitchMode')&&!modal.innerHTML.includes('complejo')"));run('closeModal()');flush();
+// A previously saved complex match stays intact, but uses the simple interface only.
+run("statsActive().mode='complex';coachStatsLive();$('#statsCourt').onclick()");assert(run("modal.innerHTML.includes('statsZoneA1')&&!modal.innerHTML.includes('statsZoneB1')"));run('closeModal()');flush();
+const beforePts=run('RotaCoachStats.current(statsActive()).events.length');click('[data-stats-point]','statsPoint','B');click('[data-stats-action]','statsAction','ace');get('#statsDorsal').value='14';run("$('#statsDorsalSave').onclick()");flush();click('[data-stats-action]','statsAction','receiveError');assert(!open());assert.equal(run('RotaCoachStats.current(statsActive()).events.length'),beforePts+1);assert.equal(run('RotaCoachStats.current(statsActive()).events.at(-1).linked'),null);assert.equal(run('statsActive().mode'),'complex');
 click('[data-stats-timeout]','statsTimeout','A');assert.equal(run("RotaCoachStats.court(statsActive(),'A').timeouts"),1);run("$('#statsUndo').onclick()");assert.equal(run("RotaCoachStats.court(statsActive(),'A').timeouts"),0);
 click('[data-stats-change]','statsChange','B');run("$('#statsSubCount').onclick()");flush();assert.equal(run("RotaCoachStats.court(statsActive(),'B').changes"),1);
-run("$('#statsUndo').onclick()");assert.equal(run("RotaCoachStats.court(statsActive(),'B').changes"),0);console.log('PASS compact coach modes, linked action without double point, both courts, timeout and change undo');
+run("$('#statsUndo').onclick()");assert.equal(run("RotaCoachStats.court(statsActive(),'B').changes"),0);console.log('PASS complex mode hidden in setup and menu, existing match safe, own court only, timeout and change undo');
