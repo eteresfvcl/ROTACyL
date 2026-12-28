@@ -13,4 +13,23 @@ test('FVCL 6x6 conserva 3 victorias',()=>{let m=newMatch('Liga de Segunda Divisi
 test('Copa mini 12 máximo; cambios por parejas',()=>{let m=newMatch(cup);begin(m);assert.equal(E.subLimit(m,'A'),8);let p={...m.teams.A,roster:Array.from({length:13},(_,i)=>i+1)};let n=newMatch(cup);assert.throws(()=>E.accept(n,p))});
 test('Coach target uses competition and set profile',()=>{assert.equal(E.coachTarget(regional,'4x4',3),25);assert.equal(E.coachTarget(cup,'4x4',3),15);assert.equal(E.coachTarget('CRE Cadete Masculino','6x6',5),15);assert.equal(E.coachTarget('Amistoso','6x6',2),25)});
 test('Athlete labels follow explicit competition gender, unknown or mixed stays neutral',()=>{assert.equal(E.personWord(cup,'captain',true),'Capitana');assert.equal(E.personWord('CRE Cadete Masculino','setter',true),'Colocador');assert.equal(E.personWord('CRE Alevín mixto','players'),'jugadores/as');assert.equal(E.personWord('Amistoso','setter'),'colocador/a')});
+test('No libero in all official Benjamin, Alevin and Infantil competitions – FVCL and Copa',()=>{
+ const restricted=E.competitionGroups.flatMap(([,a])=>a).filter(n=>/Benjamín|Alevín|Infantil/i.test(n));
+ assert(restricted.length>=15);
+ for(const comp of restricted){
+  const m=newMatch(comp),format=m.meta.format,line=format==='4x4'?[1,2,3,4]:[1,2,3,4,5,6];
+  assert.equal(E.rulesForCompetition(comp).liberos,0);
+  const a={app:'ROTACyL',v:1,format,side:'A',set:1,name:'Club A',roster:[1,2,3,4,5,6,7,8],line,liberos:[8],captain:1,color:'#abcdef',libColor:'#000000'};
+  assert.throws(()=>E.accept(m,a),/no permite líberos/);assert.equal(m.draft.A,null);
+  E.accept(m,{...a,liberos:[]});E.accept(m,{...a,side:'B',name:'Club B',liberos:[]});E.start(m,'A','A');
+  assert(E.available(m,'A',1).includes(8));assert.throws(()=>E.gameCaptain(m,'A',8));
+ }
+ assert.equal(E.liberoLimit('INFANTIL','6x6'),0);assert.equal(E.liberoLimit('Amistoso','4x4'),0);assert.equal(E.liberoLimit('CRE Cadete Masculino','6x6'),2);assert.equal(E.liberoLimit('Amistoso','6x6'),2);
+});
+test('Previously started infantil match can resume with corrected QR next set; history preserved',()=>{
+ const m=newMatch('CRE Infantil Masculino');begin(m);m.teams.A.liberos=[8];m.draft.A.liberos=[8];
+ for(let i=0;i<25;i++)E.point(m,'A');E.closeSet(m);assert.equal(m.number,2);
+ for(const side of ['A','B'])E.accept(m,{...m.teams[side],set:2,side,liberos:[]});
+ E.start(m,'B','A');assert.equal(m.teams.A.liberos.length,0);assert.equal(m.completed.length,1);
+});
 console.log('TOTAL',count);

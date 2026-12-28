@@ -68,6 +68,25 @@ async function preparationTest(engine,name){
   assert.deepEqual(errors,[]);console.log('PASS '+name+' initial setter, women’s labels, remembered rotation, automatic target, no home coin');
  }finally{await b.close()}
 }
+async function liberoTest(engine,name){
+ const b=await engine.launch({headless:true});try{
+  const c=await b.newContext({viewport:{width:390,height:844}}),p=await c.newPage(),errors=[];p.on('pageerror',e=>errors.push(e.message));p.on('dialog',d=>d.accept());
+  await p.goto(BASE);await p.locator('#coachEntry').waitFor();
+  await p.evaluate(()=>{coach=coachDraft({name:'Equipo Infantil',format:'6x6',roster:[1,2,3,4,5,6,7],captain:1,liberos:[7]});coach.competition='CRE Infantil Femenino Liga Oro';coach.line=[1,2,3,4,5,6];saveCoach();navigate('line')});
+  assert.equal(await p.locator('#lib1, #lib2, #libColor').count(),0);
+  assert.equal(await p.locator('[data-zone="1"] option[value="7"]').count(),1);
+  await p.locator('#coachStatsEntry').click();await p.locator('#coachTrackServe').selectOption('A');await p.locator('#coachTrackStart').click();
+  await p.locator('#statsCourt').click();assert.equal(await p.locator('#statsLibsA').count(),0);
+  assert.equal(await p.locator('#statsZoneA1 option[value="7"]').count(),1);
+  await p.locator('#modalClose').click();
+  await p.evaluate(()=>{const m=E.newMatch({competition:'CRE Infantil Masculino',format:'6x6',quick:true,nameA:'LOCAL',nameB:'VISITANTE',serve:'A',left:'A'});m.manualPending={A:{app:'ROTACyL',v:1,side:'A',format:'6x6',set:1,name:'LOCAL',roster:[1,2,3,4,5,6,7],captain:1,liberos:[7],line:[1,2,3,4,5,6],color:'#079ac8',libColor:'#151515'}};replaceMatch(m);navigate('live');quickSettings('A')});
+  assert.equal(await p.locator('#qLib1,#qLib2,#qLibColor').count(),0);
+  await p.locator('#qSave').click();
+  assert.equal(await p.evaluate(()=>match.draft.A.liberos.length),0);
+  await p.evaluate(()=>manualLineup('A'));assert.equal(await p.locator('#manualLib1,#manualLib2,#manualLibColor').count(),0);
+  assert.deepEqual(errors,[]);console.log('PASS '+name+' Infantil no libero controls in initial lineup, tracking, referee quick and manual; prior roster retained');
+ }finally{await b.close()}
+}
 async function modesTest(){
  const b=await chromium.launch({headless:true});try{
   const c=await b.newContext({viewport:{width:390,height:844}}),p=await c.newPage(),errors=[];p.on('pageerror',e=>errors.push(e.message));p.on('dialog',d=>d.accept());
@@ -146,4 +165,4 @@ assert.equal(await p.evaluate(()=>RotaCoachStats.current(statsActive()).pending)
   assert.deepEqual(errors,[]);
  }finally{await b.close()}
 }
-(async()=>{await smoke(chromium,'Chromium');await smoke(webkit,'WebKit');await appTest();await preparationTest(chromium,'Chromium');await preparationTest(webkit,'WebKit');await modesTest()})().catch(e=>{console.error(e);process.exitCode=1});
+(async()=>{await smoke(chromium,'Chromium');await smoke(webkit,'WebKit');await appTest();await preparationTest(chromium,'Chromium');await preparationTest(webkit,'WebKit');await liberoTest(chromium,'Chromium');await liberoTest(webkit,'WebKit');await modesTest()})().catch(e=>{console.error(e);process.exitCode=1});

@@ -1,9 +1,9 @@
-/* ROTACyL 1.88 · startup and opt-in storage migration.
+/* ROTACyL 1.89 · startup and opt-in storage migration.
    The app is loaded only after the active data source is ready. */
 (function(g){
  'use strict';
  const raw=g.localStorage,root=document.getElementById('app'),M=g.RotaMigration,J=g.RotaJournal,H=g.RotaHistoryDB,B=g.RotaBackup;
- const script=document.currentScript,src=script?.dataset.appSrc||'app.js?v=1.88';
+ const script=document.currentScript,src=script?.dataset.appSrc||'app.js?v=1.89';
  let active=null,repo=null,lease=null,blocked=false,loading=false;
  const prefix='rotacyl:v1:';
  const errorText=e=>String(e?.message||e||'Error de almacenamiento');

@@ -50,6 +50,14 @@ await t('Incomplete rotation cannot rotate, no set beyond 5, stale dorsals filte
  assert(coachSetLine(coach,5));coachLine();assert.equal($('#nextCoachSet').disabled,true);assert.equal(coachSetLine(coach,6),false);
  $('#coachFormat').onchange({target:{value:'6x6'}});assert.equal(Object.keys(coach.setLines).length,0);assert.equal(coach.line.length,6);
 });
+await t('Infantil: referee rejects legacy QR, both role editors omit libero; coach draft and QR strip saved role',async()=>{
+ init();match.meta.competition='CRE Infantil Femenino Liga Oro';
+ await scan('A',payload());assert.equal(match.draft.A,null);assert.equal($('#scanErrorTitle').textContent,'Líberos no permitidos');
+ await scan('A',{...payload(),liberos:[]});assert(match.draft.A);quickSettings('A');assert(!html.includes('id="qLib1"'));assert(!html.includes('id="qLibColor"'));manualLineup('A');assert(!$('#manualRoles').innerHTML.includes('id="manualLib1"'));assert(!html.includes('id="manualLibColor"'));
+ coach={...coachDraft({roster:[1,2,3,4,5,6,7,8],liberos:[8],captain:1}),competition:'CRE Infantil Femenino Liga Oro',name:'Infantil',line:[1,2,3,4,5,6]};
+ coachLine();assert(!$('#coachRoles').innerHTML.includes('id="lib1"'));assert(!app.innerHTML.includes('id="libColor"'));assert.equal(coach.liberos.length,0);assert($('#coachFormation').innerHTML.includes('value="8"'));
+ let result;generateQR=p=>{result=E.decode(E.encode(p))};$('#genQR').onclick();assert.equal(result.liberos.length,0);assert(result.roster.includes(8));
+});
 await t('Delete one archived match retains ongoing match and other records',async()=>{
  init();const current=match;const a={...E.clone(match),finished:true,created:101},b={...E.clone(match),finished:true,created:102};archived=[a,b];store('archive',archived);
  assert(deleteArchivedMatch(101));assert.equal(archived.length,1);assert.equal(archived[0].created,102);assert.equal(match,current);assert.equal(JSON.parse(localStorage.getItem('rotacyl:v1:archive')).length,1);

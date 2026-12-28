@@ -35,3 +35,14 @@ for(const format of ['6x6','4x4']){
  const r=S.rotationBreakdown(m);assert.deepEqual(r.rows[0],[1,0]);assert.deepEqual(r.rows[size-1],[1,1]);assert.deepEqual(r.unknown,[0,1]);S.sub(m,'A',1,size+1);assert.equal(S.court(m,'A').setter,size+1);assert.equal(S.court(m,'A').setterZone,size-1);S.undo(m);assert.equal(S.court(m,'A').setter,1);
  assert.throws(()=>S.setLine(m,'A',line,size+1));S.beginSet(m,2,'A',25);assert.equal(S.court(m,'A').setter,1);assert.equal(S.court(m,'A').setterZone,1);console.log('PASS '+format+' setter position, unknown rallies, substitution, undo and next set');
 }
+
+test('Coach stats: no libero in Infantil, Alevin and Benjamin, including old sessions',()=>{
+ for(const [competition,format] of [['CRE Infantil Masculino','6x6'],['Copa de España 2026 · Infantil femenino A','6x6'],['CRE Alevín Masculino','4x4'],['CRE Benjamín Femenino','4x4']]){
+  const m=S.newSession({nameA:'A',nameB:'B',competition,format,serve:'A',target:25,rosterA:[1,2,3,4,5,6,7,8],liberosA:[8]});
+  assert.deepEqual(m.liberos.A,[]);
+  assert.throws(()=>S.addRoster(m,'A',[],[8]),/no permite líberos/);
+  m.liberos.A=[8]; // old save: ordinary dorsal, retain historical events
+  const line=format==='4x4'?[1,2,3,8]:[1,2,3,4,5,8];
+  S.setLine(m,'A',line);assert(S.court(m,'A').line.includes(8));
+ }
+});

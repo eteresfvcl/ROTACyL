@@ -508,12 +508,18 @@ E.isCompetition=name=>E.competitionGroups.some(([,names])=>names.includes(name))
  // Perfil activo para las competiciones FVCL de iniciación.
  E.isCupCompetition=name=>name==='Copa de España'||Object.hasOwn(copaTeams,name);
 E.isCupMini=name=>E.isCupCompetition(name)&&/^Copa de España 2026 · (Alevín|Benjamín)/.test(name);
-E.rulesForCompetition=name=>E.isCupCompetition(name)
+// A category, not just the number of players, determines libero eligibility.
+E.liberoLimit=(competition,format)=>format==='4x4'||/\b(?:benjamin|alevin|infantil)(?:es)?\b/i.test(String(competition||'').normalize('NFD').replace(/[\u0300-\u036f]/g,''))?0:2;
+E.liberoError='Esta competición no permite líberos. Todos los dorsales convocados son jugadores de campo.';
+E.rulesForCompetition=name=>{
+ const rules=E.isCupCompetition(name)
   ? {format:E.isCupMini(name)?'4x4':'6x6',players:E.isCupMini(name)?4:6,maxSets:3,setsToWin:2,pointsPerSet:25,decidingSetPoints:15,decidingSwitch:8}
   : /^CRE (Alevín|Benjamín) /.test(name)
-  ? {format:'4x4',players:4,maxSets:3,mandatorySets:3,pointsPerSet:25,decidingSetPoints:25,liberos:0,classificationWin:2,classificationLoss:1}
+  ? {format:'4x4',players:4,maxSets:3,mandatorySets:3,pointsPerSet:25,decidingSetPoints:25,classificationWin:2,classificationLoss:1}
   : {format:'6x6',players:6,maxSets:5,setsToWin:3,pointsPerSet:25,decidingSetPoints:15};
-
+ return {...rules,liberos:E.liberoLimit(name,rules.format)}
+};
+E.matchLiberos=(m,t)=>E.liberoLimit(m.meta.competition,m.meta.format)?m.teams[t]?.liberos||[]:[];
 // The competition determines athlete grammar, never the gender of a coach or referee.
 E.competitionGender=name=>{const x=String(name||'').toLowerCase(),f=/\bfemenin[oa]s?\b/.test(x),m=/\bmasculin[oa]s?\b/.test(x);return f===m||/\bmixt[oa]s?\b/.test(x)?'neutral':f?'f':'m'};
 E.personWord=(comp,key,capital=false)=>{const gender=E.competitionGender(comp),terms={player:['jugador','jugadora','jugador/a'],players:['jugadores','jugadoras','jugadores/as'],captain:['capitán','capitana','capitán/a'],setter:['colocador','colocadora','colocador/a'],libero:['líbero','líbera','líbero/a'],liberos:['líberos','líberas','líberos/as'],called:['convocados','convocadas','convocados/as'],ownCalled:['convocados propios','convocadas propias','convocatoria propia']},v=(terms[key]||[key,key,key])[gender==='m'?0:gender==='f'?1:2];return capital?v.charAt(0).toUpperCase()+v.slice(1):v};
@@ -535,13 +541,14 @@ E.elapsed=(start,end)=>Number.isFinite(start)&&Number.isFinite(end)&&end>=start?
 E.setDuration=s=>E.elapsed(s?.start,s?.end);
 E.matchDuration=m=>E.elapsed(m.completed?.[0]?.start,m.completed?.at(-1)?.end);
 E.formatDuration=seconds=>Number.isFinite(seconds)&&seconds>=0?Math.floor(seconds/60)+':'+String(seconds%60).padStart(2,'0'):'—';
-E.validate=p=>{
+E.validate=(p,competition)=>{
  const format=p?.format??'6x6';assert(['4x4','6x6'].includes(format),'Modalidad no válida.');const players=format==='4x4'?4:6;
  assert(p&&p.v===1&&p.app==='ROTACyL','QR no reconocido.');
  assert(teamKey(p.side)&&Number.isInteger(p.set)&&p.set>=1&&p.set<=5,'Equipo o set incorrecto.');
  assert(typeof p.name==='string'&&p.name.trim()&&p.name.length<=100,'Nombre de equipo incorrecto.');
  assert(Array.isArray(p.roster)&&p.roster.length>=players&&p.roster.length<=30&&p.roster.every(validNum)&&unique(p.roster),'Convocatoria no válida (dorsales únicos de 1 a 99).');
- assert(Array.isArray(p.liberos)&&p.liberos.length<=(format==='4x4'?0:2)&&unique(p.liberos)&&p.liberos.every(n=>p.roster.includes(n)),'Líberos no válidos.');
+ assert(!Array.isArray(p.liberos)||!p.liberos.length||E.liberoLimit(competition,format),E.liberoError);
+ assert(Array.isArray(p.liberos)&&p.liberos.length<=E.liberoLimit(competition,format)&&unique(p.liberos)&&p.liberos.every(n=>p.roster.includes(n)),'Líberos no válidos.');
  assert(p.roster.includes(p.captain),'Falta capitán/a.');
  assert(Array.isArray(p.line)&&p.line.length===players&&unique(p.line)&&p.line.every(n=>p.roster.includes(n)&&!p.liberos.includes(n)),'Alineación: '+players+' dorsales diferentes, convocados y no líberos.');
  assert(color(p.color)&&color(p.libColor),'Color no válido.');
@@ -554,7 +561,7 @@ E.decode=s=>E.validate(JSON.parse(s));
 E.newMatch=meta=>({meta:clone(meta),number:1,sets:{A:0,B:0},completed:[],set:null,draft:{A:null,B:null},teams:{A:null,B:null},firstServe:meta.serve,firstLeft:meta.left,finished:false,created:Date.now(),ended:null});
 E.accept=(m,p)=>{
  assert(!m.finished&&!m.set,'No se puede cambiar una alineación de un set iniciado.');
- p=E.validate(p);assert((p.format??'6x6')===(m.meta.format??'6x6'),'La modalidad de la alineación no coincide con el partido.');assert(p.set===m.number,'QR del set '+p.set+'; se espera el set '+m.number+'.');
+ p=E.validate(p,m.meta.competition);assert((p.format??'6x6')===(m.meta.format??'6x6'),'La modalidad de la alineación no coincide con el partido.');assert(p.set===m.number,'QR del set '+p.set+'; se espera el set '+m.number+'.');
  assert(!p.line.some(n=>E.blocked(m,p.side,n)),'La alineación incluye un dorsal descalificado para el partido.');
  const rival=m.draft[other(p.side)]||m.teams[other(p.side)];
  assert(!rival||rival.name.trim().toLocaleLowerCase('es')!==p.name.toLocaleLowerCase('es'),'Selecciona dos equipos distintos.');
@@ -563,7 +570,7 @@ E.accept=(m,p)=>{
  if(old){
   assert(old.name===p.name,'El nombre del equipo no coincide.');
   const sort=a=>[...a].sort((a,b)=>a-b).join(',');
-  assert(sort(old.roster)===sort(p.roster)&&sort(old.liberos)===sort(p.liberos)&&old.captain===p.captain,'La convocatoria, líberos o capitán no coinciden con el primer set.');
+  assert(sort(old.roster)===sort(p.roster)&&sort(E.matchLiberos(m,p.side))===sort(p.liberos)&&old.captain===p.captain,'La convocatoria, líberos o capitán no coinciden con el primer set.');
  }
  // Older QR codes did not include staff. Do not lose previously registered names when importing them.
  const previousStaff=m.draft[p.side]?.staff??old?.staff;
@@ -575,6 +582,7 @@ E.start=(m,serve,left)=>{
  assert(!E.cup(m)||Math.max(m.sets.A,m.sets.B)<2,'El partido de Copa ya está decidido.');
  assert(teamKey(serve)&&teamKey(left),'Selecciona saque y campo.');
  assert(m.draft.A.name.trim().toLocaleLowerCase('es')!==m.draft.B.name.trim().toLocaleLowerCase('es'),'Selecciona dos equipos distintos.');
+ for(const t of ['A','B'])assert(E.liberoLimit(m.meta.competition,m.meta.format)||!m.draft[t].liberos.length,E.liberoError);
  for(const t of ['A','B'])assert(!m.draft[t].line.some(n=>E.blocked(m,t,n)),'Equipo '+t+': hay un dorsal descalificado en la alineación.');
  if(m.number===1){m.firstServe=serve;m.firstLeft=left}
  m.teams={A:clone(m.draft.A),B:clone(m.draft.B)};
@@ -616,7 +624,7 @@ E.available=(m,t,out)=>{
  if(x.exceptional?.includes(out))return [];
  if(i){
   if(x.returned.includes(out)||x.pairs[out])return [];
-  return p.roster.filter(n=>!p.liberos.includes(n)&&!E.blocked(m,t,n)&&!x.exceptionalOut?.includes(n)&&!x.line.includes(n)&&!x.initial.includes(n)&&!Object.values(x.pairs).includes(n));
+  return p.roster.filter(n=>!E.matchLiberos(m,t).includes(n)&&!E.blocked(m,t,n)&&!x.exceptionalOut?.includes(n)&&!x.line.includes(n)&&!x.initial.includes(n)&&!Object.values(x.pairs).includes(n));
  }
  const starter=Number(Object.keys(x.pairs).find(k=>x.pairs[k]===out));
  return starter&&!E.blocked(m,t,starter)&&!x.exceptionalOut?.includes(starter)&&!x.returned.includes(starter)&&!x.line.includes(starter)?[starter]:[];
@@ -634,7 +642,7 @@ E.time=(m,t)=>{
  const s=m.set;assert(s&&!s.winner&&teamKey(t)&&s[t].tos<E.timeLimit(m),'No hay tiempos muertos disponibles.');
  s[t].tos++;ev(s,{type:'timeout',team:t});return m;
 };
-E.gameCaptain=(m,t,n)=>{const s=m.set;assert(s&&!s.winner&&teamKey(t)&&!E.blocked(m,t,n)&&(s[t].line.includes(n)||m.teams[t].liberos.includes(n)),'Capitán en juego no válido.');s[t].captain=n;ev(s,{type:'captain',team:t,n});return m};
+E.gameCaptain=(m,t,n)=>{const s=m.set;assert(s&&!s.winner&&teamKey(t)&&!E.blocked(m,t,n)&&(s[t].line.includes(n)||E.matchLiberos(m,t).includes(n)),'Capitán en juego no válido.');s[t].captain=n;ev(s,{type:'captain',team:t,n});return m};
 E.closeSet=m=>{
  const s=m.set;assert(s&&s.winner,'El set todavía no ha terminado.');
  m.sets[s.winner]++;m.completed.push(clone(s));m.set=null;m.draft={A:null,B:null};
@@ -648,7 +656,7 @@ E.blocked=(m,t,n)=>E.sanctions(m).some(e=>e.team===t&&e.target==='player'&&e.dor
 E.pending=m=>m.set?['A','B'].flatMap(t=>m.set[t].line.filter(n=>E.blocked(m,t,n)).map(n=>({team:t,dorsal:n}))):[];
 E.exceptionalAvailable=(m,t,out)=>{
  const s=m.set;if(!s||s.winner||!teamKey(t)||!s[t].line.includes(out))return [];
- const x=s[t],p=m.teams[t];return p.roster.filter(n=>!p.liberos.includes(n)&&!x.line.includes(n)&&!E.blocked(m,t,n)&&!x.exceptionalOut?.includes(n));
+ const x=s[t],p=m.teams[t];return p.roster.filter(n=>!E.matchLiberos(m,t).includes(n)&&!x.line.includes(n)&&!E.blocked(m,t,n)&&!x.exceptionalOut?.includes(n));
 };
 E.exceptionalSub=(m,t,out,into,reason)=>{
  const s=active(m),x=s[t];assert(E.blocked(m,t,out),'Esta operación está reservada a sustituciones por expulsión o descalificación.');
@@ -698,12 +706,12 @@ E.correctTeam=(m,t,values)=>{
  const s=m.set;assert(s&&!m.finished&&teamKey(t),'No hay un set para corregir.');
  const x=s[t],p=m.teams[t],{line,subs,tos,captain,pairs,exceptional,reason}=values;
  assert(typeof reason==='string'&&reason.trim(),'Indica el motivo de la corrección.');
- assert(Array.isArray(line)&&line.length===(m.meta.format==='4x4'?4:6)&&unique(line)&&line.every(n=>p.roster.includes(n)&&!p.liberos.includes(n)&&!E.blocked(m,t,n)&&!x.exceptionalOut?.includes(n)),'La rotación necesita los dorsales correspondientes a la modalidad, diferentes, convocados, no líberos y habilitados.');
+ assert(Array.isArray(line)&&line.length===(m.meta.format==='4x4'?4:6)&&unique(line)&&line.every(n=>p.roster.includes(n)&&!E.matchLiberos(m,t).includes(n)&&!E.blocked(m,t,n)&&!x.exceptionalOut?.includes(n)),'La rotación necesita los dorsales correspondientes a la modalidad, diferentes, convocados, no líberos y habilitados.');
  assert(Number.isInteger(subs)&&subs>=0&&subs<=E.subLimit(m,t)&&Number.isInteger(tos)&&tos>=0&&tos<=E.timeLimit(m),'Revisa los límites de cambios y tiempos de esta modalidad.');
- assert(captain===null||((line.includes(captain)||p.liberos.includes(captain))&&!E.blocked(m,t,captain)),'El capitán en juego no está habilitado.');
+ assert(captain===null||((line.includes(captain)||E.matchLiberos(m,t).includes(captain))&&!E.blocked(m,t,captain)),'El capitán en juego no está habilitado.');
  const nextPairs=pairs||{},extras=exceptional||[];
  const keys=Object.keys(nextPairs).map(Number),vs=Object.values(nextPairs);
- assert(keys.every(n=>x.initial.includes(n))&&unique(vs)&&vs.every(n=>p.roster.includes(n)&&!p.liberos.includes(n)&&!x.initial.includes(n)),'Vínculos de sustitución no válidos.');
+ assert(keys.every(n=>x.initial.includes(n))&&unique(vs)&&vs.every(n=>p.roster.includes(n)&&!E.matchLiberos(m,t).includes(n)&&!x.initial.includes(n)),'Vínculos de sustitución no válidos.');
  assert(Array.isArray(extras)&&unique(extras)&&extras.every(n=>line.includes(n)),'Sustituciones excepcionales no válidas.');
  for(const n of line){if(!x.initial.includes(n)&&!extras.includes(n)){const starter=keys.find(k=>nextPairs[k]===n);assert(starter&&!line.includes(starter),'Indica el titular correspondiente al dorsal '+n+' (o sustitución excepcional).')}}
  for(const k of keys)assert(!(line.includes(k)&&line.includes(nextPairs[k])&&!extras.includes(nextPairs[k])&&!extras.includes(k)),'Un titular y su sustituto vinculado no pueden estar a la vez en campo.');
