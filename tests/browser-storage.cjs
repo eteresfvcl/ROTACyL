@@ -185,4 +185,27 @@ async function identityTest(engine,name){
   assert.deepEqual(errors,[]);console.log('PASS '+name+' shared identity from real coach and referee forms');
  }finally{await b.close()}
 }
-(async()=>{await smoke(chromium,'Chromium');await smoke(webkit,'WebKit');await appTest();await preparationTest(chromium,'Chromium');await preparationTest(webkit,'WebKit');await liberoTest(chromium,'Chromium');await liberoTest(webkit,'WebKit');await identityTest(chromium,'Chromium');await identityTest(webkit,'WebKit');await modesTest()})().catch(e=>{console.error(e);process.exitCode=1});
+async function matchShareTest(engine,name){
+ const b=await engine.launch({headless:true});try{
+  const c=await b.newContext({viewport:{width:390,height:844},acceptDownloads:true}),p=await c.newPage(),errors=[];p.on('pageerror',e=>errors.push(e.message));p.on('dialog',d=>d.accept());
+  await p.goto(BASE);await p.locator('#coachEntry').waitFor();
+  await p.evaluate(()=>{const m=RotaCoachStats.newSession({nameA:'Club Norte',nameB:'Club Sur',competition:'Amistoso',format:'4x4',number:1,serve:'A',target:25,rosterA:[1,2,3,4],trackingMode:'advanced'});RotaCoachStats.setLine(m,'A',[1,2,3,4],1);RotaCoachStats.point(m,'A');RotaCoachStats.choose(m,'ace');RotaCoachStats.identify(m,1);RotaCoachStats.finish(m);m.privateSurnames={1:'Apellido privado'};statsSave({sessions:[m],activeId:m.id});navigate('coachreport')});
+  await p.locator('#crShareMatch').click();assert((await p.locator('#modal').innerText()).includes('no está cifrado'));
+  const [dl]=await Promise.all([p.waitForEvent('download'),p.locator('#sharedDownload').click()]);const raw=require('fs').readFileSync(await dl.path(),'utf8');assert(!raw.includes('Apellido privado'));const record=JSON.parse(raw).record;
+  await p.locator('#modalClose').click();
+  const c2=await b.newContext({viewport:{width:390,height:844}}),q=await c2.newPage();q.on('pageerror',e=>errors.push(e.message));q.on('dialog',d=>d.accept());
+  await q.goto(BASE);await q.locator('#coachEntry').click();await q.locator('#coachStatsHomeEntry').click();
+  await q.evaluate(()=>{const active=RotaCoachStats.newSession({nameA:'Actual',nameB:'Otro',format:'6x6',number:1,serve:'B',target:25});statsSave({sessions:[active],activeId:active.id})});
+  const current=await q.evaluate(()=>statsBook.activeId);
+  const input=q.locator('#statsImportFile'),file={name:'partido.json',mimeType:'application/json',buffer:Buffer.from(raw)};
+  await input.setInputFiles(file);await q.locator('#sharedImportConfirm').waitFor();await q.locator('#modalClose').click();assert.equal(await q.evaluate(()=>statsBook.sessions.length),1);
+  await input.setInputFiles(file);await q.locator('#sharedImportConfirm').click();assert.equal(await q.evaluate(()=>statsBook.sessions.length),2);assert.equal(await q.evaluate(()=>statsBook.activeId),current);
+  assert((await q.locator('[data-stats-open="'+record.id+'"]').innerText()).includes('Recibido'));
+  await input.setInputFiles(file);await q.waitForFunction(()=>document.querySelector('#toast').textContent.includes('ya está guardado'));assert.equal(await q.evaluate(()=>statsBook.sessions.length),2);
+  const corrupt={...file,buffer:Buffer.from('no es json')};await input.setInputFiles(corrupt);await q.waitForFunction(()=>document.querySelector('#toast').textContent.includes('no contiene'));assert.equal(await q.evaluate(()=>statsBook.sessions.length),2);
+  await q.locator('[data-stats-open="'+record.id+'"]').click();await q.locator('#crShareMatch').waitFor();assert((await q.locator('.cr-heading').innerText()).includes('Registro recibido'));assert.equal(await q.evaluate(()=>RotaCoachStats.summary(statsActive().sets[0],statsActive().format).score.A),1);
+  await q.reload();await q.locator('#coachEntry').waitFor();assert.equal(await q.evaluate(()=>statsBook.sessions.length),2);assert.deepEqual(errors,[]);await c2.close();
+  console.log('PASS '+name+' completed match download, privacy, import preview/cancel, duplicate, corrupt file, active preservation and reload');
+ }finally{await b.close()}
+}
+(async()=>{await smoke(chromium,'Chromium');await smoke(webkit,'WebKit');await appTest();await preparationTest(chromium,'Chromium');await preparationTest(webkit,'WebKit');await liberoTest(chromium,'Chromium');await liberoTest(webkit,'WebKit');await identityTest(chromium,'Chromium');await identityTest(webkit,'WebKit');await matchShareTest(chromium,'Chromium');await matchShareTest(webkit,'WebKit');await modesTest()})().catch(e=>{console.error(e);process.exitCode=1});

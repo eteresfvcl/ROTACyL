@@ -1048,3 +1048,9 @@ body.coach-live-mode #dialog .stats-dorsals button{min-height:48px;font-size:1.1
 .encounter-more[open] summary,.encounter-info[open] summary{margin-bottom:10px}
 .encounter-code{border-radius:8px;padding:8px 10px;background:#eaf1f7;color:#31526e;overflow-wrap:anywhere;word-break:break-word;font-size:.81rem;line-height:1.35}
 .encounter-code.has-code{color:#143858;font-weight:600;font-variant-numeric:tabular-nums}
+
+/* Intercambio de partidos finalizados: vista previa antes de guardar. */
+.shared-match-preview{display:grid;gap:6px;border:1px solid #d5e0e9;border-radius:12px;padding:14px;background:#f4f8fc;text-align:center;color:#102b4e;overflow-wrap:anywhere}
+.shared-match-preview p{margin:0}
+.shared-score{font-size:2rem;font-weight:700;line-height:1.2;font-variant-numeric:tabular-nums}
+#crShareMatch{margin-top:5px}
