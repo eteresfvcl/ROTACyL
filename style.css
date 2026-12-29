@@ -1127,3 +1127,6 @@ body.coach-live-mode #dialog .stats-dorsals button{min-height:48px;font-size:1.1
 .analysis-shell :is(input,select,button){min-width:0;max-width:100%}
 .analysis-shell select{width:100%;text-overflow:ellipsis}
 @media(max-width:360px){.analysis-shell .grid2{grid-template-columns:minmax(0,1fr)}.analysis-record-actions{grid-template-columns:minmax(0,1fr)}}
+.analysis-tabs button{padding:10px 6px;font-size:.95rem;min-height:44px}
+.analysis-players th:first-child{width:18%}
+@media(max-width:360px){.analysis-shell .panel{padding:14px}.analysis-tabs button{font-size:.87rem}.analysis-table th,.analysis-table td{padding:8px 3px}}
