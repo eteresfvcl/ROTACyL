@@ -204,7 +204,7 @@ async function matchShareTest(engine,name){
   await input.setInputFiles(file);await q.waitForFunction(()=>document.querySelector('#toast').textContent.includes('ya está guardado'));assert.equal(await q.evaluate(()=>statsBook.sessions.length),2);
   const corrupt={...file,buffer:Buffer.from('no es json')};await input.setInputFiles(corrupt);await q.waitForFunction(()=>document.querySelector('#toast').textContent.includes('no contiene'));assert.equal(await q.evaluate(()=>statsBook.sessions.length),2);
   await q.locator('[data-stats-open="'+record.id+'"]').click();await q.locator('#crShareMatch').waitFor();assert((await q.locator('.cr-heading').innerText()).includes('Registro recibido'));assert.equal(await q.evaluate(()=>RotaCoachStats.summary(statsActive().sets[0],statsActive().format).score.A),1);
-  await q.reload();await q.locator('#coachEntry').waitFor();assert.equal(await q.evaluate(()=>statsBook.sessions.length),2);assert.deepEqual(errors,[]);await c2.close();
+  await q.reload();await q.locator('#crShareMatch').waitFor();assert.equal(await q.evaluate(()=>statsBook.sessions.length),2);assert.deepEqual(errors,[]);await c2.close();
   console.log('PASS '+name+' completed match download, privacy, import preview/cancel, duplicate, corrupt file, active preservation and reload');
  }finally{await b.close()}
 }
