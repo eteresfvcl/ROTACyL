@@ -209,10 +209,17 @@ async function matchShareTest(engine,name){
  }finally{await b.close()}
 }
 async function analysisVisual(p,label){if(process.env.ROTACYL_SCREENSHOTS!=='1')return;const b=(await p.screenshot({type:'jpeg',quality:65,fullPage:true})).toString('base64');for(let i=0;i<b.length;i+=4000)console.log('ROTA_VISUAL '+label+' '+String(i/4000).padStart(3,'0')+' '+b.slice(i,i+4000))}
+// Use a disposable HTTP origin so loss of access is real, rather than relying
+// on WebKit's setOffline emulation (which may reject navigation before the SW).
 async function analysisTest(engine,name){
+ const http=require('node:http');
+ const server=http.createServer((req,res)=>{const upstream=http.request(new URL(req.url,BASE),{method:req.method,headers:{...req.headers,host:'127.0.0.1:8765'}},r=>{res.writeHead(r.statusCode,r.headers);r.pipe(res)});upstream.on('error',()=>{res.writeHead(502);res.end()});req.pipe(upstream)});
+ await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
+ const origin='http://127.0.0.1:'+server.address().port+'/';
+ const shutdown=()=>new Promise(resolve=>{server.close(resolve);server.closeAllConnections()});
  const b=await engine.launch({headless:true});try{
   const c=await b.newContext({viewport:{width:390,height:844}}),p=await c.newPage(),errors=[];p.on('pageerror',e=>errors.push(e.message));p.on('dialog',d=>d.accept());
-  await p.goto(BASE);await p.locator('#coachEntry').waitFor();
+  await p.goto(origin);await p.locator('#coachEntry').waitFor();
   await p.evaluate(()=>{const identity=E.matchIdentity({competition:'Amistoso',date:'2027-01-16',round:'1',format:'4x4',home:'Club Norte',away:'Club Sur'});const make=(id,reversed,legacy)=>{const m=RotaCoachStats.newSession({nameA:reversed?'Club Sur':'Club Norte',nameB:reversed?'Club Norte':'Club Sur',competition:'Amistoso',format:'4x4',number:1,serve:'A',target:25,rosterA:[1,2,3,4],rosterB:[1,2,3,4],trackingMode:'advanced',matchIdentity:legacy?null:identity});m.id=id;m.created=Date.parse('2027-01-16T12:00:00Z');m.imported=reversed;RotaCoachStats.setLine(m,'A',[1,2,3,4],1);RotaCoachStats.setLine(m,'B',[1,2,3,4],2);RotaCoachStats.point(m,'A');RotaCoachStats.choose(m,'ace');RotaCoachStats.identify(m,1);if(reversed)RotaCoachStats.point(m,'A');RotaCoachStats.finish(m);return m};statsSave({sessions:[make('ana-own',false,false),make('ana-received',true,false),make('ana-legacy',false,true)],activeId:'ana-own'})});
   await p.locator('#coachEntry').click();await p.locator('#coachAnalysisEntry').click();
   const north=await p.evaluate(()=>RotaAnalysis.catalog(RotaAnalysis.build(statsBook.sessions)).find(x=>x.name==='Club Norte').key);
@@ -235,8 +242,9 @@ async function analysisTest(engine,name){
   await p.locator('#analysisTeamsTab').click();await p.locator('#analysisTeam').selectOption(north);await analysisVisual(p,'analysis-teams-'+name.toLowerCase());await assertWidth();
   assert.equal(await p.evaluate(()=>RotaAnalysis.team(RotaAnalysis.build(statsBook.sessions,statsBook.analysisPreferred),analysisTeamKey).matches[0].row.m.id),'ana-own');
   await p.evaluate(async()=>await navigator.serviceWorker.ready);await p.waitForFunction(()=>!!navigator.serviceWorker.controller);
-  await c.setOffline(true);await p.reload();await p.locator('#analysisTeam').waitFor();assert.equal(await p.evaluate(()=>statsBook.analysisPreferred[0]),'ana-own');assert.equal(await p.evaluate(()=>statsBook.sessions.length),3);
+  assert(await p.evaluate(async()=>!!await (await caches.open('rotacyl-pilot-1.94')).match('./')));
+  await shutdown();await assert.rejects(fetch(origin));await p.reload();await p.locator('#analysisTeam').waitFor();assert.equal(await p.evaluate(()=>statsBook.analysisPreferred[0]),'ana-own');assert.equal(await p.evaluate(()=>statsBook.sessions.length),3);
   assert.deepEqual(errors,[]);console.log('PASS '+name+' analysis, duplicate encounter, reverse sides, legacy opt-in, reference selection, report/back, 320px and offline');
- }finally{await b.close()}
+ }finally{if(server.listening)await shutdown();await b.close()}
 }
 (async()=>{await smoke(chromium,'Chromium');await smoke(webkit,'WebKit');await appTest();await preparationTest(chromium,'Chromium');await preparationTest(webkit,'WebKit');await liberoTest(chromium,'Chromium');await liberoTest(webkit,'WebKit');await identityTest(chromium,'Chromium');await identityTest(webkit,'WebKit');await matchShareTest(chromium,'Chromium');await matchShareTest(webkit,'WebKit');await analysisTest(chromium,'Chromium');await analysisTest(webkit,'WebKit');await modesTest()})().catch(e=>{console.error(e);process.exitCode=1});
