@@ -8,3 +8,6 @@ El almacenamiento ampliado requiere IndexedDB, Web Locks y Web Crypto. Activar �
 Las copias de seguridad siguen siendo personales y no se envían automáticamente. La capacidad depende del dispositivo y el navegador. El borrado de los datos del sitio sigue pudiendo borrar los datos.
  
 Pruebas: `for f in tests/*.cjs; do case "$f" in *browser-storage.cjs) continue;; esac; node "$f" || exit 1; done`. Las pruebas nativas utilizan el servidor local de CI y datos de prueba aislados.
+
+## 1.95 · Espacio arbitral (candidata)
+Biblioteca de enlaces oficiales con búsqueda por conceptos, 64 situaciones didácticas originales, práctica por normativa y temática, reto diario, pruebas de medalla, reconocimientos y progreso local. La consulta rápida del reglamento desde Más no cambia el partido. El historial de formación se incluye en copias integrales y almacenamiento ampliado, con compatibilidad de marcadores anteriores. Ver `docs/espacio-arbitral-1.95.md`.

@@ -19,9 +19,11 @@ async function appTest(){
  const b=await chromium.launch({headless:true});try{
   const c=await b.newContext({viewport:{width:390,height:844}}),p=await c.newPage(),errors=[];p.on('pageerror',e=>errors.push(e.message));p.on('dialog',d=>d.accept());
   await p.addInitScript(({fixture,prefix})=>{if(!localStorage.getItem('rotacyl-ci-fixture')){for(const [k,v] of Object.entries(fixture))localStorage.setItem(prefix+k,JSON.stringify(v));localStorage.setItem('rotacyl-ci-fixture','1')}},{fixture,prefix});
-  await p.goto(BASE);await p.locator('#backupSettings').click();await p.locator('#enableStorage').click();await p.locator('#storageConsent').check();await p.locator('#storageActivate').click();
+  await p.goto(BASE);await p.locator('#backupSettings').waitFor();
+  await p.evaluate(()=>{let s=RotaAcademy.start(RotaAcademy.empty(),{mode:'exam',topic:'rotation'});for(let i=0;i<8;i++)s=RotaAcademy.answer(s,i,0);RotaDataStorage.setItem('rotacyl:v1:academyV1',JSON.stringify(RotaAcademy.finish(s)))});
+  await p.locator('#backupSettings').click();await p.locator('#enableStorage').click();await p.locator('#storageConsent').check();await p.locator('#storageActivate').click();
   await p.waitForFunction(()=>globalThis.RotaDataCtl?.mode==='expanded'&&!!document.querySelector('#backupSettings'),{},{timeout:20000});
-  assert.equal(await p.evaluate(()=>localStorage.getItem('rotacyl:v1:teams')),null);
+  assert.equal(await p.evaluate(()=>localStorage.getItem('rotacyl:v1:teams')),null);assert.equal(await p.evaluate(()=>RotaAcademy.progress(JSON.parse(RotaDataStorage.getItem('rotacyl:v1:academyV1'))).medals.rotation),'gold');assert.equal(await p.evaluate(()=>localStorage.getItem('rotacyl:v1:academyV1')),null);
   assert.equal(await p.evaluate(()=>JSON.parse(RotaDataStorage.getItem('rotacyl:v1:teams'))[0].name),team.name);
   await p.locator('#backupSettings').click();assert((await p.locator('#modal').innerText()).includes('Almacenamiento ampliado activo'));await p.locator('#modalClose').click();
   // Coach opens the original session, records a point, verifies durable save.
@@ -242,9 +244,40 @@ async function analysisTest(engine,name){
   await p.locator('#analysisTeamsTab').click();await p.locator('#analysisTeam').selectOption(north);await analysisVisual(p,'analysis-teams-'+name.toLowerCase());await assertWidth();
   assert.equal(await p.evaluate(()=>RotaAnalysis.team(RotaAnalysis.build(statsBook.sessions,statsBook.analysisPreferred),analysisTeamKey).matches[0].row.m.id),'ana-own');
   await p.evaluate(async()=>await navigator.serviceWorker.ready);await p.waitForFunction(()=>!!navigator.serviceWorker.controller);
-  assert(await p.evaluate(async()=>!!await (await caches.open('rotacyl-pilot-1.94')).match('./')));
+  assert(await p.evaluate(async()=>!!await (await caches.open('rotacyl-pilot-1.95')).match('./')));
   await shutdown();await assert.rejects(fetch(origin));await p.reload();await p.locator('#analysisTeam').waitFor();assert.equal(await p.evaluate(()=>statsBook.analysisPreferred[0]),'ana-own');assert.equal(await p.evaluate(()=>statsBook.sessions.length),3);
   assert.deepEqual(errors,[]);console.log('PASS '+name+' analysis, duplicate encounter, reverse sides, legacy opt-in, reference selection, report/back, 320px and offline');
  }finally{if(server.listening)await shutdown();await b.close()}
 }
-(async()=>{await smoke(chromium,'Chromium');await smoke(webkit,'WebKit');await appTest();await preparationTest(chromium,'Chromium');await preparationTest(webkit,'WebKit');await liberoTest(chromium,'Chromium');await liberoTest(webkit,'WebKit');await identityTest(chromium,'Chromium');await identityTest(webkit,'WebKit');await matchShareTest(chromium,'Chromium');await matchShareTest(webkit,'WebKit');await analysisTest(chromium,'Chromium');await analysisTest(webkit,'WebKit');await modesTest()})().catch(e=>{console.error(e);process.exitCode=1});
+
+async function academyTest(engine,name){
+ const http=require('node:http'),server=http.createServer((req,res)=>{const u=http.request(new URL(req.url,BASE),{method:req.method,headers:{...req.headers,host:'127.0.0.1:8765'}},r=>{res.writeHead(r.statusCode,r.headers);r.pipe(res)});u.on('error',()=>{res.writeHead(502);res.end()});req.pipe(u)});
+ await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));const origin='http://127.0.0.1:'+server.address().port+'/';
+ const shutdown=()=>new Promise(resolve=>{server.close(resolve);server.closeAllConnections()});
+ const b=await engine.launch({headless:true});try{
+  const c=await b.newContext({viewport:{width:320,height:640}}),p=await c.newPage(),errors=[];p.on('pageerror',e=>errors.push(e.message));p.on('dialog',d=>d.accept());
+  await p.goto(origin);await p.locator('#refEntry').click();await p.locator('#refRules').click();
+  await p.locator('#academyDocSearch').fill('libero');assert(await p.locator('.academy-doc').count()>0);await p.goBack();await p.locator('#refCases').click();await p.locator('#caseSource').selectOption('mini');assert.equal(await p.locator('.academy-review').count(),8);await p.goBack();
+  await p.locator('#refAcademy').click();assert.equal(await p.locator('[data-academy-exam]').count(),8);
+  const width=async()=>assert(await p.evaluate(()=>document.documentElement.scrollWidth<=320),'academy horizontal overflow');await width();
+  await p.locator('[data-academy-exam="rotation"]').click();await width();
+  for(let i=0;i<3;i++){await p.locator('[data-answer="0"]').click();assert.equal(await p.locator('.academy-feedback').count(),0)}
+  await p.reload();await p.locator('[data-answer="0"]').waitFor();assert.equal(await p.evaluate(()=>JSON.parse(RotaDataStorage.getItem('rotacyl:v1:academyV1')).active.answers.length),3);
+  for(let i=3;i<8;i++)await p.locator('[data-answer="0"]').click();
+  await p.locator('#academyComplete').click();assert((await p.locator('.academy-score').innerText()).includes('8 / 8'));
+  assert.equal(await p.evaluate(()=>RotaAcademy.progress(JSON.parse(RotaDataStorage.getItem('rotacyl:v1:academyV1'))).medals.rotation),'gold');await width();
+  await p.locator('#academyFinishHome').click();await p.locator('#academyDaily').click();await p.locator('[data-answer="0"]').click();await p.locator('.academy-feedback').waitFor();await p.locator('#academyPause').click();await p.locator('#academyResume').click();assert.equal(await p.evaluate(()=>JSON.parse(RotaDataStorage.getItem('rotacyl:v1:academyV1')).active.answers.length),1);
+  await p.locator('#academyPause').click();await p.locator('#academyDiscard').click();await p.locator('#academyDaily').waitFor();
+  assert.equal(await p.evaluate(()=>RotaBackup.snapshot(RotaDataStorage).academyV1.attempts.length),1);
+  // A real match fixture: the quick regulation dialog must not mutate score, rotation or undo.
+  await p.evaluate(m=>{replaceMatch(m);navigate('live')},match(123,false));const before=await p.evaluate(()=>JSON.stringify({match,undo}));
+  await p.locator('#refMore').click();await p.locator('#refRuleLookup').click();await p.locator('#academyDocSearch').fill('red');await p.locator('#modalClose').click();assert.equal(await p.evaluate(()=>JSON.stringify({match,undo})),before);assert.deepEqual(errors,[]);
+  await p.evaluate(()=>navigate('academy'));await p.evaluate(async()=>await navigator.serviceWorker.ready);await p.waitForFunction(()=>!!navigator.serviceWorker.controller);
+  await shutdown();await assert.rejects(fetch(origin));await p.reload();await p.locator('#academyDaily').waitFor();
+  assert.equal(await p.evaluate(()=>RotaAcademy.progress(JSON.parse(RotaDataStorage.getItem('rotacyl:v1:academyV1'))).medals.rotation),'gold');await width();
+  await analysisVisual(p,'academy-'+name.toLowerCase());
+  console.log('PASS '+name+' academy library, 320px, cases, medal exam, reload, daily feedback, pause, backup, live rules and offline');
+ }finally{if(server.listening)await shutdown();await b.close()}
+}
+
+(async()=>{await smoke(chromium,'Chromium');await smoke(webkit,'WebKit');await appTest();await preparationTest(chromium,'Chromium');await preparationTest(webkit,'WebKit');await liberoTest(chromium,'Chromium');await liberoTest(webkit,'WebKit');await identityTest(chromium,'Chromium');await identityTest(webkit,'WebKit');await matchShareTest(chromium,'Chromium');await matchShareTest(webkit,'WebKit');await analysisTest(chromium,'Chromium');await analysisTest(webkit,'WebKit');await modesTest();await academyTest(chromium,'Chromium');await academyTest(webkit,'WebKit')})().catch(e=>{console.error(e);process.exitCode=1});

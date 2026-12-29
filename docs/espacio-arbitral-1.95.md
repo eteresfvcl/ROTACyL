@@ -1,0 +1,17 @@
+# Espacio arbitral · ROTACyL 1.95
+## Alcance
+- 64 casos originales (8 por bloque): rotación, sustitución, líbero, conducta/demoras, contactos, red/ataque/bloqueo, procedimiento y minivóley nacional.
+- Práctica de 5, 10 o 20 según tamaño de banco; se mezclan preguntas y opciones, sin repetir dentro del intento. Reto diario de cinco preguntas generales con selección estable por día y edición. La fecha es local y no se verifica externamente.
+- Prueba completa de ocho preguntas en cada bloque: bronce 70%, plata 85%, oro 100%. Se muestran soluciones al final de las pruebas de medalla; en práctica y reto diario, tras cada respuesta. Mejor nivel conservado por edición. Reconocimientos: 7 retos diarios seguidos, test de 20/20 y ocho oros.
+- Pausa y recuperación local, último resultado explicable, biblioteca buscable, casos de repaso y consulta desde el menú Más, sin alterar el marcador. Guía de 12 páginas.
+- Autoevaluación, no acreditación oficial. Sin ranking, cuentas, analytics, servicios nuevos ni recogida de datos personales. El límite de 1000 intentos evita importaciones crecientes sin control; no se borran registros automáticamente.
+## Fuentes y ámbito
+- FIVB: [Reglas oficiales de voleibol 2025–2028 en español](https://www.fivb.com/wp-content/uploads/2025/01/FIVB-Volleyball_Rules2025_2028-SP-v02.pdf). Las preguntas de 6×6 corresponden a su edición general, no a las pruebas experimentales FIVB 2026 ni normas particulares. Cada pregunta muestra la regla.
+- FIVB: [casos y directrices](https://www.fivb.com/inside-fivb/refereeing/reports-documents/). Los materiales de 2024 corresponden a una edición anterior. Solo enlace; no se presenta como criterio actualizado.
+- RFEVB: [normativa](https://esvoley.es/voleibol/normativa) y [reglas alevín/benjamín, edición 21/07/2026](https://esvoley.es/media/cwpehdcq/reglas-de-juego_categor%C3%ADa-alev%C3%ADn-y-benjam%C3%ADn.pdf). Minivóley nacional no equivale automáticamente a Castilla y León o la Copa. No se hacen preguntas sobre las reglas específicas de puntuación de los eventos.
+- FVCL: [competiciones](https://fvcl.es/es/tournaments). No se obtuvo un documento autonómico verificable de reglas específicas mediante consulta web; todavía no hay bloque de medallas FVCL. Pendiente de incorporar la normativa provincial/autonómica y validación del Comité de Árbitros. No se modifica la reglamentación del motor de partido.
+- Documentos oficiales enlazados, no copiados. Requieren conexión. Las explicaciones originalmente redactadas se cachean con la app. Antes de una edición nueva del banco se debe migrar o archivar cualquier cuestionario activo/último y revisar la conservación de medallas; no se puede asumir equivalencia automática.
+## Datos locales
+`academyV1` utiliza la misma interfaz de guardado y copia integral. En IndexedDB los intentos se separan de los metadatos de partido. La importación combina identificadores; no duplica el mismo intento. El progreso no se sincroniza y no sirve para certificar identidad o calificación. En caso de conflicto, se conserva la observación local. Marcadores de migración anteriores sin la clave opcional siguen siendo compatibles.
+## Verificación
+Pruebas unitarias, de integración y regresión existentes, nuevas de banco/medallas/racha/copia y compatibilidad, pruebas de navegadores Chromium y WebKit. El código de la candidata no se considera validación institucional de contenidos ni prueba en un teléfono físico.

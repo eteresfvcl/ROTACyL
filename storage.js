@@ -9,12 +9,13 @@
  // Deliberately separate historical records from active state. A session in
  // the archive can still be active (coachStatsV1.activeId), so keep its ID.
  const lists={teams:'teams',coachDraftsV1:'coachDrafts',archive:'refArchives',refRecoveredV1:'refRecoveries'};
- const ident={teams:x=>x.id,coachDrafts:x=>x.id,refArchives:x=>x.created,refRecoveries:x=>x.match.created,coachSessions:x=>x.id};
+ const ident={teams:x=>x.id,coachDrafts:x=>x.id,refArchives:x=>x.created,refRecoveries:x=>x.match.created,coachSessions:x=>x.id,academyAttempts:x=>x.id};
  function split(snapshot){
   const active=copy(snapshot),history={};
   for(const [key,kind] of Object.entries(lists)){
    if(Object.prototype.hasOwnProperty.call(active,key)){history[kind]=active[key];delete active[key]}
   }
+  if(active.academyV1){history.academyAttempts=active.academyV1.attempts;delete active.academyV1.attempts}
   if(active.coachStatsV1){history.coachSessions=active.coachStatsV1.sessions;delete active.coachStatsV1.sessions}
   for(const [kind,rows] of Object.entries(history)){
    assert(Array.isArray(rows),'Historial incompatible: '+kind);
@@ -26,6 +27,7 @@
  function join(partition){
   const data=copy(partition.active);
   for(const [key,kind] of Object.entries(lists)){if(Object.prototype.hasOwnProperty.call(partition.history,kind))data[key]=copy(partition.history[kind])}
+  if(Object.prototype.hasOwnProperty.call(partition.history,'academyAttempts')){assert(data.academyV1,'Faltan metadatos de formación');data.academyV1.attempts=copy(partition.history.academyAttempts)}
   if(Object.prototype.hasOwnProperty.call(partition.history,'coachSessions')){assert(data.coachStatsV1,'Faltan metadatos de seguimiento');data.coachStatsV1.sessions=copy(partition.history.coachSessions)}
   return data;
  }

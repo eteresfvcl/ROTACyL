@@ -7,7 +7,7 @@
  const S=g.RotaStoragePreview||(typeof require==='function'?require('./storage.js'):null);
  const J=g.RotaJournal||(typeof require==='function'?require('./journal.js'):null);
  const MARKER='rotacyl:v2:activation',PREFIX='rotacyl:v1:';
- const keys=['teams','coach','coachDraftsV1','coachStatsV1','archive','recovery','match','undo','previousMatch','refRecoveredV1','lastCompetition','lastEmail'];
+ const keys=['teams','coach','coachDraftsV1','coachStatsV1','archive','recovery','match','undo','previousMatch','refRecoveredV1','lastCompetition','lastEmail','academyV1'];
  const known=new Set(keys),check=(v,m)=>{if(!v)throw Error(m)};
  const capture=s=>Object.fromEntries(keys.map(k=>[k,s.getItem(PREFIX+k)]));
  const compare=(s,raw)=>keys.every(k=>s.getItem(PREFIX+k)===raw[k]);
@@ -15,7 +15,7 @@
  function marker(storage){
   const raw=storage.getItem(MARKER);if(raw===null)return null;
   let m;try{m=JSON.parse(raw)}catch{throw Error('Marcador de almacenamiento dañado. No se han borrado datos.')}
-  check(m?.schema===1&&Number.isSafeInteger(m.revision)&&m.revision>=1&&typeof m.hash==='string'&&m.rawHashes&&Object.keys(m.rawHashes).length===keys.length&&Object.keys(m.rawHashes).every(k=>known.has(k)&& (m.rawHashes[k]===null||typeof m.rawHashes[k]==='string')),'Marcador de almacenamiento incompatible');
+  check(m?.schema===1&&Number.isSafeInteger(m.revision)&&m.revision>=1&&typeof m.hash==='string'&&m.rawHashes&&keys.filter(k=>k!=='academyV1').every(k=>Object.hasOwn(m.rawHashes,k))&&Object.keys(m.rawHashes).every(k=>known.has(k)&& (m.rawHashes[k]===null||typeof m.rawHashes[k]==='string')),'Marcador de almacenamiento incompatible');
   return m;
  }
  async function stage({storage,repo,backup,lease}){

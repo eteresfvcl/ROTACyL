@@ -9,7 +9,7 @@
  const clone=x=>JSON.parse(JSON.stringify(x));
  const own=(x,k)=>Object.prototype.hasOwnProperty.call(x,k);
  const check=(v,m)=>{if(!v)throw Error(m)};
- const identities={teams:r=>r.id,coachDrafts:r=>r.id,refArchives:r=>r.created,refRecoveries:r=>r.match.created,coachSessions:r=>r.id};
+ const identities={teams:r=>r.id,coachDrafts:r=>r.id,refArchives:r=>r.created,refRecoveries:r=>r.match.created,coachSessions:r=>r.id,academyAttempts:r=>r.id};
  const recordKey=(kind,id)=>kind+':'+JSON.stringify(id);
  function encode(data,revision){
   check(Number.isSafeInteger(revision)&&revision>=1,'Revisión no válida');
@@ -52,12 +52,13 @@
  }
  // Build a patch for an existing single record without cloning/comparing
  // hundreds of unchanged matches. The record's stable ID may not change.
- const listKinds={teams:'teams',coachDraftsV1:'coachDrafts',archive:'refArchives',refRecoveredV1:'refRecoveries',coachStatsV1:'coachSessions'};
+ const listKinds={teams:'teams',coachDraftsV1:'coachDrafts',archive:'refArchives',refRecoveredV1:'refRecoveries',coachStatsV1:'coachSessions',academyV1:'academyAttempts'};
  function shallowPartition(data){
   const active={...data},history={};
   for(const [k,kind] of Object.entries(listKinds)){
    if(!own(active,k))continue;
-   if(k==='coachStatsV1'){const {sessions,...meta}=active[k];history[kind]=sessions;active[k]=meta}
+   if(k==='academyV1'){const {attempts,...meta}=active[k];history[kind]=attempts;active[k]=meta}
+   else if(k==='coachStatsV1'){const {sessions,...meta}=active[k];history[kind]=sessions;active[k]=meta}
    else{history[kind]=active[k];delete active[k]}
   }
   return {active,history};

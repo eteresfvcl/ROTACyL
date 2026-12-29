@@ -1,0 +1,27 @@
+const assert=require('node:assert/strict'),A=require('../academy.js'),B=require('../backup.js'),H=require('../history-db.js'),P=require('../storage.js'),M=require('../migration.js');
+const bank=A.bank;
+assert.equal(bank.questions.length,64);assert.equal(new Set(bank.questions.map(q=>q.id)).size,64);
+for(const t of bank.topics)assert.equal(bank.questions.filter(q=>q.topic===t.id).length,8);
+const clone=x=>JSON.parse(JSON.stringify(x));
+const finish=(s,opts,correct=Infinity)=>{let n=A.start(s,opts);const ids=n.active.items.map(i=>i.q);assert.equal(new Set(ids).size,ids.length);for(let i=0;i<ids.length;i++){assert.equal(A.question(ids[i]).source,n.active.source);n=A.answer(n,i,i<correct?0:1)}return A.finish(n)};
+let s=A.empty();let draft=A.start(s,{mode:'practice',source:'fivb',size:20});assert.equal(draft.active.items.length,20);
+assert.throws(()=>A.answer(draft,1,0));draft=A.answer(draft,0,0);assert.throws(()=>A.answer(draft,0,1));assert.throws(()=>A.finish(draft));assert.throws(()=>A.start(draft));assert.deepEqual(A.discard(draft),s);
+for(const [correct,medal] of [[4,null],[6,'bronze'],[7,'silver'],[8,'gold'],[0,'gold']]){s=finish(s,{mode:'exam',topic:'rotation',source:'fivb'},correct);assert.equal(A.progress(s).medals.rotation,medal)}
+for(const t of bank.topics.filter(t=>t.id!=='rotation'))s=finish(s,{mode:'exam',topic:t.id,source:t.source});assert(A.progress(s).awards.integral);
+s=finish(s,{mode:'practice',size:20});assert(A.progress(s).awards.perfect);
+const today='2026-12-29';for(let i=23;i<=29;i++)s=finish(s,{mode:'daily',date:'2026-12-'+i});
+assert(A.progress(s,today).awards.streak);assert.equal(A.progress(s,today).streak,7);assert.equal(A.progress(s,'2027-01-01').streak,0);assert.throws(()=>A.start(s,{mode:'daily',date:today}));
+assert.deepEqual(A.start(A.empty(),{mode:'daily',date:today}).active.items,A.start(A.empty(),{mode:'daily',date:today}).active.items);
+assert.throws(()=>A.start(A.empty(),{mode:'practice',source:'mini',size:10}));assert.throws(()=>A.start(A.empty(),{mode:'exam',source:'fivb',topic:'mini'}));
+const invalid=clone(s);invalid.attempts[0].correct=99;assert.throws(()=>A.validate(invalid));assert.throws(()=>B.merge({},{academyV1:invalid}));
+const old={academyV1:s},incoming={academyV1:finish(A.empty(),{mode:'exam',topic:'rotation',source:'fivb'})};
+const merge=B.merge(old,incoming);assert.equal(merge.added,1);assert.equal(B.merge(merge.data,incoming).added,0);assert.equal(A.progress(merge.data.academyV1).medals.rotation,'gold');
+assert.equal(B.merge({},old).data.academyV1.attempts.length,s.attempts.length);
+const p=P.split(old);assert.equal(p.history.academyAttempts.length,s.attempts.length);assert.equal(p.active.academyV1.attempts,undefined);assert.deepEqual(P.join(p),old);
+assert.deepEqual(H.decode(H.encode(old,1)).data,old);
+const patch=H.keyPatch({revision:1,data:old},{academyV1:merge.data.academyV1},'academyV1');assert.equal(patch.put.filter(r=>r.kind==='academyAttempts').length,1);assert(!patch.put.some(r=>r.kind==='refArchives'));
+const legacyKeys=['teams','coach','coachDraftsV1','coachStatsV1','archive','recovery','match','undo','previousMatch','refRecoveredV1','lastCompetition','lastEmail'];
+const marker={schema:1,revision:1,hash:'old',rawHashes:Object.fromEntries(legacyKeys.map(k=>[k,null]))};
+assert.deepEqual(M.marker({getItem:()=>JSON.stringify(marker)}),marker);
+assert.throws(()=>M.marker({getItem:()=>JSON.stringify({...marker,rawHashes:{}})}));
+(async()=>{const raw=await B.export(old);assert.deepEqual(await B.decode(B.parse(raw)),old);console.log('PASS 64 scoped questions, exam thresholds, daily streak, no repeats, feedback state, merge, backup, historical partition and legacy marker')})().catch(e=>{console.error(e);process.exitCode=1});

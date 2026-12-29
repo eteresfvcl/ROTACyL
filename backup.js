@@ -1,7 +1,7 @@
 /* ROTACyL · copias integrales locales. Ningún envío automático. */
 (function(g){
  'use strict';
- const B={},prefix='rotacyl:v1:',keys=['teams','coach','coachDraftsV1','coachStatsV1','archive','recovery','match','undo','previousMatch','refRecoveredV1','lastCompetition','lastEmail'],statusKey='backupStatusV1',MAX=20_000_000,ITER=600000;
+ const B={},prefix='rotacyl:v1:',keys=['teams','coach','coachDraftsV1','coachStatsV1','archive','recovery','match','undo','previousMatch','refRecoveredV1','lastCompetition','lastEmail','academyV1'],statusKey='backupStatusV1',MAX=20_000_000,ITER=600000;
  const own=(o,k)=>Object.prototype.hasOwnProperty.call(o,k),obj=x=>!!x&&typeof x==='object'&&!Array.isArray(x),str=x=>typeof x==='string',int=x=>Number.isSafeInteger(x)&&x>=0,arr=Array.isArray,clone=x=>JSON.parse(JSON.stringify(x)),eq=(a,b)=>JSON.stringify(a)===JSON.stringify(b),fail=m=>{throw Error(m)},check=(x,m='Copia de ROTACyL no válida o incompatible.')=>{if(!x)fail(m)};
  const id=x=>obj(x)&&str(x.id)&&x.id.length>0&&x.id.length<=150,team=x=>x==='A'||x==='B',pair=x=>obj(x)&&own(x,'A')&&own(x,'B'),digits=x=>arr(x)&&x.every(n=>Number.isInteger(n)&&n>=1&&n<=99),line=x=>arr(x)&&x.every(n=>n===null||Number.isInteger(n)&&n>=1&&n<=99),color=x=>str(x)&&/^#[0-9a-f]{6}$/i.test(x);
  const teamRecord=x=>id(x)&&str(x.name)&&digits(x.roster)&&digits(x.liberos)&&color(x.color)&&color(x.libColor);
@@ -22,6 +22,7 @@
  // Bound the tree before validation and reject dangerous property names; no arbitrary storage keys.
  function safeTree(x,depth=0){check(depth<45);if(str(x)){check(!/<\/?[a-z!][^>]*>/i.test(x),'La copia contiene texto con etiquetas no admitidas.');return}if(x===null||typeof x==='boolean'||typeof x==='number'&&Number.isFinite(x))return;check(obj(x)||arr(x));for(const k of Object.keys(x)){check(!['__proto__','constructor','prototype'].includes(k));safeTree(x[k],depth+1)}}
  function validate(data){check(obj(data));safeTree(data);check(Object.keys(data).every(k=>keys.includes(k)));for(const k of Object.keys(data)){const x=data[k];let ok=false;switch(k){
+ case 'academyV1':try{ok=!!(g.RotaAcademy||(typeof require==='function'?require('./academy.js'):null)).validate(x)}catch{ok=false}break;
  case 'teams':ok=list(x,teamRecord);break;
  case 'coach':ok=x===null||draft(x);break;
  case 'coachDraftsV1':ok=list(x,draft);break;
@@ -54,6 +55,7 @@
  function add(index,x,key,accept){const k=key(x);if(index.has(k)){counts[eq(index.get(k),x)?'duplicates':'conflicts']++;return}index.set(k,x);accept(clone(x));counts.added++}
  function combine(k,identity){const a=d[k]||[],index=new Map(a.map(x=>[identity(x),x]));for(const x of incoming[k]||[])add(index,x,identity,y=>a.push(y));if(a.length||own(d,k))d[k]=a}
  combine('teams',x=>x.id);
+ if(own(incoming,'academyV1')){const A=g.RotaAcademy||(typeof require==='function'?require('./academy.js'):null);const merged=A.merge(d.academyV1||A.empty(),incoming.academyV1);d.academyV1=merged.data;for(const k of ['added','duplicates','conflicts'])counts[k]+=merged[k]}
  const drafts=d.coachDraftsV1||[],di=new Map([...(d.coach?[d.coach]:[]),...drafts].map(x=>[x.id,x]));
  for(const x of [incoming.coach,...(incoming.coachDraftsV1||[])].filter(Boolean))add(di,x,y=>y.id,y=>{if(!d.coach)d.coach=y;else drafts.push(y)});if(drafts.length||own(d,'coachDraftsV1'))d.coachDraftsV1=drafts;
  const book=d.coachStatsV1||{sessions:[],activeId:null},si=new Map(book.sessions.map(x=>[x.id,x]));

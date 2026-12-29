@@ -8,7 +8,7 @@
  const H=g.RotaHistoryDB||(typeof require==='function'?require('./history-db.js'):null);
  const S=g.RotaStoragePreview||(typeof require==='function'?require('./storage.js'):null);
  const PREFIX='rotacyl:v1:',JOURNAL='rotacyl:v2:pending',LOCK='rotacyl-v183-writer';
- const keys=new Set(['teams','coach','coachDraftsV1','coachStatsV1','archive','recovery','match','undo','previousMatch','refRecoveredV1','lastCompetition','lastEmail']);
+ const keys=new Set(['teams','coach','coachDraftsV1','coachStatsV1','archive','recovery','match','undo','previousMatch','refRecoveredV1','lastCompetition','lastEmail','academyV1']);
  const clone=x=>JSON.parse(JSON.stringify(x));
  const own=(x,k)=>Object.prototype.hasOwnProperty.call(x,k);
  const check=(v,m)=>{if(!v)throw Error(m)};

@@ -1130,3 +1130,72 @@ body.coach-live-mode #dialog .stats-dorsals button{min-height:48px;font-size:1.1
 .analysis-tabs button{padding:10px 6px;font-size:.95rem;min-height:44px}
 .analysis-players th:first-child{width:18%}
 @media(max-width:360px){.analysis-shell .panel{padding:14px}.analysis-tabs button{font-size:.87rem}.analysis-table th,.analysis-table td{padding:8px 3px}}
+
+/* ROTACyL · dedicated training area; scoreboard remains unchanged. */
+.ref-education{display:grid;gap:12px}
+.ref-education h2{margin:0}
+.ref-education #refAcademy{display:grid;gap:4px;padding:18px;background:#102b4e;color:#fff;text-align:center}
+.ref-education #refAcademy small{font-weight:500;line-height:1.35;color:#e5f2fa}
+.academy-shell{width:100%;max-width:760px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1fr);gap:12px;color:#102b4e}
+.academy-shell .panel{margin:0;min-width:0}
+.academy-hero{display:grid;gap:9px;padding:20px 16px;border-radius:16px;background:#102b4e;color:#fff;text-align:center}
+.academy-hero h1,.academy-hero p,.academy-panel h2,.academy-panel p{margin:0}
+.academy-hero h1{color:#fff;font-size:1.35rem}
+.academy-hero p{color:#d7e8f4;font-size:.86rem}
+.academy-kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin-top:3px}
+.academy-stat{display:grid;gap:4px;padding:10px 4px;border:1px solid #536c86;border-radius:9px;min-width:0;background:#ffffff0b}
+.academy-stat b{font-size:clamp(1.05rem,5vw,1.55rem);font-variant-numeric:tabular-nums;color:#fff}
+.academy-stat span{font-size:.72rem;color:#d7e8f4}
+.academy-panel{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
+.academy-panel h2{font-size:1.1rem;line-height:1.35;overflow-wrap:anywhere}
+.academy-panel>*{min-width:0}
+.academy-panel select,.academy-library input{min-width:0;width:100%;max-width:100%}
+.academy-choice-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(104px,1fr));gap:8px;min-width:0}
+.academy-choice-grid button{min-height:44px;font-size:.86rem;padding:8px 5px}
+.academy-daily{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center}
+.academy-daily p{margin-top:5px}
+.academy-daily button{padding:9px;min-height:44px}
+.academy-medals{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.academy-topic{display:grid;gap:5px;border:1px solid #dde7ef;background:#f7fafc;padding:9px;border-radius:12px;text-align:center;min-width:0}
+.academy-topic-scope{font-size:.69rem;color:#587184}
+.academy-topic button{font-size:.77rem;min-height:44px;padding:6px 4px}
+.academy-medal{display:grid;gap:3px;justify-items:center;align-content:start;text-align:center;min-width:0}
+.academy-medal b{font-size:.81rem;line-height:1.25;overflow-wrap:anywhere}
+.academy-medal small{font-size:.73rem;color:#52687c}
+.academy-ribbon{position:relative;width:64px;height:76px;padding-top:21px;display:grid;justify-items:center}
+.academy-ribbon:before{content:"";position:absolute;top:3px;width:33px;height:38px;transform:rotate(-9deg);background:linear-gradient(90deg,#102b4e 0 42%,#fff 42% 52%,#079ac8 52%);clip-path:polygon(0 0,100% 0,72% 100%,30% 100%)}
+.academy-medal-face{position:relative;display:grid;place-items:center;background:var(--medal,#d9e3eb);border:2px solid var(--medal-border,#a5b4c3);border-radius:50%;width:54px;height:54px;box-shadow:inset 0 0 0 4px #ffffff65,0 2px 3px #102b4e20;color:#102b4e;font-size:1.45rem;font-weight:800}
+.academy-ribbon.gold{--medal:#e2bf6a;--medal-border:#a47b23}
+.academy-ribbon.silver{--medal:#c3d1db;--medal-border:#7b909f}
+.academy-ribbon.bronze{--medal:#d3a282;--medal-border:#986444}
+.academy-ribbon.locked:before{filter:grayscale(1);opacity:.45}
+.academy-ribbon.locked .academy-medal-face{opacity:.68}
+.academy-medals.special{grid-template-columns:repeat(3,minmax(0,1fr))}
+.academy-progress{height:8px;border-radius:8px;background:#ffffff35;overflow:hidden}
+.academy-progress span{display:block;height:100%;background:#57c6ed;border-radius:8px}
+.academy-answers{display:grid;gap:8px}
+.academy-answers button{display:grid;grid-template-columns:27px minmax(0,1fr);align-items:center;text-align:center;gap:9px;padding:12px 9px;min-height:56px;white-space:normal;overflow-wrap:anywhere}
+.academy-answers button span{display:grid;place-items:center;width:26px;height:26px;border-radius:7px;background:#dce7ef;color:#102b4e;font-weight:800}
+.academy-answers button:disabled{opacity:1}
+.academy-answers .answer-correct{background:#e2f1e7;border-color:#76b493;color:#155a39}
+.academy-answers .answer-wrong{background:#fce8e7;border-color:#cb8583;color:#8d2832}
+.academy-feedback{display:grid;gap:8px;padding:12px;border-radius:10px;background:#edf5ee;color:#16543c;overflow-wrap:anywhere;font-size:.88rem}
+.academy-feedback.wrong{background:#fff1e0;color:#754619}
+.academy-feedback p{margin:0;line-height:1.45}
+.academy-source{color:#086286;font-size:.79rem;line-height:1.4;overflow-wrap:anywhere;text-decoration:underline}
+.academy-score{font-size:2.8rem;line-height:1.1;font-variant-numeric:tabular-nums;font-weight:800}
+.academy-review{border:1px solid #d9e4ec;border-radius:10px;padding:11px 9px;min-width:0;overflow-wrap:anywhere}
+.academy-review summary{font-weight:650;font-size:.85rem;line-height:1.4;cursor:pointer}
+.academy-review[open]>*:not(summary){margin-top:9px}
+.academy-review .pass{color:#17643e}.academy-review .fail{color:#a73540}
+.academy-history{display:grid;gap:8px}
+.academy-history>div{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid #e1e9ef;font-size:.86rem}
+.academy-history small{display:block;color:#64798b;font-size:.73rem}
+.academy-library{display:grid;gap:12px;min-width:0}
+#academyDocList{display:grid;gap:8px;min-width:0}
+.academy-doc{display:grid;gap:5px;padding:12px;border:1px solid #d9e5ee;background:#f4f8fc;border-radius:10px;color:#102b4e;text-decoration:none;overflow-wrap:anywhere}
+.academy-doc span,.academy-doc small{font-size:.79rem;color:#52687c}
+#academyMessage{color:#952e37;min-width:0;font-size:.85rem}
+#academyMessage:empty{display:none}
+@media(min-width:650px){.academy-medals{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:360px){.academy-shell .panel{padding:13px}.academy-daily{grid-template-columns:minmax(0,1fr)}.academy-kpis{gap:4px}.academy-hero{padding:14px 9px}.academy-choice-grid button{font-size:.8rem}}
