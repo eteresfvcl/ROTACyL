@@ -208,4 +208,34 @@ async function matchShareTest(engine,name){
   console.log('PASS '+name+' completed match download, privacy, import preview/cancel, duplicate, corrupt file, active preservation and reload');
  }finally{await b.close()}
 }
-(async()=>{await smoke(chromium,'Chromium');await smoke(webkit,'WebKit');await appTest();await preparationTest(chromium,'Chromium');await preparationTest(webkit,'WebKit');await liberoTest(chromium,'Chromium');await liberoTest(webkit,'WebKit');await identityTest(chromium,'Chromium');await identityTest(webkit,'WebKit');await matchShareTest(chromium,'Chromium');await matchShareTest(webkit,'WebKit');await modesTest()})().catch(e=>{console.error(e);process.exitCode=1});
+async function analysisVisual(p,label){if(process.env.ROTACYL_SCREENSHOTS!=='1')return;const b=(await p.screenshot({type:'jpeg',quality:65,fullPage:true})).toString('base64');for(let i=0;i<b.length;i+=4000)console.log('ROTA_VISUAL '+label+' '+String(i/4000).padStart(3,'0')+' '+b.slice(i,i+4000))}
+async function analysisTest(engine,name){
+ const b=await engine.launch({headless:true});try{
+  const c=await b.newContext({viewport:{width:390,height:844}}),p=await c.newPage(),errors=[];p.on('pageerror',e=>errors.push(e.message));p.on('dialog',d=>d.accept());
+  await p.goto(BASE);await p.locator('#coachEntry').waitFor();
+  await p.evaluate(()=>{const identity=E.matchIdentity({competition:'Amistoso',date:'2027-01-16',round:'1',format:'4x4',home:'Club Norte',away:'Club Sur'});const make=(id,reversed,legacy)=>{const m=RotaCoachStats.newSession({nameA:reversed?'Club Sur':'Club Norte',nameB:reversed?'Club Norte':'Club Sur',competition:'Amistoso',format:'4x4',number:1,serve:'A',target:25,rosterA:[1,2,3,4],rosterB:[1,2,3,4],trackingMode:'advanced',matchIdentity:legacy?null:identity});m.id=id;m.created=Date.parse('2027-01-16T12:00:00Z');m.imported=reversed;RotaCoachStats.setLine(m,'A',[1,2,3,4],1);RotaCoachStats.setLine(m,'B',[1,2,3,4],2);RotaCoachStats.point(m,'A');RotaCoachStats.choose(m,'ace');RotaCoachStats.identify(m,1);if(reversed)RotaCoachStats.point(m,'A');RotaCoachStats.finish(m);return m};statsSave({sessions:[make('ana-own',false,false),make('ana-received',true,false),make('ana-legacy',false,true)],activeId:'ana-own'})});
+  await p.locator('#coachEntry').click();await p.locator('#coachAnalysisEntry').click();
+  const north=await p.evaluate(()=>RotaAnalysis.catalog(RotaAnalysis.build(statsBook.sessions)).find(x=>x.name==='Club Norte').key);
+  await p.locator('#analysisTeam').selectOption(north);
+  assert((await p.locator('.analysis-block').first().innerText()).includes('1 registros sin identificar'));
+  assert.equal(await p.locator('.analysis-rot-cell').count(),4);
+  await p.locator('#analysisLegacy').check();assert((await p.locator('.analysis-block').first().innerText()).includes('1 registros sin identificar incluidos'));
+  await p.locator('#analysisLegacy').uncheck();if(name==='Chromium')await analysisVisual(p,'analysis-teams');
+  await p.locator('#analysisMatchesTab').click();await p.locator('#analysisFilter').selectOption('multiple');assert.equal(await p.locator('[data-analysis-group]').count(),1);
+  await p.locator('[data-analysis-group]').click();await p.locator('#analysisCompareTeam').selectOption('Club Norte');
+  assert((await p.locator('.analysis-shell').innerText()).includes('Marcador por set'));
+  await p.locator('[data-analysis-prefer="ana-own"]').click();
+  assert.equal(await p.evaluate(()=>statsBook.analysisPreferred[0]),'ana-own');
+  assert.equal(await p.locator('[data-analysis-prefer="ana-own"]').isDisabled(),true);
+  await p.locator('#analysisCompareA').selectOption('ana-own');assert((await p.locator('.analysis-shell').innerText()).includes('Comparativa por dorsal'));
+  await p.setViewportSize({width:320,height:640});assert(await p.evaluate(()=>document.documentElement.scrollWidth<=320));
+  if(name==='Chromium')await analysisVisual(p,'analysis-compare');
+  await p.locator('[data-analysis-report="ana-own"]').click();await p.locator('#crShareMatch').waitFor();await p.goBack();await p.locator('#analysisMatchesTab').waitFor();
+  await p.locator('#analysisTeamsTab').click();await p.locator('#analysisTeam').selectOption(north);
+  assert.equal(await p.evaluate(()=>RotaAnalysis.team(RotaAnalysis.build(statsBook.sessions,statsBook.analysisPreferred),analysisTeamKey).matches[0].row.m.id),'ana-own');
+  await p.evaluate(async()=>await navigator.serviceWorker.ready);await p.waitForFunction(()=>!!navigator.serviceWorker.controller);
+  await c.setOffline(true);await p.reload();await p.locator('#analysisTeam').waitFor();assert.equal(await p.evaluate(()=>statsBook.analysisPreferred[0]),'ana-own');assert.equal(await p.evaluate(()=>statsBook.sessions.length),3);
+  assert.deepEqual(errors,[]);console.log('PASS '+name+' analysis, duplicate encounter, reverse sides, legacy opt-in, reference selection, report/back, 320px and offline');
+ }finally{await b.close()}
+}
+(async()=>{await smoke(chromium,'Chromium');await smoke(webkit,'WebKit');await appTest();await preparationTest(chromium,'Chromium');await preparationTest(webkit,'WebKit');await liberoTest(chromium,'Chromium');await liberoTest(webkit,'WebKit');await identityTest(chromium,'Chromium');await identityTest(webkit,'WebKit');await matchShareTest(chromium,'Chromium');await matchShareTest(webkit,'WebKit');await analysisTest(chromium,'Chromium');await analysisTest(webkit,'WebKit');await modesTest()})().catch(e=>{console.error(e);process.exitCode=1});

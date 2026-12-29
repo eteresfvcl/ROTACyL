@@ -59,6 +59,7 @@
  const book=d.coachStatsV1||{sessions:[],activeId:null},si=new Map(book.sessions.map(x=>[x.id,x]));
  for(const x of incoming.coachStatsV1?.sessions||[])add(si,x,y=>y.id,y=>book.sessions.push(y));
  if(!['simple','advanced'].includes(book.preferredMode)&&['simple','advanced'].includes(incoming.coachStatsV1?.preferredMode))book.preferredMode=incoming.coachStatsV1.preferredMode;
+ if(!Array.isArray(book.analysisPreferred)&&Array.isArray(incoming.coachStatsV1?.analysisPreferred))book.analysisPreferred=[...new Set(incoming.coachStatsV1.analysisPreferred.filter(id=>typeof id==='string'&&si.has(id)))];
  if(!book.activeId&&incoming.coachStatsV1?.activeId&&si.has(incoming.coachStatsV1.activeId))book.activeId=incoming.coachStatsV1.activeId;
  if(book.sessions.length||own(d,'coachStatsV1'))d.coachStatsV1=book;
  // Keep the open match and its undo history. Imported open/previous matches stay recoverable separately.

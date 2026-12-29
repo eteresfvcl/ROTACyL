@@ -1,7 +1,7 @@
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
 const css=fs.readFileSync(path.join(__dirname,'..','style.css'),'utf8');
 const left=[...css.matchAll(/([^{}]+)\{[^{}]*text-align\s*:\s*left[^{}]*\}/g)].map(m=>m[1].trim());
-assert(left.every(s=>['.home-link','.listtable td,.listtable th','.ref-score-heading','.ref-last-action'].includes(s)),left.join('\n'));
+assert(left.every(s=>['.home-link','.listtable td,.listtable th','.ref-score-heading','.ref-last-action','.analysis-table th:first-child'].includes(s)),left.join('\n'));
 assert(css.includes('button{cursor:pointer;text-align:center;'));
 assert(css.includes('.ref-more-menu button{min-height:44px;text-align:center}'));
 assert(css.includes('.coach-match-home .wide{text-align:center}'));
