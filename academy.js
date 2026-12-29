@@ -12,7 +12,7 @@
  A.empty=()=>({version:1,attempts:[],active:null,last:null});
  A.today=()=>day(Date.now());A.bank=B;A.question=x=>Q[x];A.limit=MAX;
  function validateRun(r,complete){
-  if(!r||!modes.includes(r.mode)||!['fivb','mini'].includes(r.source)||typeof r.id!=='string'||!/^[a-zA-Z0-9-]{1,100}$/.test(r.id)||!validDay(r.day)||r.bank!==B.version||!Array.isArray(r.items)||!r.items.length||r.items.length>20||!unique(r.items.map(i=>i.q))||!(r.topic===null||T[r.topic]?.source===r.source))return false;
+  if(!r||!modes.includes(r.mode)||!['fivb','mini','fvcl'].includes(r.source)||typeof r.id!=='string'||!/^[a-zA-Z0-9-]{1,100}$/.test(r.id)||!validDay(r.day)||r.bank!==B.version||!Array.isArray(r.items)||!r.items.length||r.items.length>20||!unique(r.items.map(i=>i.q))||!(r.topic===null||T[r.topic]?.source===r.source))return false;
   if(r.mode==='daily'&&(r.source!=='fivb'||r.topic!==null||r.items.length!==5))return false;
   if(r.mode==='exam'&&(!r.topic||r.items.length!==B.questions.filter(q=>q.topic===r.topic).length))return false;
   if(!r.items.every(i=>Q[i.q]?.source===r.source&&(!r.topic||Q[i.q].topic===r.topic)&&Array.isArray(i.order)&&i.order.length===3&&unique(i.order)&&i.order.every(x=>int(x,0,2))))return false;
@@ -20,11 +20,11 @@
   return complete?r.answers.length===r.items.length:r.answers.length<=r.items.length;
  }
  function summary(r){return {id:r.id,bank:r.bank,day:r.day,mode:r.mode,topic:r.topic,source:r.source,total:r.items.length,correct:r.answers.filter((a,i)=>a===Q[r.items[i].q].correct).length}}
- function validSummary(r){return r&&typeof r.id==='string'&&/^[a-zA-Z0-9-]{1,100}$/.test(r.id)&&typeof r.bank==='string'&&/^\d{4}-\d{2}-\d{2}\.\d+$/.test(r.bank)&&validDay(r.day)&&modes.includes(r.mode)&&['fivb','mini'].includes(r.source)&&(r.topic===null||T[r.topic]?.source===r.source)&&int(r.total,1,20)&&int(r.correct,0,r.total)&&(r.mode!=='daily'||r.topic===null&&r.source==='fivb'&&r.total===5)&&(r.mode!=='exam'||r.topic&&r.total>=8)}
+ function validSummary(r){return r&&typeof r.id==='string'&&/^[a-zA-Z0-9-]{1,100}$/.test(r.id)&&typeof r.bank==='string'&&/^\d{4}-\d{2}-\d{2}\.\d+$/.test(r.bank)&&validDay(r.day)&&modes.includes(r.mode)&&['fivb','mini','fvcl'].includes(r.source)&&(r.topic===null||T[r.topic]?.source===r.source)&&int(r.total,1,20)&&int(r.correct,0,r.total)&&(r.mode!=='daily'||r.topic===null&&r.source==='fivb'&&r.total===5)&&(r.mode!=='exam'||r.topic&&r.total>=8)}
  A.validate=s=>{ok(s&&s.version===1&&Array.isArray(s.attempts)&&s.attempts.length<=MAX&&s.attempts.every(validSummary)&&unique(s.attempts.map(r=>r.id)));ok(s.active===null||validateRun(s.active,false)&&!s.attempts.some(r=>r.id===s.active.id));ok(s.last===null||validateRun(s.last,true)&&s.attempts.some(r=>JSON.stringify(summary(s.last))===JSON.stringify(r)));return s};
  const shuffle=(a,rng=Math.random)=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(rng()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
  const seeded=v=>{let n=2166136261;for(const c of v)n=Math.imul(n^c.charCodeAt(0),16777619)>>>0;return()=>{n=(Math.imul(n,1664525)+1013904223)>>>0;return n/4294967296}};
- A.start=(s,{mode='practice',source='fivb',topic=null,size=5,date=A.today()}={})=>{A.validate(s);ok(!s.active,'Termina o descarta el cuestionario en curso.');ok(s.attempts.length<MAX,'Has alcanzado el límite de historial. Conserva tu copia de seguridad.');ok(modes.includes(mode)&&['fivb','mini'].includes(source)&&validDay(date));if(mode==='daily'){ok(!s.attempts.some(r=>r.mode==='daily'&&r.day===date),'Ya has completado el reto de hoy.');source='fivb';topic=null;size=5}
+ A.start=(s,{mode='practice',source='fivb',topic=null,size=5,date=A.today()}={})=>{A.validate(s);ok(!s.active,'Termina o descarta el cuestionario en curso.');ok(s.attempts.length<MAX,'Has alcanzado el límite de historial. Conserva tu copia de seguridad.');ok(modes.includes(mode)&&['fivb','mini','fvcl'].includes(source)&&validDay(date));if(mode==='daily'){ok(!s.attempts.some(r=>r.mode==='daily'&&r.day===date),'Ya has completado el reto de hoy.');source='fivb';topic=null;size=5}
   if(mode==='exam'){ok(T[topic]?.source===source,'Selecciona una temática.');size=B.questions.filter(q=>q.topic===topic).length}
   const pool=B.questions.filter(q=>q.source===source&&(!topic||q.topic===topic));ok(int(size,1,20)&&pool.length>=size,'No hay suficientes preguntas para ese cuestionario.');
   const rng=mode==='daily'?seeded(B.version+date):Math.random;const items=shuffle(pool,rng).slice(0,size).map(q=>({q:q.id,order:shuffle([0,1,2],rng)}));

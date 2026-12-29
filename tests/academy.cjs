@@ -1,6 +1,6 @@
 const assert=require('node:assert/strict'),A=require('../academy.js'),B=require('../backup.js'),H=require('../history-db.js'),P=require('../storage.js'),M=require('../migration.js');
 const bank=A.bank;
-assert.equal(bank.questions.length,64);assert.equal(new Set(bank.questions.map(q=>q.id)).size,64);
+assert.equal(bank.questions.length,72);assert.equal(new Set(bank.questions.map(q=>q.id)).size,72);
 for(const t of bank.topics)assert.equal(bank.questions.filter(q=>q.topic===t.id).length,8);
 const clone=x=>JSON.parse(JSON.stringify(x));
 const finish=(s,opts,correct=Infinity)=>{let n=A.start(s,opts);const ids=n.active.items.map(i=>i.q);assert.equal(new Set(ids).size,ids.length);for(let i=0;i<ids.length;i++){assert.equal(A.question(ids[i]).source,n.active.source);n=A.answer(n,i,i<correct?0:1)}return A.finish(n)};
@@ -24,4 +24,4 @@ const legacyKeys=['teams','coach','coachDraftsV1','coachStatsV1','archive','reco
 const marker={schema:1,revision:1,hash:'old',rawHashes:Object.fromEntries(legacyKeys.map(k=>[k,null]))};
 assert.deepEqual(M.marker({getItem:()=>JSON.stringify(marker)}),marker);
 assert.throws(()=>M.marker({getItem:()=>JSON.stringify({...marker,rawHashes:{}})}));
-(async()=>{const raw=await B.export(old);assert.deepEqual(await B.decode(B.parse(raw)),old);console.log('PASS 64 scoped questions, exam thresholds, daily streak, no repeats, feedback state, merge, backup, historical partition and legacy marker')})().catch(e=>{console.error(e);process.exitCode=1});
+(async()=>{const raw=await B.export(old);assert.deepEqual(await B.decode(B.parse(raw)),old);console.log('PASS 72 scoped questions, exam thresholds, daily streak, no repeats, feedback state, merge, backup, historical partition and legacy marker')})().catch(e=>{console.error(e);process.exitCode=1});

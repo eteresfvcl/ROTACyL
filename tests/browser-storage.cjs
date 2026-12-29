@@ -257,8 +257,8 @@ async function academyTest(engine,name){
  const b=await engine.launch({headless:true});try{
   const c=await b.newContext({viewport:{width:320,height:640}}),p=await c.newPage(),errors=[];p.on('pageerror',e=>errors.push(e.message));p.on('dialog',d=>d.accept());
   await p.goto(origin);await p.locator('#refEntry').click();await p.locator('#refRules').click();
-  await p.locator('#academyDocSearch').fill('libero');assert(await p.locator('.academy-doc').count()>0);await p.goBack();await p.locator('#refCases').click();await p.locator('#caseSource').selectOption('mini');assert.equal(await p.locator('.academy-review').count(),8);await p.goBack();
-  await p.locator('#refAcademy').click();assert.equal(await p.locator('[data-academy-exam]').count(),8);
+  await p.locator('#academyDocSearch').fill('libero');assert(await p.locator('.academy-doc').count()>0);await p.goBack();await p.locator('#refCases').click();await p.locator('#caseSource').selectOption('mini');assert.equal(await p.locator('.academy-review').count(),8);await p.locator('#caseSource').selectOption('fvcl');assert.equal(await p.locator('.academy-review').count(),8);await p.goBack();
+  await p.locator('#refAcademy').click();assert.equal(await p.locator('[data-academy-exam]').count(),9);
   const width=async()=>assert(await p.evaluate(()=>document.documentElement.scrollWidth<=320),'academy horizontal overflow');await width();
   await p.locator('[data-academy-exam="rotation"]').click();await width();
   for(let i=0;i<3;i++){await p.locator('[data-answer="0"]').click();assert.equal(await p.locator('.academy-feedback').count(),0)}
@@ -273,7 +273,7 @@ async function academyTest(engine,name){
   await p.evaluate(m=>{replaceMatch(m);navigate('live')},match(123,false));const before=await p.evaluate(()=>JSON.stringify({match,undo}));
   await p.locator('#refMore').click();await p.locator('#refRuleLookup').click();await p.locator('#academyDocSearch').fill('red');await p.locator('#modalClose').click();assert.equal(await p.evaluate(()=>JSON.stringify({match,undo})),before);assert.deepEqual(errors,[]);
   await p.evaluate(()=>navigate('academy'));await p.evaluate(async()=>await navigator.serviceWorker.ready);await p.waitForFunction(()=>!!navigator.serviceWorker.controller);
-  await shutdown();await assert.rejects(fetch(origin));await p.reload();await p.locator('#academyDaily').waitFor();
+  await shutdown();await assert.rejects(fetch(origin));await p.reload();await p.locator('#academyDaily').waitFor();assert(await p.evaluate(async()=>!!await (await caches.open('rotacyl-pilot-1.95')).match('docs/normativa/fvcl-especificas-2026-27.pdf')));
   assert.equal(await p.evaluate(()=>RotaAcademy.progress(JSON.parse(RotaDataStorage.getItem('rotacyl:v1:academyV1'))).medals.rotation),'gold');await width();
   await analysisVisual(p,'academy-'+name.toLowerCase());
   console.log('PASS '+name+' academy library, 320px, cases, medal exam, reload, daily feedback, pause, backup, live rules and offline');

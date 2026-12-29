@@ -4,10 +4,11 @@
  'use strict';
  const sources={
  fivb:{name:'Reglas FIVB',edition:'2025–2028',url:'https://www.fivb.com/wp-content/uploads/2025/01/FIVB-Volleyball_Rules2025_2028-SP-v02.pdf',scope:'Voleibol 6×6 · reglas generales'},
- mini:{name:'Reglas RFEVB alevín / benjamín',edition:'21/07/2026',url:'https://esvoley.es/media/cwpehdcq/reglas-de-juego_categor%C3%ADa-alev%C3%ADn-y-benjam%C3%ADn.pdf',scope:'Minivóley · normativa nacional, no autonómica'}
+ mini:{name:'Reglas RFEVB alevín / benjamín',edition:'21/07/2026',url:'https://esvoley.es/media/cwpehdcq/reglas-de-juego_categor%C3%ADa-alev%C3%ADn-y-benjam%C3%ADn.pdf',scope:'Minivóley · normativa nacional, no autonómica'},
+ fvcl:{name:'Normas específicas FVCL',edition:'2026/27 · documento aportado',url:'docs/normativa/fvcl-especificas-2026-27.pdf',scope:'Castilla y León · competición autonómica'}
  };
  const topics=[
- ['rotation','Rotaciones','↻','fivb'],['sub','Sustituciones','⇄','fivb'],['libero','Líbero','L','fivb'],['conduct','Conducta y demoras','!','fivb'],['ball','Acciones de juego','●','fivb'],['net','Red, ataque y bloqueo','▦','fivb'],['procedure','Procedimientos','✓','fivb'],['mini','Minivóley RFEVB','4','mini']
+ ['rotation','Rotaciones','↻','fivb'],['sub','Sustituciones','⇄','fivb'],['libero','Líbero','L','fivb'],['conduct','Conducta y demoras','!','fivb'],['ball','Acciones de juego','●','fivb'],['net','Red, ataque y bloqueo','▦','fivb'],['procedure','Procedimientos','✓','fivb'],['mini','Minivóley RFEVB','4','mini'],['fvcl','Normativa FVCL','CyL','fvcl']
  ].map(([id,name,icon,source])=>({id,name,icon,source}));
  const questions=[];
  function add(topic,rows){const source=topics.find(t=>t.id===topic).source;rows.forEach(([rule,prompt,correct,b,c,explanation],i)=>questions.push({id:topic+'-'+(i+1),topic,source,rule,prompt,options:[correct,b,c],correct:0,explanation}));}
@@ -91,12 +92,25 @@
  ['14.2','Un participante no comprende la falta señalada. ¿Qué puede hacer el árbitro?','Dar una explicación verbal breve','No puede hablar en ningún caso','Reiniciar el set','El arbitraje de estas edades tiene también una función educativa.'],
  ['14.4–14.6','Ante una actitud leve que necesita corregirse, ¿qué pauta indican estas reglas RFEVB?','Intervenir verbalmente, sin tarjeta','Mostrar directamente una roja','Aplicar la escala FIVB sin adaptación','La actuación ordinaria es verbal; las situaciones extremas tienen tratamiento específico.']
  ]);
+ add('fvcl',[
+ ['CREACL, normativa de aplicación · pág. 18','En la liga regular autonómica alevín 2026/27, un equipo gana los dos primeros sets. ¿Debe jugarse el tercero?','Sí, se disputan los tres','No, acaba el partido','Solo si lo pide el perdedor','La norma específica exige disputar los tres parciales, aunque el ganador ya esté decidido.'],
+ ['CREBCL, normativa de aplicación · pág. 21','En la liga regular autonómica benjamín 2026/27, ¿a qué objetivo de puntos se juega el tercer parcial?','25','15','21','La norma autonómica fija 25 puntos en los tres sets de este formato. No debe confundirse con un desempate general FIVB.'],
+ ['CREACL, normativa de aplicación · pág. 18','En el formato autonómico alevín descrito, ¿cuántos puntos de clasificación recibe el equipo vencedor del encuentro?','Dos','Tres','Uno','El documento específico fija dos puntos de clasificación al ganador y uno al perdedor.'],
+ ['CREBCL, normativa de aplicación · pág. 21','¿Es correcto aplicar automáticamente el formato de la Copa de España al regional benjamín FVCL?','No; se aplican las normas específicas de la competición autonómica','Sí, todas las competiciones son iguales','Solo si el rival está de acuerdo','Los formatos nacionales y autonómicos deben distinguirse. La RFEVB actúa supletoriamente cuando no contradice las normas aplicables.'],
+ ['CREACL, fase final · pág. 20','Según el cuadro de fase final alevín de acceso al campeonato nacional, ¿qué equipos juegan la primera semifinal?','El primero y el cuarto de la liga regular','El primero y el segundo','El segundo y el tercero','El cuadro previsto cruza 1.º con 4.º y 2.º con 3.º.'],
+ ['Generales, comunicación de resultados y remisión de actas · pág. 11','Hay un delegado de la FVCL expresamente designado en el partido. Al acabar, ¿a quién entrega el primer árbitro el acta?','A ese responsable federativo','A cualquiera de los entrenadores','Se queda con ella sin comunicar nada','El delegado designado es el destinatario establecido por las normas generales.'],
+ ['Generales, comunicación de resultados y remisión de actas · pág. 11','No hay delegado federativo. ¿Cuándo debe comunicar el árbitro el resultado a la FVCL?','Al finalizar el encuentro, sin demora','Al acabar la jornada siguiente','Únicamente si lo solicita el rival','La norma general exige comunicación inmediata y posterior remisión del acta original por el procedimiento indicado.'],
+ ['Generales, comunicación de resultados y remisión de actas · pág. 11','Si no hay delegado, ¿la comunicación del resultado mediante una fotografía completa del acta elimina la obligación de remitir el original?','No','Sí, siempre','Solo los resultados por mensajes eliminan esa obligación','La comunicación inmediata del resultado y la remisión del acta original son trámites distintos en el documento aportado.']
+ ]);
+ for(const q of questions.filter(q=>q.topic==='fvcl'&&q.rule.startsWith('Generales')))q.doc='docs/normativa/fvcl-actas-2026-27.pdf';
  const docs=[
  {id:'fivb',name:'Reglas oficiales de voleibol',edition:'FIVB · 2025–2028 · Español',url:sources.fivb.url,tags:'saque rotación red bloqueo ataque líbero sustituciones sanciones procedimientos posiciones',status:'Edición general'},
  {id:'cases',name:'Casos prácticos y directrices',edition:'FIVB · documentación arbitral (2024)',url:'https://www.fivb.com/inside-fivb/refereeing/reports-documents/',tags:'casebook interpretación señales instrucciones anotador',status:'Edición anterior: contrastar con reglas actuales'},
  {id:'national',name:'Normativa y circulares nacionales',edition:'RFEVB · temporada 2026/27',url:'https://esvoley.es/voleibol/normativa',tags:'competición normas bases circular cambios campeonatos copa',status:'Consultar versión del evento'},
  {id:'mini',name:'Reglas nacionales de minivóley',edition:'RFEVB · 21/07/2026 · Alevín / Benjamín',url:sources.mini.url,tags:'minivóley alevín benjamín rotación formación cambios',status:'No sustituye la normativa autonómica'},
- {id:'fvcl',name:'Federación de Castilla y León',edition:'FVCL · competiciones y documentación',url:'https://fvcl.es/es/tournaments',tags:'castilla león normativa territorial competición clubes bases',status:'Enlace a competiciones; normas específicas pendientes de incorporar'}
+ {id:'fvcl',name:'Normas específicas de competición FVCL',edition:'FVCL · 2026/27',url:sources.fvcl.url,tags:'castilla león normativa territorial competición clubes bases infantil cadete alevín benjamín 25 puntos',status:'Documento aportado · consultar posibles circulares posteriores'},
+ {id:'fvcl-actas',name:'Normas generales FVCL · resultados y actas',edition:'FVCL · 2026/27 · extracto de pág. 11',url:'docs/normativa/fvcl-actas-2026-27.pdf',tags:'castilla leon acta resultado delegado comunicación',status:'Página de consulta extraída del documento aportado'},
+ {id:'fvcl-web',name:'Competiciones FVCL',edition:'Federación de Castilla y León',url:'https://fvcl.es/es/tournaments',tags:'castilla león normativa territorial competición clubes bases',status:'Consultar calendario y novedades'}
  ];
  const api={version:'2026-12-29.1',sources,topics,questions,docs};g.RotaAcademyBank=api;if(typeof module!=='undefined')module.exports=api;
 })(globalThis);
