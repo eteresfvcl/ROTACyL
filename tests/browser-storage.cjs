@@ -228,10 +228,11 @@ async function analysisTest(engine,name){
   assert.equal(await p.evaluate(()=>statsBook.analysisPreferred[0]),'ana-own');
   assert.equal(await p.locator('[data-analysis-prefer="ana-own"]').isDisabled(),true);
   await p.locator('#analysisCompareA').selectOption('ana-own');assert((await p.locator('.analysis-shell').innerText()).includes('Comparativa por dorsal'));
-  await p.setViewportSize({width:320,height:640});assert(await p.evaluate(()=>document.documentElement.scrollWidth<=320));
-  if(name==='Chromium')await analysisVisual(p,'analysis-compare');
+  await p.setViewportSize({width:320,height:640});
+  const assertWidth=async()=>{const geometry=await p.evaluate(()=>({w:document.documentElement.scrollWidth,v:innerWidth,offenders:[...document.querySelectorAll('body *')].map(e=>({tag:e.tagName,id:e.id,cls:String(e.className),r:Math.round(e.getBoundingClientRect().right),w:e.scrollWidth,c:e.clientWidth})).filter(x=>x.r>innerWidth+1).slice(0,15)}));assert(geometry.w<=320,JSON.stringify(geometry))};
+  await analysisVisual(p,'analysis-compare-'+name.toLowerCase());await assertWidth();
   await p.locator('[data-analysis-report="ana-own"]').click();await p.locator('#crShareMatch').waitFor();await p.goBack();await p.locator('#analysisMatchesTab').waitFor();
-  await p.locator('#analysisTeamsTab').click();await p.locator('#analysisTeam').selectOption(north);
+  await p.locator('#analysisTeamsTab').click();await p.locator('#analysisTeam').selectOption(north);await analysisVisual(p,'analysis-teams-'+name.toLowerCase());await assertWidth();
   assert.equal(await p.evaluate(()=>RotaAnalysis.team(RotaAnalysis.build(statsBook.sessions,statsBook.analysisPreferred),analysisTeamKey).matches[0].row.m.id),'ana-own');
   await p.evaluate(async()=>await navigator.serviceWorker.ready);await p.waitForFunction(()=>!!navigator.serviceWorker.controller);
   await c.setOffline(true);await p.reload();await p.locator('#analysisTeam').waitFor();assert.equal(await p.evaluate(()=>statsBook.analysisPreferred[0]),'ana-own');assert.equal(await p.evaluate(()=>statsBook.sessions.length),3);

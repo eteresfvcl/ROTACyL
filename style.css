@@ -1119,3 +1119,11 @@ body.coach-live-mode #dialog .stats-dorsals button{min-height:48px;font-size:1.1
 .analysis-search .field{min-width:0}
 .analysis-search input{min-width:0;width:100%}
 .analysis-search button{min-height:44px}
+/* Prevent native select intrinsic widths from enlarging analysis columns in WebKit. */
+.analysis-shell{width:100%;grid-template-columns:minmax(0,1fr)}
+.analysis-head,.analysis-block,.analysis-record{grid-template-columns:minmax(0,1fr)}
+.analysis-shell .grid2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.analysis-head>*,.analysis-block>*,.analysis-shell .field,.analysis-shell .grid2>*,.analysis-table-scroll{min-width:0;max-width:100%}
+.analysis-shell :is(input,select,button){min-width:0;max-width:100%}
+.analysis-shell select{width:100%;text-overflow:ellipsis}
+@media(max-width:360px){.analysis-shell .grid2{grid-template-columns:minmax(0,1fr)}.analysis-record-actions{grid-template-columns:minmax(0,1fr)}}
