@@ -1,41 +1,32 @@
-/* Voluntary audience measurement. Never read or transmit sporting records.
-   Use the documented Umami send endpoint, not a third-party executable script. */
+/* Aggregate operational measurement. Staged: do not activate without FVCL review. */
 (function(g){
  'use strict';
- const WEBSITE='508d4611-7707-434b-a232-6fa9067c89cd',
- HOST='eteresfvcl.github.io', BASE='/ROTACyL/', ENDPOINT='https://gateway.umami.is/api/send',
- KEY='rotacyl:analytics-consent:v1', MAX_AGE=180*86400000;
- const pages=Object.freeze({
- home:'inicio',coach:'entrenador',coachteams:'entrenador/equipos',team:'entrenador/equipo',
- line:'entrenador/alineacion',stats:'entrenador/partidos',statslive:'entrenador/seguimiento',
- 'statslive-simple':'entrenador/seguimiento/sencillo','statslive-advanced':'entrenador/seguimiento/avanzado',
- coachreport:'entrenador/informe',analysis:'entrenador/analisis',ref:'arbitro',setup:'arbitro/preparar',
- live:'arbitro/partido',report:'arbitro/informe',academy:'formacion',academyquiz:'formacion/cuestionario',
- academycases:'formacion/casos',rules:'formacion/reglamento'});
- const events=new Set(['qr_alineacion_generado','partido_arbitro_creado','partido_arbitro_finalizado',
- 'seguimiento_entrenador_creado','seguimiento_entrenador_finalizado','cuestionario_finalizado']);
- function create(env){
-  let current='home',lastPage=null,seconds=0,last=null,controller=null,interval=null,requests=0;
+ const ACTIVE=false;
+ const HOST='eteresfvcl.github.io', BASE='/ROTACyL/',
+ ENDPOINT='https://rotacyl-analytics.eteres-fvcl.workers.dev/collect',
+ KEY='rotacyl:analytics-consent:v1';
+ const pages=Object.freeze({home:'inicio',coach:'entrenador',coachteams:'entrenador',team:'entrenador',line:'entrenador',stats:'entrenador',statslive:'entrenador',coachreport:'entrenador',analysis:'entrenador',ref:'arbitro',setup:'arbitro',live:'arbitro',report:'arbitro',academy:'formacion',academyquiz:'formacion',academycases:'formacion',rules:'formacion'});
+ const events=Object.freeze({qr_alineacion_generado:['entrenador','qr_generados'],partido_arbitro_creado:['arbitro','partidos_iniciados'],partido_arbitro_finalizado:['arbitro','partidos_finalizados'],seguimiento_entrenador_creado:['entrenador','seguimientos_iniciados'],seguimiento_entrenador_finalizado:['entrenador','seguimientos_finalizados'],cuestionario_finalizado:['formacion','cuestionarios_finalizados']});
+ function create(env,{active=false}={}){
+  let current='inicio',visited=null,opened=false,seconds=0,last=null,controller=null,interval=null,requests=0;
   const now=()=>env.Date.now(),validSite=()=>env.location?.protocol==='https:'&&env.location.hostname===HOST&&env.location.pathname.startsWith(BASE);
-  const preference=()=>{try{const p=JSON.parse(env.localStorage.getItem(KEY));return p&&['yes','no'].includes(p.value)&&Number.isFinite(p.at)&&p.at<=now()&&now()-p.at<MAX_AGE?p.value:null}catch{return null}};
-  const permitted=()=>validSite()&&preference()==='yes';
-  const visible=()=>env.document?.visibilityState==='visible';
-  const online=()=>env.navigator?.onLine!==false;
-  function reset(){seconds=0;last=null;lastPage=null;controller?.abort();controller=null;}
-  function send(route,name=null,duration=null){
-   if(!permitted()||!online()||!pages[route]||requests>=5)return false;
-   if(name!==null&&!events.has(name)&&name!=='tiempo_visible')return false;
-   const payload={website:WEBSITE,hostname:HOST,url:BASE+pages[route],title:'ROTACyL · '+pages[route],referrer:''};
-   if(name)payload.name=name;
-   if(name==='tiempo_visible'){if(!Number.isInteger(duration)||duration<30||duration>300)return false;payload.data={segundos:duration}}
-   // No URL/hash/referrer, user identifiers, user-supplied values, or cookies.
+  const preference=()=>{try{return JSON.parse(env.localStorage.getItem(KEY))?.value==='no'?'no':'yes'}catch{return 'no'}};
+  const permitted=()=>active&&validSite()&&preference()!=='no'&&env.navigator?.globalPrivacyControl!==true&&env.navigator?.doNotTrack!=='1'&&env.navigator?.doNotTrack!=='yes'&&env.doNotTrack!=='1';
+  const visible=()=>env.document?.visibilityState==='visible',online=()=>env.navigator?.onLine!==false;
+  function reset(){seconds=0;last=null;visited=null;controller?.abort();controller=null;}
+  function send(section,metric,value=1){
+   if(!permitted()||!online()||requests>=5)return false;
    try{
     controller??=new env.AbortController();requests++;
-    Promise.resolve(env.fetch(ENDPOINT,{method:'POST',mode:'cors',credentials:'omit',referrerPolicy:'no-referrer',headers:{'Content-Type':'application/json'},body:JSON.stringify({type:'event',payload}),keepalive:true,signal:controller.signal})).catch(()=>{}).finally(()=>{requests=Math.max(0,requests-1)});
+    Promise.resolve(env.fetch(ENDPOINT,{method:'POST',mode:'cors',credentials:'omit',referrerPolicy:'no-referrer',headers:{'Content-Type':'application/json'},body:JSON.stringify({section,metric,value}),keepalive:true,signal:controller.signal})).catch(()=>{}).finally(()=>{requests=Math.max(0,requests-1)});
     return true;
    }catch{requests=Math.max(0,requests-1);return false}
   }
-  function pageview(){if(!permitted()||!online()||!visible()||lastPage===current)return; if(send(current))lastPage=current}
+  function pageview(){
+   if(!permitted()||!online()||!visible())return;
+   if(!opened&&send('inicio','aperturas'))opened=true;
+   if(visited!==current&&send(current,'visitas'))visited=current;
+  }
   function tick(flush=false){
    const t=now();
    if(!permitted()){reset();return}
@@ -44,13 +35,13 @@
    if(!online()){seconds=0;return}
    if(seconds>=300||(flush&&seconds>=30)){
     const value=Math.min(300,Math.floor(seconds/30)*30);
-    send(current,'tiempo_visible',value);seconds-=value;
+    send(current,'segundos',value);seconds-=value;
    }
    if(flush)seconds=0;
   }
   function route(key,trackingMode){
    if(!Object.hasOwn(pages,key))return;
-   const next=key==='statslive'&&['simple','advanced'].includes(trackingMode)?'statslive-'+trackingMode:key;
+   const next=key==='statslive'&&trackingMode==='simple'?'sencillo':key==='statslive'&&trackingMode==='advanced'?'avanzado':pages[key];
    if(current!==next){tick(true);current=next;last=permitted()&&online()&&visible()?now():null}
    pageview();
    if(permitted()&&online()&&visible()&&last===null)last=now()
@@ -61,7 +52,7 @@
    if(on){pageview();last=permitted()&&online()&&visible()?now():null}
    return true
   }
-  function event(name){if(events.has(name)&&visible())send(current,name)}
+  function event(name){if(Object.hasOwn(events,name)&&visible())send(...events[name])}
   function changed(){if(!permitted())reset();else {pageview();last=visible()&&online()?now():null}}
   function visibility(){tick(!visible());if(visible()){pageview();if(permitted()&&online())last=now()}}
   function stop(){tick(true);last=null}
@@ -70,13 +61,13 @@
    env.document.addEventListener('visibilitychange',visibility);
    env.addEventListener('pagehide',stop);
    env.addEventListener('pageshow',visibility);
-   env.addEventListener('offline',()=>{last=null;seconds=0;lastPage=null});
+   env.addEventListener('offline',()=>{last=null;seconds=0});
    env.addEventListener('online',visibility);
    env.addEventListener('storage',e=>{if(e.key===KEY||e.key===null)changed()});
    interval=env.setInterval(()=>{if(visible()){tick();pageview()}},30000)
   }
-  return Object.freeze({preference,permitted,setPreference,route,event,start});
+  return Object.freeze({available:()=>active,preference,permitted,setPreference,route,event,start});
  }
- if(typeof module==='object'&&module.exports)module.exports={create,KEY,WEBSITE,ENDPOINT};
- else {g.RotaAnalytics=create(g);g.RotaAnalytics.start()}
+ if(typeof module==='object'&&module.exports)module.exports={create,KEY,ENDPOINT,ACTIVE};
+ else {g.RotaAnalytics=create(g,{active:ACTIVE});g.RotaAnalytics.start()}
 })(globalThis);

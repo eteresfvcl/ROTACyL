@@ -14,3 +14,6 @@ Biblioteca de enlaces oficiales con búsqueda por conceptos, 72 situaciones did�
 
 ## 1.96 · Medición voluntaria (candidata)
 Estadísticas Umami con consentimiento previo y revocable; solo rutas genéricas, eventos de función y segundos visibles aproximados. No se envían datos deportivos ni se carga código externo. No se altera el motor ni la persistencia de partidos. La guía 1.95 se conserva sin cambios y se complementa con la página de privacidad. Antes de publicar, la FVCL debe confirmar región, contrato de encargado (DPA) y contactos de privacidad.
+
+## 1.97 · Recuentos agregados (candidata desactivada)
+Sustituye Umami en esta rama por recuentos diarios en Cloudflare D1. ACTIVE=false impide cualquier envío real, incluso al cambiar la preferencia. No publicar ni activar hasta revisión de la FVCL, configuración de registros y purga, y validación de la base jurídica. Véase docs/medicion-1.97.md.
