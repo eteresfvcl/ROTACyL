@@ -11,3 +11,6 @@ Pruebas: `for f in tests/*.cjs; do case "$f" in *browser-storage.cjs) continue;;
 
 ## 1.95 · Espacio arbitral (candidata)
 Biblioteca de enlaces oficiales con búsqueda por conceptos, 72 situaciones didácticas originales, práctica por normativa y temática, reto diario, pruebas de medalla, reconocimientos y progreso local. La consulta rápida del reglamento desde Más no cambia el partido. El historial de formación se incluye en copias integrales y almacenamiento ampliado, con compatibilidad de marcadores anteriores. Ver `docs/espacio-arbitral-1.95.md`.
+
+## 1.96 · Medición voluntaria (candidata)
+Estadísticas Umami con consentimiento previo y revocable; solo rutas genéricas, eventos de función y segundos visibles aproximados. No se envían datos deportivos ni se carga código externo. No se altera el motor ni la persistencia de partidos. La guía 1.95 se conserva sin cambios y se complementa con la página de privacidad. Antes de publicar, la FVCL debe confirmar región, contrato de encargado (DPA) y contactos de privacidad.

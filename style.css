@@ -1199,3 +1199,8 @@ body.coach-live-mode #dialog .stats-dorsals button{min-height:48px;font-size:1.1
 #academyMessage:empty{display:none}
 @media(min-width:650px){.academy-medals{grid-template-columns:repeat(4,minmax(0,1fr))}}
 @media(max-width:360px){.academy-shell .panel{padding:13px}.academy-daily{grid-template-columns:minmax(0,1fr)}.academy-kpis{gap:4px}.academy-hero{padding:14px 9px}.academy-choice-grid button{font-size:.8rem}}
+
+.analytics-choice{margin:12px auto 0;padding:13px;border:1px solid #d5e0e9;border-radius:12px;background:#fff;color:#183852;text-align:start;max-width:560px}
+.analytics-choice p{margin:6px 0;line-height:1.45}
+.analytics-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:8px 0}
+.analytics-actions button{min-height:44px;text-align:center;white-space:normal}

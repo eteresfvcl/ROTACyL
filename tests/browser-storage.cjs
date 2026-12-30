@@ -244,7 +244,7 @@ async function analysisTest(engine,name){
   await p.locator('#analysisTeamsTab').click();await p.locator('#analysisTeam').selectOption(north);await analysisVisual(p,'analysis-teams-'+name.toLowerCase());await assertWidth();
   assert.equal(await p.evaluate(()=>RotaAnalysis.team(RotaAnalysis.build(statsBook.sessions,statsBook.analysisPreferred),analysisTeamKey).matches[0].row.m.id),'ana-own');
   await p.evaluate(async()=>await navigator.serviceWorker.ready);await p.waitForFunction(()=>!!navigator.serviceWorker.controller);
-  assert(await p.evaluate(async()=>!!await (await caches.open('rotacyl-pilot-1.95')).match('./')));
+  assert(await p.evaluate(async()=>!!await (await caches.open('rotacyl-pilot-1.96')).match('./')));
   await shutdown();await assert.rejects(fetch(origin));await p.reload();await p.locator('#analysisTeam').waitFor();assert.equal(await p.evaluate(()=>statsBook.analysisPreferred[0]),'ana-own');assert.equal(await p.evaluate(()=>statsBook.sessions.length),3);
   assert.deepEqual(errors,[]);console.log('PASS '+name+' analysis, duplicate encounter, reverse sides, legacy opt-in, reference selection, report/back, 320px and offline');
  }finally{if(server.listening)await shutdown();await b.close()}
@@ -273,11 +273,41 @@ async function academyTest(engine,name){
   await p.evaluate(m=>{replaceMatch(m);navigate('live')},match(123,false));const before=await p.evaluate(()=>JSON.stringify({match,undo}));
   await p.locator('#refMore').click();await p.locator('#refRuleLookup').click();await p.locator('#academyDocSearch').fill('red');await p.locator('#modalClose').click();assert.equal(await p.evaluate(()=>JSON.stringify({match,undo})),before);assert.deepEqual(errors,[]);
   await p.evaluate(()=>navigate('academy'));await p.evaluate(async()=>await navigator.serviceWorker.ready);await p.waitForFunction(()=>!!navigator.serviceWorker.controller);
-  await shutdown();await assert.rejects(fetch(origin));await p.reload();await p.locator('#academyDaily').waitFor();assert(await p.evaluate(async()=>!!await (await caches.open('rotacyl-pilot-1.95')).match('docs/normativa/fvcl-especificas-2026-27.pdf')));
+  await shutdown();await assert.rejects(fetch(origin));await p.reload();await p.locator('#academyDaily').waitFor();assert(await p.evaluate(async()=>!!await (await caches.open('rotacyl-pilot-1.96')).match('docs/normativa/fvcl-especificas-2026-27.pdf')));
   assert.equal(await p.evaluate(()=>RotaAcademy.progress(JSON.parse(RotaDataStorage.getItem('rotacyl:v1:academyV1'))).medals.rotation),'gold');await width();
   await analysisVisual(p,'academy-'+name.toLowerCase());
   console.log('PASS '+name+' academy library, 320px, cases, medal exam, reload, daily feedback, pause, backup, live rules and offline');
  }finally{if(server.listening)await shutdown();await b.close()}
 }
 
-(async()=>{await smoke(chromium,'Chromium');await smoke(webkit,'WebKit');await appTest();await preparationTest(chromium,'Chromium');await preparationTest(webkit,'WebKit');await liberoTest(chromium,'Chromium');await liberoTest(webkit,'WebKit');await identityTest(chromium,'Chromium');await identityTest(webkit,'WebKit');await matchShareTest(chromium,'Chromium');await matchShareTest(webkit,'WebKit');await analysisTest(chromium,'Chromium');await analysisTest(webkit,'WebKit');await modesTest();await academyTest(chromium,'Chromium');await academyTest(webkit,'WebKit')})().catch(e=>{console.error(e);process.exitCode=1});
+async function analyticsTest(engine,name){
+ const b=await engine.launch({headless:true});try{
+  const c=await b.newContext({viewport:{width:320,height:640},serviceWorkers:'block'}),p=await c.newPage(),sent=[],errors=[];
+  p.on('pageerror',e=>errors.push(e.message));const fs=require('node:fs'),path=require('node:path');
+  await c.route('https://eteresfvcl.github.io/ROTACyL/**',async route=>{
+   const pathname=new URL(route.request().url()).pathname.slice('/ROTACyL/'.length)||'index.html';
+   const file=path.join(__dirname,'..',pathname);if(!fs.existsSync(file)||!fs.statSync(file).isFile())return route.fulfill({status:404});
+   const types={'.html':'text/html','.js':'application/javascript','.css':'text/css','.png':'image/png','.svg':'image/svg+xml','.webmanifest':'application/manifest+json'};
+   return route.fulfill({path:file,contentType:types[path.extname(file)]||'application/octet-stream'})
+  });
+  await c.route('https://gateway.umami.is/api/send',async route=>{
+   const headers={'access-control-allow-origin':'*','access-control-allow-headers':'content-type','access-control-allow-methods':'POST, OPTIONS'};
+   if(route.request().method()==='OPTIONS')return route.fulfill({status:204,headers});
+   sent.push(route.request().postDataJSON());return route.fulfill({status:200,headers,contentType:'application/json',body:'{}'})
+  });
+  await p.goto('https://eteresfvcl.github.io/ROTACyL/');await p.locator('#analyticsNo').waitFor();
+  assert(await p.evaluate(()=>document.documentElement.scrollWidth<=320));
+  await p.locator('#refEntry').click();await p.locator('#refAcademy').click();assert.equal(sent.length,0);
+  await p.locator('#home').click();await p.locator('#analyticsNo').click();assert.equal(await p.locator('#analyticsYes').count(),0);
+  await p.locator('#backupSettings').click();await p.getByText('Estadísticas de uso (opcional)',{exact:true}).click();
+  await p.locator('#analyticsEnable').click();await p.waitForFunction(()=>RotaAnalytics.permitted());
+  await p.locator('#modalClose').click();await p.locator('#refEntry').click();await p.locator('#refAcademy').click();
+  for(let i=0;i<20&&!sent.some(x=>x.payload.url==='/ROTACyL/formacion');i++)await new Promise(r=>setTimeout(r,100));
+  assert(sent.some(x=>x.payload.url==='/ROTACyL/formacion'));assert(sent.every(x=>x.payload.referrer===''&&!x.payload.id));
+  await p.locator('#home').click();await p.locator('#backupSettings').click();await p.getByText('Estadísticas de uso (opcional)',{exact:true}).click();await p.locator('#analyticsDisable').click();
+  assert.equal(await p.evaluate(()=>RotaAnalytics.permitted()),false);await p.locator('#modalClose').click();const count=sent.length;await p.locator('#coachEntry').click();await p.reload();await p.locator('#home').waitFor();await p.locator('#home').click();assert.equal(sent.length,count);
+  assert.deepEqual(errors,[]);console.log('PASS '+name+' privacy choice mobile, no tracking before consent, controlled payload and revoke; mock endpoint only');
+ }finally{await b.close()}
+}
+
+(async()=>{await smoke(chromium,'Chromium');await smoke(webkit,'WebKit');await appTest();await preparationTest(chromium,'Chromium');await preparationTest(webkit,'WebKit');await liberoTest(chromium,'Chromium');await liberoTest(webkit,'WebKit');await identityTest(chromium,'Chromium');await identityTest(webkit,'WebKit');await matchShareTest(chromium,'Chromium');await matchShareTest(webkit,'WebKit');await analysisTest(chromium,'Chromium');await analysisTest(webkit,'WebKit');await modesTest();await academyTest(chromium,'Chromium');await academyTest(webkit,'WebKit');await analyticsTest(chromium,'Chromium');await analyticsTest(webkit,'WebKit')})().catch(e=>{console.error(e);process.exitCode=1});
