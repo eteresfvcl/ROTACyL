@@ -2,7 +2,7 @@ name: ROTACyL · pruebas de almacenamiento
 on:
   push:
     branches:
-      - develop/2.01-acta-a3
+      - develop/2.02-uppercase
   workflow_dispatch:
 permissions:
   contents: read

@@ -1,0 +1,9 @@
+const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
+const src=fs.readFileSync(require('node:path').join(__dirname,'../app.js'),'utf8'),code=src.slice(src.indexOf('function uppercaseField('),src.indexOf('const rotaIcon='));
+const handlers={},ctx=vm.createContext({document:{addEventListener:(name,fn)=>handlers[name]=fn},Event:class{}});vm.runInContext(code,ctx);
+function field(value,id='',type='text',tag='INPUT'){return {value,id,type,tagName:tag,selectionStart:2,selectionEnd:2,setSelectionRange(s,e){this.selectionStart=s;this.selectionEnd=e}}}
+for(const [id,value,expected,tag] of [['teamName','Río Duero','RÍO DUERO'],['edit_ref1','Álvaro Núñez','ÁLVARO NÚÑEZ'],['incidentNote','Lesión\nmuñeca','LESIÓN\nMUÑECA','TEXTAREA'],['sanDetail','Protesta','PROTESTA','TEXTAREA'],['newCoachEncounterRound','final','FINAL']]){const e=field(value,id,'text',tag);handlers.input({target:e});assert.equal(e.value,expected);assert.equal(e.selectionStart,2)}
+for(const e of [field('aBcD','backupPass','password'),field('aBc@example.org','email','email'),field('https://fvcl.es/es/matches/abc','refNewOfficial'),field('abc','academyDocSearch','search'),field('abc','','textarea','TEXTAREA'),field('1, 2','statsLibsA')]){const original=e.value;handlers.input({target:e});assert.equal(e.value,original)}
+const official=field('Club de Voleibol','teamName');official.list={options:[{value:official.value}]};handlers.input({target:official});assert.equal(official.value,'Club de Voleibol');
+const ime=field('ñ','edit_ref1');handlers.input({target:ime,isComposing:true});assert.equal(ime.value,'ñ');ime.dispatchEvent=()=>{};handlers.compositionend({target:ime});assert.equal(ime.value,'Ñ');
+console.log('PASS uppercase text, accents, multiline, cursor, input exclusions, official catalog and composition');

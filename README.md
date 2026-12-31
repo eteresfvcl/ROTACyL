@@ -28,3 +28,6 @@ Campos opcionales en plantillas y convocatorias; en el árbitro, antes del prime
 ## 2.01 · Acta en una hoja y revisión previa (candidata)
 
 PDF A3 horizontal con los cinco bloques de set, 8 rondas, Puntos, tiempos, sanciones, cambio de campo del set decisivo, plantillas, oficiales y firmas en blanco. La separación del cambio usa orden de eventos, no hora ni tanteo solamente. En Copa el bloque auxiliar puede corresponder al tercer set. Si una cuadrícula no puede contener o interpretar todos los registros se marca REVISAR y se conserva la exportación detallada aparte. No se inventan turnos ni se firma. Revisión previa accesible sin aumentar los pasos obligatorios antes de iniciar. Los datos opcionales tienen estado informativo. Analítica nueva sin activar.
+
+## 2.02 · Escritura en mayúsculas
+Los textos libres introducidos manualmente se convierten en mayúsculas antes de guardarse. Se conservan las denominaciones oficiales seleccionadas, correos, contraseñas, referencias de partidos, códigos QR y registros anteriores.
