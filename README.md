@@ -20,3 +20,7 @@ Asignación opcional por dorsal (colocación, opuesto/a, central, receptor/a, un
 
 ## 1.99 · Borrador de acta (candidata)
 Exportador local de un documento de apoyo no oficial desde el informe arbitral: resumen, revisión, equipos/oficiales, turnos al saque, sustituciones, tiempos, sanciones, incidencias y cambios de campo. 4×4 conserva seis columnas y tacha V/VI. Las secuencias dudosas por corrección o discordancia se señalan, sin inventar turnos. El archivo no se envía, firma ni registra oficialmente. Analítica agregada 1.97 sigue desactivada en su rama separada.
+
+## 2.00 · Apellidos por dorsal (candidata)
+
+Campos opcionales en plantillas y convocatorias; en el árbitro, antes del primer set, en Más y desde el borrador de acta. El QR habitual sigue sin nombres. El entrenador puede añadir únicamente los apellidos de los convocados al QR mediante una selección explícita y reversible; se desactiva al generar un nuevo QR. Se evita sobrescribir apellidos ya editados por el árbitro. El código puede leerse sin contraseña, por lo que debe mostrarse solo a personal autorizado. No incluye nombres en analítica ni en archivos compartidos de estadísticas; la copia de seguridad local puede contenerlos. Revisión federativa antes de publicación.

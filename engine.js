@@ -592,6 +592,27 @@ E.staff=values=>{
  }
  return result;
 };
+// Optional surname map, restricted to the selected roster. Never copy arbitrary keys.
+E.surnames=(values,roster,strict=false)=>{
+ const result={};if(values==null)return result;
+ if(typeof values!=='object'||Array.isArray(values)){if(strict)throw Error('Apellidos no válidos.');return result}
+ for(const [k,v] of Object.entries(values)){
+  const n=Number(k),ok=String(n)===k&&Number.isInteger(n)&&roster.includes(n)&&typeof v==='string'&&v.length<=100&&!/[\x00-\x1f\x7f]/.test(v);
+  if(!ok){if(strict)throw Error('Apellidos: comprueba los dorsales y el máximo de 100 caracteres.');continue}
+  if(v.trim())result[n]=v.trim();
+ }
+ return result;
+};
+E.refRoster=(m,t)=>m.draft?.[t]||m.teams?.[t]||m.manualPending?.[t]||null;
+E.setSurnames=(m,t,roster,values)=>{assert(teamKey(t),'Equipo no válido.');m.meta.surnames={...m.meta.surnames,[t]:E.surnames(values,roster)};return m.meta.surnames[t]};
+E.receiveSurnames=(m,t,roster,name,incoming)=>{
+ const previous=E.refRoster(m,t)?.name||m.meta['name'+t];
+ const known=previous===name?E.surnames(m.meta.surnames?.[t],roster):{};
+ const proposed=E.surnames(incoming,roster,true);
+ // Referee-entered values take precedence over a later QR. A different team never inherits names.
+ const conflicts=Object.keys(proposed).filter(k=>known[k]&&known[k]!==proposed[k]);
+ E.setSurnames(m,t,roster,{...proposed,...known});return conflicts;
+};
 E.staffPeople=(p,role)=>String(E.staff(p?.staff)[role]||'').split(',').map(n=>n.trim()).filter(Boolean);
 E.elapsed=(start,end)=>Number.isFinite(start)&&Number.isFinite(end)&&end>=start?Math.floor((end-start)/1000):null;
 E.setDuration=s=>E.elapsed(s?.start,s?.end);
@@ -609,8 +630,8 @@ E.validate=(p,competition)=>{
  assert(Array.isArray(p.line)&&p.line.length===players&&unique(p.line)&&p.line.every(n=>p.roster.includes(n)&&!p.liberos.includes(n)),'Alineación: '+players+' dorsales diferentes, convocados y no líberos.');
  assert(color(p.color)&&color(p.libColor),'Color no válido.');
  assert(!p.liberos.length||p.color.toLowerCase()!==p.libColor.toLowerCase(),'La equipación de los líberos debe tener un color diferente.');
- const staff=E.staff(p.staff);
- return {...(Object.keys(staff).length||p.staff!=null?{staff}:{}),app:'ROTACyL',v:1,...(format==='4x4'?{format}:{}),side:p.side,set:p.set,name:p.name.trim(),roster:[...p.roster],liberos:[...p.liberos],captain:p.captain,line:[...p.line],color:p.color,libColor:p.libColor};
+ const staff=E.staff(p.staff),surnames=E.surnames(p.surnames,p.roster,true);
+ return {...(p.surnames!=null?{surnames}:{}),...(Object.keys(staff).length||p.staff!=null?{staff}:{}),app:'ROTACyL',v:1,...(format==='4x4'?{format}:{}),side:p.side,set:p.set,name:p.name.trim(),roster:[...p.roster],liberos:[...p.liberos],captain:p.captain,line:[...p.line],color:p.color,libColor:p.libColor};
 };
 E.encode=p=>JSON.stringify(E.validate(p)).replace(/[^\x20-\x7e]/g,c=>'\\u'+c.charCodeAt(0).toString(16).padStart(4,'0'));
 E.decode=s=>E.validate(JSON.parse(s));
@@ -631,6 +652,7 @@ E.accept=(m,p)=>{
  // Older QR codes did not include staff. Do not lose previously registered names when importing them.
  const previousStaff=m.draft[p.side]?.staff??old?.staff;
  if(!Object.hasOwn(p,'staff')&&previousStaff)p.staff=clone(previousStaff);
+ E.receiveSurnames(m,p.side,p.roster,p.name,p.surnames);delete p.surnames;
  m.draft[p.side]=p;return m;
 };
 E.start=(m,serve,left)=>{

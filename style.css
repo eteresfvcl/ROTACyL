@@ -1210,3 +1210,13 @@ body.coach-live-mode #dialog .stats-dorsals button{min-height:48px;font-size:1.1
 
 /* Provisional scoresheet: a separate read-only preview; never change the live referee flow. */
 .summary-backbar{gap:6px;align-items:center}.summary-backbar .acta-launch{margin-left:auto;color:#102b4e;border-color:#079ac8;font-weight:700;min-width:0;padding:8px}.acta-actions{display:flex;gap:8px;margin:12px 0}.acta-actions button{width:100%}.acta-section{border:1px solid #d5e0e9;border-radius:10px;padding:10px;margin:10px 0;background:#fff}.acta-section summary{font-weight:700;color:#153a5d;cursor:pointer}.acta-section h3{font-size:.94rem;margin:14px 0 6px}.acta-table-scroll{max-width:100%;overflow-x:auto;overscroll-behavior:contain}.acta-table{width:100%;border-collapse:collapse;font-size:.8rem;color:#153a5d;line-height:1.35}.acta-table th,.acta-table td{border:1px solid #d5e0e9;padding:6px 7px;text-align:left;overflow-wrap:anywhere;vertical-align:top}.acta-table th{background:#eef5f9;font-weight:650}.acta-table td.acta-unused{background:linear-gradient(to bottom right,transparent 48%,#8999a5 49%,#8999a5 51%,transparent 52%),#eef0f2;color:#647583;text-align:center}.acta-table-scroll:has(th:nth-child(7)) .acta-table{min-width:500px}.acta-table-scroll:has(th:nth-child(5)) .acta-table{min-width:430px}@media(max-width:360px){.summary-backbar button{font-size:.76rem;padding:6px}}
+
+/* Optional roster names: compact, dorsal first, no change to the live court. */
+.surname-details{margin-top:8px}
+.surname-details summary{cursor:pointer;font-weight:650;color:var(--ink,#153a5d)}
+.surname-list{display:grid;gap:6px;margin:8px 0}
+.surname-row{display:grid;grid-template-columns:46px minmax(0,1fr);align-items:center;gap:8px;margin:0}
+.surname-dorsal{font-size:.92rem;font-weight:700;text-align:center;padding:8px 3px;border-radius:10px;background:#eaf3f8;color:#153a5d}
+.surname-row input{min-width:0;width:100%;margin:0}
+.surname-share{display:flex;align-items:center;justify-content:center;gap:9px;padding:10px 6px;font-weight:650}
+.surname-share input{width:20px;height:20px;flex:none}
