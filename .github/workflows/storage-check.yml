@@ -2,7 +2,7 @@ name: ROTACyL · pruebas de almacenamiento
 on:
   push:
     branches:
-      - develop/1.98-tactical-roles
+      - develop/1.99-scoresheet
   workflow_dispatch:
 permissions:
   contents: read
@@ -16,7 +16,7 @@ jobs:
         with:
           node-version: '24'
       - name: Pruebas unitarias y de interfaz
-        run: for f in tests/*.cjs; do case "$f" in *browser-storage.cjs) continue;; esac; node "$f" || exit 1; done
+        run: for f in tests/*.cjs; do case "$f" in *browser-storage.cjs|*scoresheet-browser.cjs) continue;; esac; node "$f" || exit 1; done
       - name: Instalar navegador para pruebas
         run: |
           npm install --no-save --no-package-lock playwright@1.58.2

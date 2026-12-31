@@ -17,3 +17,6 @@ Estadísticas Umami con consentimiento previo y revocable; solo rutas genéricas
 
 ## 1.98 · Posiciones tácticas (candidata)
 Asignación opcional por dorsal (colocación, opuesto/a, central, receptor/a, universal o sin definir), varias personas colocadoras y una referencia para R1–R6/R1–R4. Conservación por set, cambios y archivos compartidos. QR arbitral sin cambios. La analítica nueva 1.97 sigue en otra rama, sin activación. Estudio de acta en docs/acta-viabilidad.md.
+
+## 1.99 · Borrador de acta (candidata)
+Exportador local de un documento de apoyo no oficial desde el informe arbitral: resumen, revisión, equipos/oficiales, turnos al saque, sustituciones, tiempos, sanciones, incidencias y cambios de campo. 4×4 conserva seis columnas y tacha V/VI. Las secuencias dudosas por corrección o discordancia se señalan, sin inventar turnos. El archivo no se envía, firma ni registra oficialmente. Analítica agregada 1.97 sigue desactivada en su rama separada.
