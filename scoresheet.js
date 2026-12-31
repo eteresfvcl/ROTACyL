@@ -24,11 +24,13 @@
   if(!team(left))warn('No consta el campo inicial.');
   if(!Array.isArray(s.events))fail('No consta el historial de acciones.');
   const slot=(t,idx=0)=>(offset[t]+idx)%size+1;
-  function open(t){current={team:t,slot:slot(t),servers:[line[t][0]],played:0,start:[...score],end:null,ownEnd:null};turns[t].push(current)}
-  function close(reason){if(current){current.end=[...score];current.ownEnd=score[current.team==='A'?0:1];current.reason=reason;current=null}}
+  let eventIndex=-1;
+  function open(t){current={team:t,slot:slot(t),servers:[line[t][0]],played:0,start:[...score],end:null,ownEnd:null,startIndex:eventIndex,endIndex:null};turns[t].push(current)}
+  function close(reason){if(current){current.end=[...score];current.ownEnd=score[current.team==='A'?0:1];current.reason=reason;current.endIndex=eventIndex;current=null}}
   if(trusted)open(serve);
   let ended=false;
   for(const e of Array.isArray(s.events)?s.events:[]){
+   eventIndex++;
    if(!e||!scoreOk(e.score)){fail('Hay acciones sin tanteo válido.');continue}
    const eventScore=[...e.score],t=e.team,at=e.time;
    if(e.type==='point'){
@@ -43,20 +45,20 @@
       if(dorsal(e.server)&&e.server!==line[t][0])fail('Un dorsal al saque no coincide con la formación reconstruida.');
      }
     }
-    if(e.change){left=team(left)?other(left):null;fieldChanges.push({score:eventScore,left,type:'Cambio de campo registrado',time:at})}
+    if(e.change){left=team(left)?other(left):null;fieldChanges.push({score:eventScore,left,type:'Cambio de campo registrado',time:at,index:eventIndex})}
    }else if(e.type==='sub'||e.type==='exceptional'){
     if(!team(t)){fail('Cambio sin equipo identificado.');continue}
     const idx=line[t].indexOf(e.out),column=trusted&&idx>=0?slot(t,idx):null;
-    changes[t].push({slot:column,out:e.out,in:e.into,score:eventScore,kind:e.type,reason:e.reason||'',time:at});
+    changes[t].push({slot:column,out:e.out,in:e.into,score:eventScore,kind:e.type,reason:e.reason||'',time:at,index:eventIndex});
     if(trusted){if(!equal(score,eventScore)||idx<0||!dorsal(e.into)||line[t].includes(e.into))fail('Un cambio no coincide con la formación o el tanteo.');else{line[t][idx]=e.into;if(current&&t===serve&&idx===0)current.servers.push(e.into)}}
    }else if(e.type==='timeout'){
-    if(team(t))timeouts[t].push({score:eventScore,time:at});else warn('Tiempo muerto sin equipo identificado.');
+    if(team(t))timeouts[t].push({score:eventScore,time:at,index:eventIndex});else warn('Tiempo muerto sin equipo identificado.');
    }else if(e.type==='sanction'){
     sanctions.push({team:team(t)?t:null,kind:e.kind,target:e.target,dorsal:e.dorsal,person:e.person||'',detail:e.detail||'',score:eventScore,time:at});
    }else if(e.type==='incident'){
     incidents.push({team:team(t)?t:null,kind:e.kind||'Incidencia',note:e.note||'',score:eventScore,time:at});
    }else if(e.type==='swapFields'){
-    left=team(t)?t:null;fieldChanges.push({score:eventScore,left,type:'Cambio manual de campo',time:at});
+    left=team(t)?t:null;fieldChanges.push({score:eventScore,left,type:'Cambio manual de campo',time:at,index:eventIndex});
    }else if(e.type==='correctScore'||e.type==='correctTeam'||e.type==='incomplete'){
     fail(e.type==='incomplete'?'Equipo incompleto: puntos administrativos, sin turnos ficticios.':'Corrección manual: revisar turnos y orden de las sustituciones.');
     review.push({score:eventScore,team:team(t)?t:null,kind:e.type,detail:e.reason||''});
@@ -72,7 +74,7 @@
   const final=[s.score?.A,s.score?.B];
   if(!equal(score,final))fail('El tanteo final no coincide con el historial.');
   if(trusted){
-   close(s.partial?'Registro interrumpido':'Fin del set');
+   eventIndex++;close(s.partial?'Registro interrumpido':'Fin del set');
    for(const t of sides){
     if(!equal(line[t],s[t]?.line))fail('La formación final no coincide con el historial.');
     if(s[t]?.subs!==changes[t].filter(c=>c.kind==='sub').length||s[t]?.tos!==timeouts[t].length)fail('Los recuentos de cambios o tiempos no coinciden con el historial.');
@@ -83,6 +85,26 @@
   if(!Number.isFinite(s.start)||!Number.isFinite(s.end)||s.end<s.start)warn('Horario real del set incompleto.');
   if(!trusted){turns={A:[],B:[]};for(const t of sides)for(const c of changes[t])c.slot=null}
   return {number:s.number,partial:!!s.partial,winner:s.partial?null:team(s.winner)?s.winner:null,score:final,start:s.start,end:s.end,duration:E.setDuration(s),initialServe:team(s.initialServe)?s.initialServe:null,initialLeft:team(s.initialLeft)?s.initialLeft:null,initial:Object.fromEntries(sides.map(t=>[t,lineOk(s[t]?.initial,size)?[...s[t].initial]:Array(size).fill(null)])),reported:Object.fromEntries(sides.map(t=>[t,{subs:nat(s[t]?.subs)?s[t].subs:null,tos:nat(s[t]?.tos)?s[t].tos:null}])),trusted,turns,changes,timeouts,sanctions,incidents,fieldChanges,review,issues};
+ };
+ // The review is advisory. Start eligibility is checked by the existing engine on a clone.
+ D.preflight=(m,serve,left)=>{
+  if(!m)return {rows:[],canStart:false};
+  const rows=[],meta=m?.meta||{},add=(label,value,ok,required=false)=>rows.push({label,value,ok:!!ok,required});
+  const names=sides.map(t=>E.refRoster(m,t)?.name||meta['name'+t]||'—');
+  const named=names.every(n=>n&&n!=='—')&&names[0]!==names[1];
+  add('Competición y equipos',meta.competition?meta.competition+' · '+names.join(' / '):'Selecciona competición',meta.competition&&named,true);
+  for(const t of sides){
+   const p=E.refRoster(m,t),n=p?.roster?.length||0,filled=Object.keys(E.surnames(meta.surnames?.[t],p?.roster||[])).length;
+   add('Convocatoria '+t,n+' dorsales',n>=(meta.format==='4x4'?4:6),true);
+   add('Apellidos '+t,filled+'/'+n,!!n&&filled===n);
+   add('Cuerpo técnico '+t,p?.staff?.coach||'Pendiente',!!p?.staff?.coach);
+  }
+  let valid=false;try{const clone=E.clone(m);E.start(clone,serve,left);valid=true}catch{}
+  add('Alineaciones y capitán/a','Equipo A y B',!!m?.draft?.A&&!!m?.draft?.B&&valid,true);
+  add('Saque y campo inicial',team(serve)&&team(left)?'Saque '+serve+' · Izquierda '+left:'Pendiente',team(serve)&&team(left),true);
+  add('Datos del encuentro',[meta.matchDate,meta.locality,meta.venue,meta.startTime].filter(Boolean).join(' · ')||'Pendiente',!!(meta.matchDate&&meta.locality&&meta.venue&&meta.startTime));
+  add('Equipo arbitral',meta.ref1||'Pendiente',!!meta.ref1);
+  return {rows,canStart:valid&&!m?.set&&!m?.finished&&(!meta.quick||!!meta.competition)};
  };
  D.project=m=>{
   if(!m?.finished||!m?.teams?.A||!m?.teams?.B||!Array.isArray(m.completed))throw Error('No hay un partido finalizado para preparar el borrador.');
@@ -109,7 +131,7 @@
   if(!winner)issues.push('Ganador reglamentario no acreditado por el borrador.');
   const play=sets.length&&sets.every(s=>Number.isFinite(s.duration))?sets.reduce((n,s)=>n+s.duration,0):null;
   const total=sets.length?E.elapsed(sets[0].start,sets.at(-1).end):null;
-  return {size,info,teams,officials,sets,missing,issues,count,winner,play,total,start:sets[0]?.start,end:sets.at(-1)?.end};
+  return {size,info,teams,officials,sets,missing,issues,count,winner,play,total,start:sets[0]?.start,end:sets.at(-1)?.end,decidingNumber:E.cup(m)?3:size===6?5:null};
  };
  const row=(...values)=>values.map(v=>v==null?blank:String(v));
  const sum=(arr,fn)=>arr.length&&arr.every(x=>Number.isFinite(fn(x)))?arr.reduce((n,x)=>n+fn(x),0):blank;
@@ -175,6 +197,6 @@
   for(const block of D.sections(d)){section=block.title;newPage();for(const t of block.tables)renderTable(t)}
   return pages;
  };
- D.pdf=async d=>{let logo=null;if(g.FVCL_LOGO&&g.Image)try{logo=await new Promise((resolve,reject)=>{const im=new g.Image();im.onload=()=>resolve(im);im.onerror=reject;im.src=g.FVCL_LOGO})}catch{}return g.RotaReport.pdfFromCanvases(D.canvases(d,logo))};
+ D.pdf=async(d,detail=false)=>{let logo=null;if(g.FVCL_LOGO&&g.Image)try{logo=await new Promise((resolve,reject)=>{const im=new g.Image();im.onload=()=>resolve(im);im.onerror=reject;im.src=g.FVCL_LOGO})}catch{}return detail?g.RotaReport.pdfFromCanvases(D.canvases(d,logo)):g.RotaReport.pdfFromCanvases([D.sheet(d,logo)],{width:1190.55,height:841.89})};
  if(typeof module==='object'&&module.exports)module.exports=D;else g.RotaScoresheet=D;
 })(globalThis);

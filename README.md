@@ -24,3 +24,7 @@ Exportador local de un documento de apoyo no oficial desde el informe arbitral: 
 ## 2.00 · Apellidos por dorsal (candidata)
 
 Campos opcionales en plantillas y convocatorias; en el árbitro, antes del primer set, en Más y desde el borrador de acta. El QR habitual sigue sin nombres. El entrenador puede añadir únicamente los apellidos de los convocados al QR mediante una selección explícita y reversible; se desactiva al generar un nuevo QR. Se evita sobrescribir apellidos ya editados por el árbitro. El código puede leerse sin contraseña, por lo que debe mostrarse solo a personal autorizado. No incluye nombres en analítica ni en archivos compartidos de estadísticas; la copia de seguridad local puede contenerlos. Revisión federativa antes de publicación.
+
+## 2.01 · Acta en una hoja y revisión previa (candidata)
+
+PDF A3 horizontal con los cinco bloques de set, 8 rondas, Puntos, tiempos, sanciones, cambio de campo del set decisivo, plantillas, oficiales y firmas en blanco. La separación del cambio usa orden de eventos, no hora ni tanteo solamente. En Copa el bloque auxiliar puede corresponder al tercer set. Si una cuadrícula no puede contener o interpretar todos los registros se marca REVISAR y se conserva la exportación detallada aparte. No se inventan turnos ni se firma. Revisión previa accesible sin aumentar los pasos obligatorios antes de iniciar. Los datos opcionales tienen estado informativo. Analítica nueva sin activar.

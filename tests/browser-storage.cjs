@@ -249,7 +249,7 @@ async function analysisTest(engine,name){
   await p.locator('#analysisTeamsTab').click();await p.locator('#analysisTeam').selectOption(north);await analysisVisual(p,'analysis-teams-'+name.toLowerCase());await assertWidth();
   assert.equal(await p.evaluate(()=>RotaAnalysis.team(RotaAnalysis.build(statsBook.sessions,statsBook.analysisPreferred),analysisTeamKey).matches[0].row.m.id),'ana-own');
   await p.evaluate(async()=>await navigator.serviceWorker.ready);await p.waitForFunction(()=>!!navigator.serviceWorker.controller);
-  assert(await p.evaluate(async()=>!!await (await caches.open('rotacyl-pilot-2.00')).match('./')));
+  assert(await p.evaluate(async()=>!!await (await caches.open('rotacyl-pilot-2.01')).match('./')));
   await shutdown();await assert.rejects(fetch(origin));await p.reload();await p.locator('#analysisTeam').waitFor();assert.equal(await p.evaluate(()=>statsBook.analysisPreferred[0]),'ana-own');assert.equal(await p.evaluate(()=>statsBook.sessions.length),3);
   assert.deepEqual(errors,[]);console.log('PASS '+name+' analysis, duplicate encounter, reverse sides, legacy opt-in, reference selection, report/back, 320px and offline');
  }finally{if(server.listening)await shutdown();await b.close()}
@@ -278,7 +278,7 @@ async function academyTest(engine,name){
   await p.evaluate(m=>{replaceMatch(m);navigate('live')},match(123,false));const before=await p.evaluate(()=>JSON.stringify({match,undo}));
   await p.locator('#refMore').click();await p.locator('#refRuleLookup').click();await p.locator('#academyDocSearch').fill('red');await p.locator('#modalClose').click();assert.equal(await p.evaluate(()=>JSON.stringify({match,undo})),before);assert.deepEqual(errors,[]);
   await p.evaluate(()=>navigate('academy'));await p.evaluate(async()=>await navigator.serviceWorker.ready);await p.waitForFunction(()=>!!navigator.serviceWorker.controller);
-  await shutdown();await assert.rejects(fetch(origin));await p.reload();await p.locator('#academyDaily').waitFor();assert(await p.evaluate(async()=>!!await (await caches.open('rotacyl-pilot-2.00')).match('docs/normativa/fvcl-especificas-2026-27.pdf')));
+  await shutdown();await assert.rejects(fetch(origin));await p.reload();await p.locator('#academyDaily').waitFor();assert(await p.evaluate(async()=>!!await (await caches.open('rotacyl-pilot-2.01')).match('docs/normativa/fvcl-especificas-2026-27.pdf')));
   assert.equal(await p.evaluate(()=>RotaAcademy.progress(JSON.parse(RotaDataStorage.getItem('rotacyl:v1:academyV1'))).medals.rotation),'gold');await width();
   await analysisVisual(p,'academy-'+name.toLowerCase());
   console.log('PASS '+name+' academy library, 320px, cases, medal exam, reload, daily feedback, pause, backup, live rules and offline');
@@ -332,7 +332,7 @@ async function surnameTest(engine,name){
   await p.evaluate(packet=>{const m=E.newMatch({competition:'Amistoso',format:'4x4',quick:true,serve:'A',left:'A',nameA:'LOCAL',nameB:'VISITANTE'});E.accept(m,packet);E.accept(m,{...packet,side:'B',name:'Rival de prueba',surnames:{1:'Rival'}});replaceMatch(m);navigate('live')},packet);
   await p.locator('#quickTeamDetails').click();const field=p.locator('[data-surname-team="A"][data-surname-number="1"]');assert.equal(await field.inputValue(),'García López');await field.fill('Apellido corregido');
   await p.locator('#saveSurnames').click();assert.equal(await p.evaluate(()=>match.meta.surnames.A[1]),'Apellido corregido');
-  await p.locator('#quickStart').click();await p.locator('[data-point="A"]').click();await p.locator('#refMore').click();await p.locator('#teamDetails').click();await p.locator('[data-surname-team="A"][data-surname-number="1"]').fill('Revisión final');await p.locator('#saveSurnames').click();await p.locator('#undo').click();
+  const beforeReview=await p.evaluate(()=>JSON.stringify(match));await p.locator('#quickReview').click();assert.match(await p.locator('#modal').innerText(),/Revisión previa/);assert.equal(await p.locator('#reviewStart').isEnabled(),true);assert.equal(await p.evaluate(()=>JSON.stringify(match)),beforeReview);await p.locator('#reviewStart').click();await p.locator('[data-point="A"]').click();await p.locator('#refMore').click();await p.locator('#teamDetails').click();await p.locator('[data-surname-team="A"][data-surname-number="1"]').fill('Revisión final');await p.locator('#saveSurnames').click();await p.locator('#undo').click();
   assert.equal(await p.evaluate(()=>match.meta.surnames.A[1]),'Revisión final');assert.equal(await p.evaluate(()=>match.set.score.A),0);
   assert.deepEqual(errors,[]);console.log('PASS '+name+' surname editing, local storage, real QR opt-in and opt-out, referee and undo');
  }finally{await b.close()}

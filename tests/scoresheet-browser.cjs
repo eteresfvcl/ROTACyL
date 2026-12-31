@@ -28,7 +28,7 @@ async function run(engine,name,options={}){
    assert.equal(await p.locator('.acta-unused').count(),size===4?36:0);
    await p.locator('.acta-section').nth(2).locator('summary').click();
    assert(await p.locator('#actaPreview').evaluate(el=>el.getBoundingClientRect().width<=window.innerWidth));
-   const downloadPromise=p.waitForEvent('download');await p.locator('#actaPDF').click();const dl=await downloadPromise;const tmp=await dl.path();const bytes=fs.readFileSync(tmp);assert(bytes.subarray(0,5).toString()==='%PDF-');assert(bytes.length>10000);
+   const downloadPromise=p.waitForEvent('download');await p.locator('#actaPDF').click();const dl=await downloadPromise;const tmp=await dl.path();const bytes=fs.readFileSync(tmp);assert(bytes.subarray(0,5).toString()==='%PDF-');assert(bytes.length>10000);assert.match(bytes.toString('latin1'),/\/Count 1\b/);assert.match(bytes.toString('latin1'),/\/MediaBox \[0 0 1190.55 841.89\]/); 
    if(process.env.ROTACYL_SAMPLE_DIR){const target=path.resolve(process.env.ROTACYL_SAMPLE_DIR,'ROTACyL_borrador_acta_'+size+'x'+size+'_simulacion.pdf');await dl.saveAs(target);console.log('Sample '+target)}
    await p.locator('#modalClose').click();assert.equal(await p.evaluate(()=>match.finished),true);
    assert.deepEqual(await p.evaluate(()=>match.completed.map(s=>s.score)),m.completed.map(s=>s.score));
