@@ -62,14 +62,15 @@ async function preparationTest(engine,name){
   await p.locator('#coachSetter').selectOption('1');assert.equal(await p.locator('.coach-setter-diamond').count(),1);
   await p.locator('.tactical-roles summary').click();await p.locator('[data-tactical-role="coach"][data-dorsal="3"]').selectOption('C');
   assert.equal(await p.locator('.coach-setter-diamond').count(),2);assert.equal(await p.locator('#coachSetter').inputValue(),'1');
-  await p.locator('[data-tactical-role="coach"][data-dorsal="2"]').selectOption('R');assert((await p.evaluate(()=>coach.roles[2]))==='R');
+  await p.locator('[data-tactical-role="coach"][data-dorsal="2"]').selectOption('U');assert((await p.evaluate(()=>coach.roles[2]))==='U');
+  await p.locator('[data-tactical-role="coach"][data-dorsal="4"]').selectOption('M');await p.locator('[data-tactical-role="coach"][data-dorsal="4"]').selectOption('');assert.equal(await p.evaluate(()=>coach.roles[4]),undefined);
 
   await p.locator('#rotateCoachForward').click();assert.equal(await p.locator('#coachSetter').inputValue(),'1');
   await p.locator('#nextCoachSet').click();assert.equal(await p.locator('#coachSetter').inputValue(),'1');
   await p.locator('#coachSet').selectOption('1');assert.equal(await p.locator('#coachSetter').inputValue(),'1');
   await p.locator('#coachStatsEntry').click();assert.equal(await p.locator('#coachTrackTarget').count(),0);assert.equal(await p.locator('#coachTrackSetter').count(),0);
   await p.locator('#coachTrackServe').selectOption('A');await p.locator('#coachTrackStart').click();
-  await p.locator('#statsCourt').waitFor();assert.equal(await p.evaluate(()=>RotaCoachStats.court(statsActive(),'A').setter),1);assert.equal(await p.evaluate(()=>RotaCoachStats.court(statsActive(),'A').roles[3]),'C');
+  await p.locator('#statsCourt').waitFor();assert.equal(await p.evaluate(()=>RotaCoachStats.court(statsActive(),'A').setter),1);assert.equal(await p.evaluate(()=>RotaCoachStats.court(statsActive(),'A').roles[3]),'C');assert.equal(await p.evaluate(()=>RotaCoachStats.court(statsActive(),'A').roles[2]),'U');
   assert.equal(await p.evaluate(()=>RotaCoachStats.current(statsActive()).target),25);assert((await p.locator('#statsCourt').innerText()).includes('R6'));
   assert.deepEqual(errors,[]);console.log('PASS '+name+' initial setter, women’s labels, remembered rotation, automatic target, no home coin');
  }finally{await b.close()}
