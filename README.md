@@ -14,3 +14,6 @@ Biblioteca de enlaces oficiales con búsqueda por conceptos, 72 situaciones did�
 
 ## 1.96 · Medición voluntaria (candidata)
 Estadísticas Umami con consentimiento previo y revocable; solo rutas genéricas, eventos de función y segundos visibles aproximados. No se envían datos deportivos ni se carga código externo. No se altera el motor ni la persistencia de partidos. La guía 1.95 se conserva sin cambios y se complementa con la página de privacidad. Antes de publicar, la FVCL debe confirmar región, contrato de encargado (DPA) y contactos de privacidad.
+
+## 1.98 · Posiciones tácticas (candidata)
+Asignación opcional por dorsal (colocación, opuesto/a, central, receptor/a), varias personas colocadoras y una referencia para R1–R6/R1–R4. Conservación por set, cambios y archivos compartidos. QR arbitral sin cambios. La analítica nueva 1.97 sigue en otra rama, sin activación. Estudio de acta en docs/acta-viabilidad.md.

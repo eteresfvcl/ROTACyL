@@ -60,12 +60,16 @@ async function preparationTest(engine,name){
   assert((await p.locator('#coachRoles').textContent()).includes('Capitana'));
   assert((await p.locator('#coachSetterField').innerText()).includes('Colocadora'));
   await p.locator('#coachSetter').selectOption('1');assert.equal(await p.locator('.coach-setter-diamond').count(),1);
+  await p.locator('.tactical-roles summary').click();await p.locator('[data-tactical-role="coach"][data-dorsal="3"]').selectOption('C');
+  assert.equal(await p.locator('.coach-setter-diamond').count(),2);assert.equal(await p.locator('#coachSetter').inputValue(),'1');
+  await p.locator('[data-tactical-role="coach"][data-dorsal="2"]').selectOption('R');assert((await p.evaluate(()=>coach.roles[2]))==='R');
+
   await p.locator('#rotateCoachForward').click();assert.equal(await p.locator('#coachSetter').inputValue(),'1');
   await p.locator('#nextCoachSet').click();assert.equal(await p.locator('#coachSetter').inputValue(),'1');
   await p.locator('#coachSet').selectOption('1');assert.equal(await p.locator('#coachSetter').inputValue(),'1');
   await p.locator('#coachStatsEntry').click();assert.equal(await p.locator('#coachTrackTarget').count(),0);assert.equal(await p.locator('#coachTrackSetter').count(),0);
   await p.locator('#coachTrackServe').selectOption('A');await p.locator('#coachTrackStart').click();
-  await p.locator('#statsCourt').waitFor();assert.equal(await p.evaluate(()=>RotaCoachStats.court(statsActive(),'A').setter),1);
+  await p.locator('#statsCourt').waitFor();assert.equal(await p.evaluate(()=>RotaCoachStats.court(statsActive(),'A').setter),1);assert.equal(await p.evaluate(()=>RotaCoachStats.court(statsActive(),'A').roles[3]),'C');
   assert.equal(await p.evaluate(()=>RotaCoachStats.current(statsActive()).target),25);assert((await p.locator('#statsCourt').innerText()).includes('R6'));
   assert.deepEqual(errors,[]);console.log('PASS '+name+' initial setter, women’s labels, remembered rotation, automatic target, no home coin');
  }finally{await b.close()}
@@ -115,7 +119,7 @@ async function modesTest(){
    assert.equal(await p.locator('.stats-preview-serving').innerText(),'2');assert.equal(await p.locator('.stats-preview-setter').innerText(),'1');assert.equal(await p.locator('.stats-preview-serving.stats-preview-setter').count(),0);
    // The setter can also be the server: these visual cues must coexist.
    await p.locator('#statsCourt').click();await p.locator('#statsSetterA').selectOption('2');await p.locator('[data-save-court="A"]').click();
-   assert.equal(await p.locator('.stats-preview-serving.stats-preview-setter').innerText(),'2');
+   assert.equal(await p.locator('.stats-preview-serving.stats-preview-setter').innerText(),'2');assert.equal(await p.locator('.stats-preview-setter').count(),2);
    assert.equal(await p.locator('.stats-preview-serving.stats-preview-setter').evaluate(el=>getComputedStyle(el,'::before').outlineColor),'rgb(250, 204, 21)');
    await p.locator('#statsCourt').click();await p.locator('#statsSetterA').selectOption('1');await p.locator('[data-save-court="A"]').click();
 assert.equal(await p.evaluate(()=>RotaCoachStats.current(statsActive()).pending),false);
@@ -244,7 +248,7 @@ async function analysisTest(engine,name){
   await p.locator('#analysisTeamsTab').click();await p.locator('#analysisTeam').selectOption(north);await analysisVisual(p,'analysis-teams-'+name.toLowerCase());await assertWidth();
   assert.equal(await p.evaluate(()=>RotaAnalysis.team(RotaAnalysis.build(statsBook.sessions,statsBook.analysisPreferred),analysisTeamKey).matches[0].row.m.id),'ana-own');
   await p.evaluate(async()=>await navigator.serviceWorker.ready);await p.waitForFunction(()=>!!navigator.serviceWorker.controller);
-  assert(await p.evaluate(async()=>!!await (await caches.open('rotacyl-pilot-1.96')).match('./')));
+  assert(await p.evaluate(async()=>!!await (await caches.open('rotacyl-pilot-1.98')).match('./')));
   await shutdown();await assert.rejects(fetch(origin));await p.reload();await p.locator('#analysisTeam').waitFor();assert.equal(await p.evaluate(()=>statsBook.analysisPreferred[0]),'ana-own');assert.equal(await p.evaluate(()=>statsBook.sessions.length),3);
   assert.deepEqual(errors,[]);console.log('PASS '+name+' analysis, duplicate encounter, reverse sides, legacy opt-in, reference selection, report/back, 320px and offline');
  }finally{if(server.listening)await shutdown();await b.close()}
@@ -273,7 +277,7 @@ async function academyTest(engine,name){
   await p.evaluate(m=>{replaceMatch(m);navigate('live')},match(123,false));const before=await p.evaluate(()=>JSON.stringify({match,undo}));
   await p.locator('#refMore').click();await p.locator('#refRuleLookup').click();await p.locator('#academyDocSearch').fill('red');await p.locator('#modalClose').click();assert.equal(await p.evaluate(()=>JSON.stringify({match,undo})),before);assert.deepEqual(errors,[]);
   await p.evaluate(()=>navigate('academy'));await p.evaluate(async()=>await navigator.serviceWorker.ready);await p.waitForFunction(()=>!!navigator.serviceWorker.controller);
-  await shutdown();await assert.rejects(fetch(origin));await p.reload();await p.locator('#academyDaily').waitFor();assert(await p.evaluate(async()=>!!await (await caches.open('rotacyl-pilot-1.96')).match('docs/normativa/fvcl-especificas-2026-27.pdf')));
+  await shutdown();await assert.rejects(fetch(origin));await p.reload();await p.locator('#academyDaily').waitFor();assert(await p.evaluate(async()=>!!await (await caches.open('rotacyl-pilot-1.98')).match('docs/normativa/fvcl-especificas-2026-27.pdf')));
   assert.equal(await p.evaluate(()=>RotaAcademy.progress(JSON.parse(RotaDataStorage.getItem('rotacyl:v1:academyV1'))).medals.rotation),'gold');await width();
   await analysisVisual(p,'academy-'+name.toLowerCase());
   console.log('PASS '+name+' academy library, 320px, cases, medal exam, reload, daily feedback, pause, backup, live rules and offline');

@@ -4,6 +4,7 @@ const el=()=>({style:{setProperty(){}},addEventListener(){},classList:{toggle(){
 let decoded=null,cameraError=null,stopped=0;
 const context=vm.createContext({console,document:{createElement(){return {getContext(){return {drawImage(){},getImageData(){return {data:[],width:640,height:480}}}}}},querySelector(s){if(!elements.has(s))elements.set(s,el());return elements.get(s)},documentElement:el(),addEventListener(){},querySelectorAll(){return[]},body:el()},window:{addEventListener(){},scrollTo(){}},localStorage:{getItem:k=>storage.get(k)||null,setItem:(k,v)=>storage.set(k,v),removeItem:k=>storage.delete(k)},navigator:{mediaDevices:{async getUserMedia(){if(cameraError)throw cameraError;return {getTracks:()=>[{stop(){stopped++}}]}}}},jsQR:()=>decoded===null?null:{data:decoded},setDecoded:v=>decoded=v,setCameraError:v=>cameraError=v,stoppedCount:()=>stopped,location:{protocol:'file:'},FVCL_LOGO:'',setInterval(){},clearInterval(){},setTimeout(){},clearTimeout(){},confirm:()=>true,assert});
 vm.runInContext(fs.readFileSync(path.join(__dirname,'../engine.js'),'utf8'),context);
+vm.runInContext(fs.readFileSync(path.join(__dirname,'../coachstats.js'),'utf8'),context);
 vm.runInContext(fs.readFileSync(path.join(__dirname,'../app.js'),'utf8').replace(/render\(\);\s*$/,''),context);
 vm.runInContext(`
 (async()=>{let html='',count=0;

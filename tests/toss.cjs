@@ -4,7 +4,7 @@ function element(){const classes=new Set(),props={},attrs={};return {style:{setP
 const get=s=>{if(!els.has(s))els.set(s,element());return els.get(s)};
 const runTimers=()=>{for(const [id,fn] of [...jobs]){jobs.delete(id);fn()}};
 const ctx=vm.createContext({console,assert,Date,TextEncoder,Uint32Array,crypto:{getRandomValues(a){randomCalls++;a[0]=seed;return a}},setSeed:n=>{seed=n},calls:()=>randomCalls,setReduced:v=>reduced=v,runTimers,localStorage:{getItem:k=>storage.get(k)||null,setItem:(k,v)=>storage.set(k,v),removeItem:k=>storage.delete(k)},document:{querySelector:get,querySelectorAll(){return[]},documentElement:element(),body:element(),addEventListener(){},getElementById:get},window:{addEventListener(){},scrollTo(){},matchMedia:()=>({matches:reduced})},navigator:{},location:{protocol:'file:'},FVCL_LOGO:'data:image/png;base64,LOGO',setInterval(){},clearInterval:id=>jobs.delete(id),setTimeout:fn=>{jobs.set(++sequence,fn);return sequence},clearTimeout:id=>jobs.delete(id),confirm:()=>true});
-for(const f of ['engine.js','app.js'])vm.runInContext(fs.readFileSync(path.join(__dirname,'..',f),'utf8').replace(f==='app.js'?/render\(\);\s*$/:/$^/,''),ctx);
+for(const f of ['engine.js','coachstats.js','app.js'])vm.runInContext(fs.readFileSync(path.join(__dirname,'..',f),'utf8').replace(f==='app.js'?/render\(\);\s*$/:/$^/,''),ctx);
 vm.runInContext(`
 showModal=html=>{clearInterval(timer);timer=null;dialog.open=true;modal.innerHTML=html;$('#flipCoin').disabled=false};
 closeModal=()=>{clearInterval(timer);timer=null;dialog.open=false};

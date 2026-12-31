@@ -4,7 +4,7 @@ const el=()=>({style:{setProperty(){}},addEventListener(){},classList:{toggle(){
 const get=s=>{if(!els.has(s))els.set(s,el());return els.get(s)};
 function queryAll(s){const attr=s.match(/^\[(data-[\w-]+)\]$/)?.[1];if(!attr)return [];const key=attr.slice(5).replace(/-([a-z])/g,(_,x)=>x.toUpperCase());const html=get('#app').innerHTML+' '+get('#modal').innerHTML;const list=[...html.matchAll(new RegExp(attr+'="([^"]*)"','g'))].map(m=>({dataset:{[key]:m[1]}}));buttons.set(key,list);return list}
 const ctx=vm.createContext({console,assert,Date,TextEncoder,localStorage:{getItem:k=>storage.get(k)||null,setItem:(k,v)=>storage.set(k,v),removeItem:k=>storage.delete(k)},document:{querySelector:get,querySelectorAll:queryAll,documentElement:el(),body:el(),addEventListener(){},getElementById:get},window:{addEventListener(){},scrollTo(){}},navigator:{},location:{protocol:'file:'},FVCL_LOGO:'',setInterval(){},clearInterval(){},setTimeout(){},clearTimeout(){},confirm:()=>true,buttons});
-for(const f of ['engine.js','crests.js','app.js'])vm.runInContext(fs.readFileSync(path.join(__dirname,'..',f),'utf8').replace(f==='app.js'?/render\(\);\s*$/:/$^/,''),ctx);
+for(const f of ['engine.js','coachstats.js','crests.js','app.js'])vm.runInContext(fs.readFileSync(path.join(__dirname,'..',f),'utf8').replace(f==='app.js'?/render\(\);\s*$/:/$^/,''),ctx);
 vm.runInContext(`
 render=()=>{if(match?.set&&!match.finished)live()};
 navigate=p=>{page=p;render()};

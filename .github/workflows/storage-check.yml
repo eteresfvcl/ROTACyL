@@ -2,7 +2,7 @@ name: ROTACyL · pruebas de almacenamiento
 on:
   push:
     branches:
-      - develop/1.96-analytics
+      - develop/1.98-tactical-roles
   workflow_dispatch:
 permissions:
   contents: read
